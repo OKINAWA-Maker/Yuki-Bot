@@ -40,10 +40,14 @@ const cmd = {
 > ❒ Enlace › *${url}*`
 
           if (thumbnail) {
-            await sock.sendMessage(msg.chat, {
-              image: { url: thumbnail },
-              caption: info_message
-            }, { quoted: msg })
+            await sock.sendMessage(
+              msg.chat,
+              {
+                image: { url: thumbnail },
+                caption: info_message
+              },
+              { quoted: msg }
+            )
           } else {
             await msg.reply(info_message)
           }
@@ -60,14 +64,19 @@ const cmd = {
         return msg.reply('《✧》No se pudo descargar el *audio*, intenta más tarde.')
       }
 
-      await sock.sendMessage(msg.chat, {
-        audio: audio.buffer,
-        fileName: audio.name || `${title}.mp3`,
-        mimetype: 'audio/mpeg'
-      }, { quoted: msg })
+      await sock.sendMessage(
+        msg.chat,
+        {
+          audio: audio.buffer,
+          fileName: audio.name || `${title}.mp3`,
+          mimetype: 'audio/mpeg'
+        },
+        { quoted: msg }
+      )
+
     } catch (e) {
       await msg.reply(
-        `> An unexpected error occurred while executing command *${usedPrefix + command}*.\n> [Error: *${e.message}*]`
+        `> Error ejecutando *${usedPrefix + command}*.\n> [Error: ${e.message}]`
       )
     }
   }
@@ -75,11 +84,14 @@ const cmd = {
 
 export default cmd
 
+
 const isYTUrl = (url = '') =>
   /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/.+$/i.test(url)
 
+
 const getVideoId = (text = '') => {
   const raw = String(text || '').trim()
+
   if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw
 
   const patterns = [
@@ -94,15 +106,19 @@ const getVideoId = (text = '') => {
 
   for (const pattern of patterns) {
     const match = raw.match(pattern)
+
     if (match?.[1]) return match[1]
   }
+
   return null
 }
+
 
 async function getVideoInfo(input, video_id) {
   if (video_id) {
     try {
       const info = await yts({ videoId: video_id })
+
       if (info?.videoId) {
         return {
           ...info,
@@ -110,35 +126,37 @@ async function getVideoInfo(input, video_id) {
           image: info.thumbnail || info.image
         }
       }
+
     } catch {}
   }
 
   const search = await yts(input)
-  return search.videos?.[0] || search.all?.find(v => v.type === 'video') || null
+
+  return search.videos?.[0] ||
+    search.all?.find(v => v.type === 'video') ||
+    null
 }
 
+
 async function getAudioFromApi(url) {
-  const api_url = `https://api.lempi.lat/dl/yta?url=${encodeURIComponent(url)}&apikey=montekey28`
-  
+
+  const api_url =
+    `http://localhost:3000/ytaudio?url=${encodeURIComponent(url)}`
+
   const res = await fetch(api_url, {
-    headers: { 'accept': 'application/json' }
+    headers: {
+      accept: 'audio/mpeg'
+    }
   })
 
-  if (!res.ok) throw new Error(`API falló: HTTP ${res.status}`)
-
-  const json = await res.json()
-
-  if (!json?.status || !json?.descarga?.url) {
-    throw new Error('No se encontró el enlace de descarga en la API.')
+  if (!res.ok) {
+    throw new Error(`API falló: HTTP ${res.status}`)
   }
 
-  const audio_res = await fetch(json.descarga.url)
-  if (!audio_res.ok) throw new Error(`No se pudo descargar el audio: HTTP ${audio_res.status}`)
-
-  const buffer = await audio_res.buffer()
+  const buffer = await res.buffer()
 
   return {
     buffer,
-    name: json.descarga.archivo || 'audio.mp3'
+    name: 'audio.mp3'
   }
 }

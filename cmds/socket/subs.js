@@ -182,7 +182,7 @@ function msToTime(ms) {
 }
 
 export default {
-  command: ['code', 'qr'],
+  command: ['penesitodezevcaliente', 'sitodezevcliente'],
   category: 'socket',
   description: 'Gestionar bots subbots.',
   run: async ({ msg, sock, args, command }) => {
