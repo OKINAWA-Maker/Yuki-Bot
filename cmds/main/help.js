@@ -29,7 +29,9 @@ export default {
       const namebot = botSettings.namebot || '';
       const banner = botSettings.banner || '';
       const owner = botSettings.owner || '';
-      const link = botSettings.link || global.links?.api?.channel || '';
+      const canalId = '0029VbDGJwNK5cD8WfuLlt26@newsletter';
+      const canalName = 'Lynx Ax';
+      const link = 'https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26';
 
       const isOficialBot = botId === ((global.sock?.user?.id?.split(':')[0] ?? null) && (global.sock.user.id.split(':')[0] + '@s.whatsapp.net'));
       const botType = isOficialBot ? 'Principal/Owner' : 'Sub Bot';
@@ -62,8 +64,8 @@ export default {
         return msg.reply(`《✧》 La categoria *${args[0]}* no existe, las categorias disponibles son: *${Object.keys(alias).join(', ')}*.`);
       }
 
-      const content = cat 
-        ? String(menuObject[cat] || '') 
+      const content = cat
+        ? String(menuObject[cat] || '')
         : Object.values(menuObject).map(s => String(s || '')).join('\n\n');
 
       let menu = bodyMenu ? bodyMenu + '\n\n' + content : content;
@@ -127,3 +129,4 @@ function formatearMs(ms) {
     `${segundos % 60}s`
   ].filter(Boolean).join(" ");
 }
+

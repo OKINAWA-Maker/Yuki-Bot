@@ -7,7 +7,7 @@ Versión    ▸ 3.0 ⋆ Latest
 Sistema    ▸ $device
 Hora       ▸ $tiempo, $tempo
 Usuarios   ▸ $users
-Canal      ▸ $link
+Canal      ▸ https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26
 𖤐 Creado con cariño por Zev
 
 彡 Categorías 彡$cat

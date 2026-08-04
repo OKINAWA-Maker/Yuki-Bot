@@ -7,21 +7,17 @@ global.owner = ["50581463272"];
 global.dev = "© Powered by Zev";
 
 global.links = {
-  api: "https://api.yuki-wabot.my.id",
-  channel: "https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26",
-  github: "https://github.com/OKINAWA-Maker/Yuki-Bot",
+  api: "",
+  channel: "",
+  github: "",
   gmail: "Flowdoble0@gmail.com"
 };
 
 global.my = {
-  ch1: "120363401404146384@newsletter"
+  ch1: ""
 };
 
 global.APIs = {
-  yuki: {
-    url: "https://api.yuki-wabot.my.id",
-    key: "YukiBot-MD"
-  },
   vreden: {
     url: "https://api.vreden.web.id",
     key: null
@@ -40,6 +36,10 @@ global.APIs = {
   },
   siputzx: {
     url: "https://app.siputzx.my.id",
+    key: null
+  },
+  yuki: {
+    url: "https://api.yuki-wabot.my.id",
     key: null
   }
 };

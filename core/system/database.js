@@ -115,10 +115,10 @@ export const defSets = {
   self: 0,
   prefix: '[\"/\",\"!\",\".\",\"#\"]',
   commandsejecut: 0,
-  newsletter_id: '120363401404146384@newsletter',
+  newsletter_id: '',
   nameid: 'ೃ࿔ ZevBot - oficial canal.ೃ࿐',
   type: 'Owner',
-  link: 'Por el momento no hay',
+  link: '',
   banner: 'https://cdn.yuki-wabot.my.id/files/tCVD.jpeg',
   icon: 'https://cdn.yuki-wabot.my.id/files/4U5V.jpeg',
   currency: 'Coins',
@@ -191,12 +191,12 @@ export function initDB() {
       newsletter_id TEXT DEFAULT '120363401404146384@newsletter',
       nameid TEXT DEFAULT 'ೃ࿔ ყµҡเ ωαɓσƭร - σƒƒเ૮เαℓ ૮ɦαɳɳεℓ .ೃ࿐',
       type TEXT DEFAULT 'Owner',
-      link TEXT DEFAULT 'https://api.yuki-wabot.my.id',
+      link TEXT DEFAULT '',
       banner TEXT DEFAULT 'https://cdn.yuki-wabot.my.id/files/tCVD.jpeg',
       icon TEXT DEFAULT 'https://cdn.yuki-wabot.my.id/files/4U5V.jpeg',
       currency TEXT DEFAULT 'Yenes',
-      namebot TEXT DEFAULT 'Yuki',
-      botname TEXT DEFAULT 'Yuki Suou',
+      namebot TEXT DEFAULT 'Zev',
+      botname TEXT DEFAULT 'Zev Bot',
       owner TEXT DEFAULT ''
     )`);
   db.exec(`CREATE TABLE IF NOT EXISTS characters (id TEXT PRIMARY KEY, data TEXT)`);
