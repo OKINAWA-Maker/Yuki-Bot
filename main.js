@@ -1,5 +1,5 @@
 import ws from 'ws';
-import moment from 'moment';
+import moment from 'moment-timezone';
 import chalk from 'chalk';
 import fs from "fs";
 import path from 'path';
@@ -8,10 +8,10 @@ import { getCachedMeta, setCachedMeta } from '#serialize';
 import db from '#db';
 
 export default async (sock, msg) => {
-  if (msg.fromMe && !msg.key.participant && msg.isBot) return;  
+  if (msg.fromMe && !msg.key.participant && msg.isBot) return;
   const sender = msg.sender;
   let body = msg.body || '';
-  
+
   const from = msg.key.remoteJid;
   const botJid = sock.user.id.split(':')[0] + '@s.whatsapp.net';
   const chat = db.getChat(msg.chat);
@@ -179,6 +179,53 @@ export default async (sock, msg) => {
     db.setSettings(botJid, 'commandsejecut', settings.commandsejecut);
     await cmdData.run({ msg, sock, args, usedPrefix, command, text, groupMetadata, participants, isAdmins, isBotAdmins, isOwner, __dirname: global.plugins[cmdData.pluginKey]?.dirname });
   } catch (error) {
-    await sock.sendMessage(msg.chat, { text: `《✧》 Error al ejecutar el comando ${command}.\n\n${error}` }, { quoted: msg });
+
+    const fecha = moment.tz('America/Managua').format('dddd, D [de] MMMM [de] YYYY');
+
+    const nombre = msg.pushName || 'Usuario desconocido';
+    const numero = msg.sender.split('@')[0];
+
+    const reporte = `
+Error de comando
+
+Nombre:
+> ${nombre}
+
+Número:
+> wa.me/${numero}
+
+Fecha:
+> ${fecha}
+
+Comando:
+> ${usedPrefix}${command}
+
+Chat:
+> ${msg.chat}
+
+Problema:
+> ${error.message || error}
+`;
+
+    for (const owner of global.owner) {
+      try {
+        await sock.sendMessage(
+          `${owner}@s.whatsapp.net`,
+          { text: reporte }
+        );
+      } catch {}
+    }
+
+    await sock.sendMessage(
+      msg.chat,
+      {
+        text:
+`《✧》 Ocurrió un error al ejecutar este comando.
+
+> El problema fue enviado a mi creador.`
+      },
+      { quoted: msg }
+    );
   }
 };
+

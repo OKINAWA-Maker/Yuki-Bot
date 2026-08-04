@@ -182,7 +182,7 @@ function msToTime(ms) {
 }
 
 export default {
-  command: ['penesitodezevcaliente', 'sitodezevcliente'],
+  command: ['disabled_code_qr'],
   category: 'socket',
   description: 'Gestionar bots subbots.',
   run: async ({ msg, sock, args, command }) => {
@@ -220,3 +220,4 @@ export default {
     db.setUser(msg.sender, 'Subs', Date.now());
   },
 };
+

@@ -1,162 +1,112 @@
 import yts from 'yt-search'
-import fetch from 'node-fetch'
+import { exec } from 'child_process'
+import { promisify } from 'util'
+import fs from 'fs/promises'
+import os from 'os'
+import path from 'path'
 
-const cmd = {
+const execAsync = promisify(exec)
+
+export default {
   command: ['play', 'mp3', 'ytmp3', 'ytaudio', 'playaudio'],
   category: 'downloads',
-  description: 'Descargar una canción de YouTube.',
+  description: 'Descargar audio de YouTube.',
 
   run: async ({ msg, sock, args, usedPrefix, command }) => {
+    let folder = null
+
     try {
       if (!args[0]) {
-        return msg.reply('《✧》Por favor, menciona el nombre o URL del video que deseas descargar')
+        return msg.reply(
+          `《✧》Escribe el nombre o link del video.\n\nEjemplo:\n${usedPrefix}play Adrian gemidos rikos`
+        )
       }
 
-      const input_text = args.join(' ').trim()
-      const video_id = getVideoId(input_text)
-      const query = video_id ? `https://youtu.be/${video_id}` : input_text
+      const query = args.join(' ')
+      let video
 
-      let url = query
-      let title = 'audio'
-      let thumbnail = null
+      if (query.includes('youtube.com') || query.includes('youtu.be')) {
+        const search = await yts(query)
+        video = search.videos[0] || { url: query }
+      } else {
+        const search = await yts(query)
+        video = search.videos[0]
+      }
 
-      try {
-        const video_info = await getVideoInfo(query, video_id)
+      if (!video?.url) {
+        return msg.reply('《✧》No encontré ningún video.')
+      }
 
-        if (video_info) {
-          url = video_info.url || `https://youtu.be/${video_info.videoId}`
-          title = video_info.title || title
-          thumbnail = video_info.image || video_info.thumbnail || null
+      const title = video.title || 'Audio'
+      const channel = video.author?.name || 'Desconocido'
+      const duration = video.timestamp || 'Desconocido'
+      const views = Number(video.views || 0).toLocaleString('es')
+      const published = video.ago || 'Desconocido'
+      const thumbnail = video.thumbnail
 
-          const views = Number(video_info.views || 0).toLocaleString('es-HN')
-          const channel = video_info.author?.name || video_info.author || 'Desconocido'
-
-          const info_message = `➩ Descargando › *${title}*
+      const info = `➩ Descargando › *${title}*
 
 > ❖ Canal › *${channel}*
-> ⴵ Duración › *${video_info.timestamp || 'Desconocido'}*
+> ⴵ Duración › *${duration}*
 > ❀ Vistas › *${views}*
-> ✩ Publicado › *${video_info.ago || 'Desconocido'}*
-> ❒ Enlace › *${url}*`
+> ✩ Publicado › *${published}*
+> ❒ Enlace › *${video.url}*`
 
-          if (thumbnail) {
-            await sock.sendMessage(
-              msg.chat,
-              {
-                image: { url: thumbnail },
-                caption: info_message
-              },
-              { quoted: msg }
-            )
-          } else {
-            await msg.reply(info_message)
-          }
-        }
-      } catch {}
-
-      if (!isYTUrl(url)) {
-        return msg.reply('《✧》No se encontró un video válido de YouTube.')
+      if (thumbnail) {
+        await sock.sendMessage(
+          msg.chat,
+          {
+            image: { url: thumbnail },
+            caption: info
+          },
+          { quoted: msg }
+        )
+      } else {
+        await msg.reply(info)
       }
 
-      const audio = await getAudioFromApi(url)
+      folder = await fs.mkdtemp(
+        path.join(os.tmpdir(), 'yuki-audio-')
+      )
 
-      if (!audio?.buffer?.length) {
-        return msg.reply('《✧》No se pudo descargar el *audio*, intenta más tarde.')
-      }
+      const file = path.join(folder, 'audio.mp3')
+
+      await execAsync(
+        `yt-dlp --js-runtimes node -x --audio-format mp3 -o "${file}" "${video.url}"`
+      )
+
+      const audio = await fs.readFile(file)
 
       await sock.sendMessage(
         msg.chat,
         {
-          audio: audio.buffer,
-          fileName: audio.name || `${title}.mp3`,
-          mimetype: 'audio/mpeg'
+          audio,
+          mimetype: 'audio/mpeg',
+          fileName: `${title}.mp3`
         },
         { quoted: msg }
       )
 
+      await fs.rm(folder, {
+        recursive: true,
+        force: true
+      })
+
     } catch (e) {
+      console.error(e)
+
       await msg.reply(
-        `> Error ejecutando *${usedPrefix + command}*.\n> [Error: ${e.message}]`
+        `> Error ejecutando *${usedPrefix + command}*.\n> ${e.message}`
       )
-    }
-  }
-}
 
-export default cmd
-
-
-const isYTUrl = (url = '') =>
-  /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/.+$/i.test(url)
-
-
-const getVideoId = (text = '') => {
-  const raw = String(text || '').trim()
-
-  if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw
-
-  const patterns = [
-    /youtu\.be\/([a-zA-Z0-9_-]{11})/,
-    /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/,
-    /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
-    /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
-    /youtube\.com\/live\/([a-zA-Z0-9_-]{11})/,
-    /youtube\.com\/v\/([a-zA-Z0-9_-]{11})/,
-    /[?&]v=([a-zA-Z0-9_-]{11})/
-  ]
-
-  for (const pattern of patterns) {
-    const match = raw.match(pattern)
-
-    if (match?.[1]) return match[1]
-  }
-
-  return null
-}
-
-
-async function getVideoInfo(input, video_id) {
-  if (video_id) {
-    try {
-      const info = await yts({ videoId: video_id })
-
-      if (info?.videoId) {
-        return {
-          ...info,
-          url: `https://youtu.be/${info.videoId}`,
-          image: info.thumbnail || info.image
-        }
+      if (folder) {
+        try {
+          await fs.rm(folder, {
+            recursive: true,
+            force: true
+          })
+        } catch {}
       }
-
-    } catch {}
-  }
-
-  const search = await yts(input)
-
-  return search.videos?.[0] ||
-    search.all?.find(v => v.type === 'video') ||
-    null
-}
-
-
-async function getAudioFromApi(url) {
-
-  const api_url =
-    `http://localhost:3000/ytaudio?url=${encodeURIComponent(url)}`
-
-  const res = await fetch(api_url, {
-    headers: {
-      accept: 'audio/mpeg'
     }
-  })
-
-  if (!res.ok) {
-    throw new Error(`API falló: HTTP ${res.status}`)
-  }
-
-  const buffer = await res.buffer()
-
-  return {
-    buffer,
-    name: 'audio.mp3'
   }
 }
