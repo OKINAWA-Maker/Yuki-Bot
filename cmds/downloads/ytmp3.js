@@ -18,7 +18,7 @@ export default {
     try {
       if (!args[0]) {
         return msg.reply(
-          `《✧》Escribe el nombre o link del video.\n\nEjemplo:\n${usedPrefix}play Adrian gemidos rikos`
+          `《✧》Escribe el nombre o link del video.\n\nEjemplo:\n${usedPrefix}play nombre de canción`
         )
       }
 
@@ -72,7 +72,7 @@ export default {
       const file = path.join(folder, 'audio.mp3')
 
       await execAsync(
-        `yt-dlp --js-runtimes node -x --audio-format mp3 -o "${file}" "${video.url}"`
+        `yt-dlp --extractor-args "youtube:player_client=android" -f 140 -x --audio-format mp3 -o "${file}" "${video.url}"`
       )
 
       const audio = await fs.readFile(file)

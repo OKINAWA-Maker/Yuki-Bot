@@ -1,106 +1,139 @@
 import yts from 'yt-search'
-import fetch from 'node-fetch'
+import { exec } from 'child_process'
+import { promisify } from 'util'
+import fs from 'fs/promises'
+import os from 'os'
+import path from 'path'
 
-const cmd = {
+const execAsync = promisify(exec)
+
+const max_video_size = 50 * 1024 * 1024
+
+export default {
   command: ['play2', 'mp4', 'ytmp4', 'ytvideo', 'playvideo'],
   category: 'downloads',
   description: 'Descargar un vídeo de YouTube.',
 
   run: async ({ msg, sock, args, usedPrefix, command }) => {
+    let folder = null
+
     try {
       if (!args[0]) {
-        return msg.reply('《✧》Por favor, menciona el nombre o URL del video que deseas descargar')
+        return msg.reply(
+          '《✧》Por favor, menciona el nombre o URL del video que deseas descargar'
+        )
       }
 
       const input = args.join(' ').trim()
       const url = await getYoutubeUrl(input)
-      const data = await getFareVideo(url)
 
-      if (!data?.status || !data?.descarga?.url) {
-        return msg.reply('《✧》No se pudo descargar el *video*, intenta más tarde.')
+      const search = await yts(url)
+      const video = search.videos?.[0]
+
+      if (!video?.url) {
+        throw new Error('No se encontró un video válido.')
       }
 
-      const title = data.titulo || 'video'
-      const channel = data.canal?.nombre || 'Desconocido'
-      const duration = data.duracion || 'Desconocido'
-      const views = Number(data.vistas || 0).toLocaleString('es-HN')
-      const thumbnail = data.miniatura || null
-      const download = data.descarga
-      const quality = download.calidad || '360p'
-      const file_name = sanitizeFileName(title) + '.mp4'
+      const title = video.title || 'Video'
+      const channel = video.author?.name || 'Desconocido'
+      const duration = video.timestamp || 'Desconocido'
+      const views = Number(video.views || 0).toLocaleString('es')
+      const thumbnail = video.thumbnail
 
-      const size_bytes =
-        parseFileSize(download.tamaño) ||
-        await getRemoteFileSize(download.url).catch(() => null)
-
-      const size_text = size_bytes
-        ? formatBytes(size_bytes)
-        : download.tamaño || 'Desconocido'
-
-      const send_as_document = size_bytes ? size_bytes > max_video_size : false
-
-      const info_message = `➩ Descargando › *${title}*
+      const info = `➩ Descargando › *${title}*
 
 > ❖ Canal › *${channel}*
 > ⴵ Duración › *${duration}*
 > ❀ Vistas › *${views}*
-> ❒ Calidad › *${quality}*
-> ❒ Tamaño › *${size_text}*
-> ❒ Enlace › *${url}*`
+> ❒ Enlace › *${video.url}*`
 
       if (thumbnail) {
-        await sock.sendMessage(msg.chat, {
-          image: { url: thumbnail },
-          caption: info_message
-        }, { quoted: msg })
+        await sock.sendMessage(
+          msg.chat,
+          {
+            image: { url: thumbnail },
+            caption: info
+          },
+          { quoted: msg }
+        )
       } else {
-        await msg.reply(info_message)
+        await msg.reply(info)
       }
+
+      folder = await fs.mkdtemp(
+        path.join(os.tmpdir(), 'yuki-video-')
+      )
+
+      const baseFile = path.join(folder, 'video')
+
+      await execAsync(
+        `yt-dlp --extractor-args "youtube:player_client=android" -f "18/best[ext=mp4]/best" -o "${baseFile}.%(ext)s" "${video.url}"`
+      )
+
+      const files = await fs.readdir(folder)
+
+      const videoName = files.find(file =>
+        /\.(mp4|mkv|webm)$/i.test(file)
+      )
+
+      if (!videoName) {
+        throw new Error('No se pudo generar el archivo de video.')
+      }
+
+      const videoPath = path.join(folder, videoName)
+      const stat = await fs.stat(videoPath)
 
       const caption = `乂 *Video descargado*
 
-> ❒ Calidad › *${quality}*
-> ❒ Tamaño › *${size_text}*`
+> ❒ Tamaño › *${formatBytes(stat.size)}*`
 
-      if (send_as_document) {
-        await sock.sendMessage(msg.chat, {
-          document: { url: download.url },
-          mimetype: 'video/mp4',
-          fileName: file_name,
-          caption
-        }, { quoted: msg })
-        return
+      if (stat.size > max_video_size) {
+        await sock.sendMessage(
+          msg.chat,
+          {
+            document: { url: videoPath },
+            mimetype: 'video/mp4',
+            fileName: sanitizeFileName(title) + '.mp4',
+            caption
+          },
+          { quoted: msg }
+        )
+      } else {
+        await sock.sendMessage(
+          msg.chat,
+          {
+            video: { url: videoPath },
+            mimetype: 'video/mp4',
+            fileName: sanitizeFileName(title) + '.mp4',
+            caption
+          },
+          { quoted: msg }
+        )
       }
 
-      try {
-        await sock.sendMessage(msg.chat, {
-          video: { url: download.url },
-          mimetype: 'video/mp4',
-          fileName: file_name,
-          caption,
-          ...(thumbnail ? { jpegThumbnail: await getThumbnail(thumbnail).catch(() => null) } : {})
-        }, { quoted: msg })
-      } catch {
-        await sock.sendMessage(msg.chat, {
-          document: { url: download.url },
-          mimetype: 'video/mp4',
-          fileName: file_name,
-          caption
-        }, { quoted: msg })
-      }
+      await fs.rm(folder, {
+        recursive: true,
+        force: true
+      })
+
     } catch (e) {
+      console.error(e)
+
       await msg.reply(
         `> An unexpected error occurred while executing command *${usedPrefix + command}*.\n> [Error: *${e.message}*]`
       )
+
+      if (folder) {
+        try {
+          await fs.rm(folder, {
+            recursive: true,
+            force: true
+          })
+        } catch {}
+      }
     }
   }
 }
-
-export default cmd
-
-const api_url = 'https://api.lempi.lat/dl/ytv?url='
-const api_key = 'montekey28'
-const max_video_size = 50 * 1024 * 1024
 
 async function getYoutubeUrl(input) {
   const id = getVideoId(input)
@@ -116,91 +149,6 @@ async function getYoutubeUrl(input) {
   }
 
   return video.url
-}
-
-async function getFareVideo(url) {
-  const res = await fetch(
-    `${api_url}${encodeURIComponent(url)}&apikey=${api_key}`,
-    {
-      headers: {
-        accept: 'application/json',
-        'user-agent': 'Mozilla/5.0'
-      }
-    }
-  )
-
-  const text = await res.text()
-
-  if (!res.ok) {
-    throw new Error(`API HTTP ${res.status}: ${text.slice(0, 200)}`)
-  }
-
-  let data
-
-  try {
-    data = JSON.parse(text)
-  } catch {
-    throw new Error(`Respuesta inválida de Fare API: ${text.slice(0, 200)}`)
-  }
-
-  if (!data?.status) {
-    throw new Error(data?.message || 'La API no devolvió un resultado válido.')
-  }
-
-  if (!data?.descarga?.url) {
-    throw new Error('La API no devolvió la URL de descarga.')
-  }
-
-  return data
-}
-async function getRemoteFileSize(url) {
-  const head = await fetch(url, {
-    method: 'HEAD',
-    headers: {
-      'user-agent': 'Mozilla/5.0'
-    }
-  }).catch(() => null)
-
-  let length = head?.headers?.get('content-length')
-  let bytes = Number(length)
-
-  if (Number.isFinite(bytes) && bytes > 0) {
-    return bytes
-  }
-
-  const range = await fetch(url, {
-    method: 'GET',
-    headers: {
-      range: 'bytes=0-0',
-      'user-agent': 'Mozilla/5.0'
-    }
-  }).catch(() => null)
-
-  const content_range = range?.headers?.get('content-range')
-  const match = content_range?.match(/\/(\d+)$/)
-
-  if (match?.[1]) {
-    bytes = Number(match[1])
-    if (Number.isFinite(bytes) && bytes > 0) return bytes
-  }
-
-  length = range?.headers?.get('content-length')
-  bytes = Number(length)
-
-  return Number.isFinite(bytes) && bytes > 0 ? bytes : null
-}
-
-async function getThumbnail(url) {
-  const res = await fetch(url, {
-    headers: {
-      'user-agent': 'Mozilla/5.0'
-    }
-  })
-
-  if (!res.ok) return null
-
-  const buffer = Buffer.from(await res.arrayBuffer())
-  return buffer.length ? buffer : null
 }
 
 const isYTUrl = url =>
@@ -225,43 +173,6 @@ function sanitizeFileName(name = 'video') {
     .slice(0, 120) || 'video'
 }
 
-function parseFileSize(size) {
-  if (!size) return null
-
-  const raw = String(size).trim()
-  const match = raw.match(/([\d.,]+)\s*(bytes?|b|kb|kib|mb|mib|gb|gib)/i)
-
-  if (!match) return null
-
-  let value_text = match[1]
-
-  if (value_text.includes(',') && value_text.includes('.')) {
-    value_text = value_text.replace(/,/g, '')
-  } else {
-    value_text = value_text.replace(',', '.')
-  }
-
-  const value = Number(value_text)
-
-  if (!Number.isFinite(value) || value <= 0) return null
-
-  const unit = match[2].toLowerCase()
-
-  const mult = {
-    b: 1,
-    byte: 1,
-    bytes: 1,
-    kb: 1024,
-    kib: 1024,
-    mb: 1024 ** 2,
-    mib: 1024 ** 2,
-    gb: 1024 ** 3,
-    gib: 1024 ** 3
-  }
-
-  return Math.round(value * (mult[unit] || 1))
-}
-
 function formatBytes(bytes = 0) {
   if (!bytes || Number.isNaN(bytes)) return 'Desconocido'
 
@@ -276,3 +187,4 @@ function formatBytes(bytes = 0) {
 
   return `${size.toFixed(unit === 0 ? 0 : 2)} ${units[unit]}`
 }
+

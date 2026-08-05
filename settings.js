@@ -55,5 +55,4 @@ const file = fileURLToPath(import.meta.url);
 watchFile(file, () => {
   unwatchFile(file);
   console.log(chalk.green("✓ settings.js actualizado."));
-  import(`${file}?update=${Date.now()}`);
 });

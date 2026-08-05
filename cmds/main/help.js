@@ -7,7 +7,12 @@ import { bodyMenu, menuObject } from '#system/commands';
 import db from '#db';
 
 function normalize(text = '') {
-  text = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+  text = text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '');
+
   return text.endsWith('s') ? text.slice(0, -1) : text;
 }
 
@@ -15,33 +20,74 @@ export default {
   command: ['allmenu', 'help', 'menu', 'ayuda'],
   category: 'main',
   description: 'Ver el menú de comandos.',
+
   run: async ({ msg, sock, args, usedPrefix, command }) => {
     try {
       const now = new Date();
-      const colombianTime = new Date(now.toLocaleString('en-US', { timeZone: 'America/Caracas' }));
-      const tiempo = colombianTime.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/,/g, '');
-      const tempo = moment.tz('America/Caracas').format('hh:mm A');
+      const colombianTime = new Date(
+        now.toLocaleString('en-US', {
+          timeZone: 'America/Caracas'
+        })
+      );
 
-      const botId = sock?.user?.id.split(':')[0] + '@s.whatsapp.net';
-      const botSettings = db.getSettings(botId) || {};
+      const tiempo = colombianTime
+        .toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        })
+        .replace(/,/g, '');
+
+      const tempo = moment
+        .tz('America/Caracas')
+        .format('hh:mm A');
+
+      const botId =
+        sock?.user?.id.split(':')[0] + '@s.whatsapp.net';
+
+      const botSettings =
+        db.getSettings(botId) || {};
 
       const botname = botSettings.botname || '';
       const namebot = botSettings.namebot || '';
       const banner = botSettings.banner || '';
       const owner = botSettings.owner || '';
-      const canalId = '0029VbDGJwNK5cD8WfuLlt26@newsletter';
-      const canalName = 'Lynx Ax';
-      const link = 'https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26';
 
-      const isOficialBot = botId === ((global.sock?.user?.id?.split(':')[0] ?? null) && (global.sock.user.id.split(':')[0] + '@s.whatsapp.net'));
-      const botType = isOficialBot ? 'Principal/Owner' : 'Sub Bot';
+      const canalId =
+        '0029VbDGJwNK5cD8WfuLlt26@newsletter';
+
+      const canalName = 'Lynx Ax';
+
+      const link =
+        'https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26';
+
+      const isOficialBot =
+        botId ===
+        (
+          (global.sock?.user?.id?.split(':')[0] ?? null) &&
+          (global.sock.user.id.split(':')[0] +
+            '@s.whatsapp.net')
+        );
+
+      const botType = isOficialBot
+        ? 'Principal/Owner'
+        : 'Sub Bot';
 
       const users = db.getUser();
       const usersCount = users?.length || 0;
+
       const device = getDevice(msg.key.id);
+
       const userGlobal = db.getUser(msg.sender);
-      const sender = userGlobal?.name || msg.pushName || 'Usuario';
-      const time = sock.uptime ? formatearMs(Date.now() - sock.uptime) : "Desconocido";
+
+      const sender =
+        userGlobal?.name ||
+        msg.pushName ||
+        'Usuario';
+
+      const time = sock.uptime
+        ? formatearMs(Date.now() - sock.uptime)
+        : 'Desconocido';
 
       const alias = {
         anime: ['anime', 'reacciones'],
@@ -57,18 +103,34 @@ export default {
       };
 
       const input = normalize(args[0] || '');
-      const cat = Object.keys(alias).find(k => alias[k].map(normalize).includes(input));
-      const category = `${cat ? ` para \`${cat}\`` : '. *(˶ᵔ ᵕ ᵔ˶)*'}`;
+
+      const cat = Object.keys(alias).find(k =>
+        alias[k]
+          .map(normalize)
+          .includes(input)
+      );
+
+      const category = `${
+        cat
+          ? ` para \`${cat}\``
+          : '. *(˶ᵔ ᵕ ᵔ˶)*'
+      }`;
 
       if (args[0] && !cat) {
-        return msg.reply(`《✧》 La categoria *${args[0]}* no existe, las categorias disponibles son: *${Object.keys(alias).join(', ')}*.`);
+        return msg.reply(
+          `《✧》 La categoria *${args[0]}* no existe, las categorias disponibles son: *${Object.keys(alias).join(', ')}*.`
+        );
       }
 
       const content = cat
         ? String(menuObject[cat] || '')
-        : Object.values(menuObject).map(s => String(s || '')).join('\n\n');
+        : Object.values(menuObject)
+            .map(s => String(s || ''))
+            .join('\n\n');
 
-      let menu = bodyMenu ? bodyMenu + '\n\n' + content : content;
+      let menu = bodyMenu
+        ? bodyMenu + '\n\n' + content
+        : content;
 
       const replacements = {
         $owner: owner || 'Oculto por privacidad',
@@ -87,10 +149,11 @@ export default {
       };
 
       for (const [key, value] of Object.entries(replacements)) {
-        menu = menu.replace(new RegExp(`\\${key}`, 'g'), value);
-      }
-
-      const message = banner.includes('.mp4') || banner.includes('.webm')
+        menu = menu.replace(
+          new RegExp(`\\${key}`, 'g'),
+          value
+        );
+      }      const message = banner.includes('.mp4') || banner.includes('.webm')
         ? {
             video: { url: banner },
             gifPlayback: true,
@@ -101,7 +164,8 @@ export default {
             }
           }
         : {
-            text: menu.trim(),
+            image: fs.readFileSync('./media/menu.jpg'),
+            caption: menu.trim(),
             contextInfo: {
               mentionedJid: [owner, msg.sender],
               isForwarded: true
@@ -111,7 +175,9 @@ export default {
       await sock.sendMessage(msg.chat, message, { quoted: msg });
 
     } catch (e) {
-      await msg.reply(`> Error ejecutando *${usedPrefix + command}*.\n> [Error: *${e.message}*]`);
+      await msg.reply(
+        `> Error ejecutando *${usedPrefix + command}*.\n> [Error: *${e.message}*]`
+      );
     }
   }
 };
@@ -127,6 +193,7 @@ function formatearMs(ms) {
     `${horas % 24}h`,
     `${minutos % 60}m`,
     `${segundos % 60}s`
-  ].filter(Boolean).join(" ");
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
-

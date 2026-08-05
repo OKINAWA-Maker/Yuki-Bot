@@ -1,28 +1,37 @@
 export const bodyMenu = `
-❖⋆.˚ *$namebot* ˚.⋆❖
+꒰ ㅤ ♦ ㅤ *$namebot* ㅤ ⫏⫏ ꒱
+⿻ ㅤ ♦ ㅤ 𝗜𝗻𝗳𝗼𝗿𝗺𝗮𝗰𝗶ó𝗻 ㅤ 情
 
-Dueño      ▸ $owner
-Tipo       ▸ $botType
-Versión    ▸ 3.0 ⋆ Latest
-Sistema    ▸ $device
-Hora       ▸ $tiempo, $tempo
-Usuarios   ▸ $users
-Canal      ▸ https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26
-𖤐 Creado con cariño por Zev
+> ₊· 𝗗𝘂𝗲ñ𝗼 » *50581463272*
+> ₊· 𝗧𝗶𝗽𝗼 » *$botType*
+> ₊· 𝗩𝗲𝗿𝘀𝗶ó𝗻 » *3.0 ⋆ Latest*
+> ₊· 𝗦𝗶𝘀𝘁𝗲𝗺𝗮 » *$device*
+> ₊· 𝗛𝗼𝗿𝗮 » *$tiempo, $tempo*
+> ₊· 𝗨𝘀𝘂𝗮𝗿𝗶𝗼𝘀 » *$users*
+> ₊· 𝗖𝗮𝗻𝗮𝗹 » https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26
 
-彡 Categorías 彡$cat
+꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷
 
-Usa *$prefixmenu <categoría>* para ver los comandos de cada sección.
+⿻ ♦ 𝘊𝘳𝘦𝘢𝘥𝘰 𝘤𝘰𝘯 𝘤𝘢𝘳𝘪ñ𝘰 𝘱𝘰𝘳 𝘡𝘦𝘷 ♦
+
+꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷
+
+⿻ ㅤ ♦  𝗖𝗮𝘁𝗲𝗴𝗼𝗿í𝗮𝘀  彡$cat
+
+꒰ ꗃ ꒱ Usa *$prefixmenu <categoría>* para ver los comandos.
 `
 
 // Utilidad interna para construir cada categoría con el mismo estilo
 const buildCategory = (title, kanji, commands) => {
-  const body = commands.map((cmd) => `▸ ${cmd}`).join('\n')
+  const body = commands.map((cmd) => `> ₊· ${cmd}`).join('\n')
 
   return `
-❖⋆.˚ ${kanji} ${title} ${kanji} ˚.⋆❖
+꒰ ㅤ ♦ ㅤ ${kanji} ㅤ *${title}* ㅤ ⫏⫏ ꒱
+⿻ ㅤ ♦ ㅤ 𝗖𝗼𝗺𝗮𝗻𝗱𝗼𝘀 »
+
 ${body}
-˚⋆｡‧₊ ✧ ‧₊˚⋆｡`
+
+꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷`
 }
 
 export const menuObject = {
