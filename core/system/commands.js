@@ -3,11 +3,7 @@ export const bodyMenu = `
 ⿻ ㅤ ♦ ㅤ 𝗜𝗻𝗳𝗼𝗿𝗺𝗮𝗰𝗶ó𝗻 ㅤ 情
 
 > ₊· 𝗗𝘂𝗲ñ𝗼 » *50581463272*
-> ₊· 𝗧𝗶𝗽𝗼 » *$botType*
-> ₊· 𝗩𝗲𝗿𝘀𝗶ó𝗻 » *3.0 ⋆ Latest*
-> ₊· 𝗦𝗶𝘀𝘁𝗲𝗺𝗮 » *$device*
-> ₊· 𝗛𝗼𝗿𝗮 » *$tiempo, $tempo*
-> ₊· 𝗨𝘀𝘂𝗮𝗿𝗶𝗼𝘀 » *$users*
+
 > ₊· 𝗖𝗮𝗻𝗮𝗹 » https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26
 
 ꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷
@@ -107,7 +103,9 @@ export const menuObject = {
     '$prefixapk + [texto]',
     '$prefixdrive + [link]',
     '$prefixroblox + [texto]',
-  ]),
+    '$prefixlyrics + [texto]',
+    '$prefixshazam + [audio/video]',
+]),
 
   perfiles: buildCategory('Perfiles', '魂', [
     '$prefixprofile + [@usuario]',
