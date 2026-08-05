@@ -22,15 +22,20 @@ export default {
         )
       }
 
-      const query = args.join(' ')
+      const query = args.join(' ').trim()
       let video
 
-      if (query.includes('youtube.com') || query.includes('youtu.be')) {
+      if (
+        query.includes('youtube.com') ||
+        query.includes('youtu.be')
+      ) {
+        video = { url: query }
+
         const search = await yts(query)
-        video = search.videos[0] || { url: query }
+        video = search.videos?.[0] || video
       } else {
         const search = await yts(query)
-        video = search.videos[0]
+        video = search.videos?.[0]
       }
 
       if (!video?.url) {
@@ -69,20 +74,32 @@ export default {
         path.join(os.tmpdir(), 'yuki-audio-')
       )
 
-      const file = path.join(folder, 'audio.mp3')
+      const output = path.join(folder, 'audio.%(ext)s')
 
       await execAsync(
-        `yt-dlp --extractor-args "youtube:player_client=android" -f 140 -x --audio-format mp3 -o "${file}" "${video.url}"`
+        `yt-dlp --extractor-args "youtube:player_client=android" -f "bestaudio/best" -x --audio-format mp3 -o "${output}" "${video.url}"`
       )
 
-      const audio = await fs.readFile(file)
+      const files = await fs.readdir(folder)
+
+      const audioName = files.find(file =>
+        /\.(mp3|m4a|webm|opus)$/i.test(file)
+      )
+
+      if (!audioName) {
+        throw new Error('No se pudo generar el archivo de audio.')
+      }
+
+      const audioPath = path.join(folder, audioName)
+
+      const audio = await fs.readFile(audioPath)
 
       await sock.sendMessage(
         msg.chat,
         {
           audio,
           mimetype: 'audio/mpeg',
-          fileName: `${title}.mp3`
+          fileName: `${sanitizeFileName(title)}.mp3`
         },
         { quoted: msg }
       )
@@ -109,4 +126,12 @@ export default {
       }
     }
   }
+}
+
+function sanitizeFileName(name = 'audio') {
+  return String(name)
+    .replace(/[\\/:*?"<>|]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 100) || 'audio'
 }
