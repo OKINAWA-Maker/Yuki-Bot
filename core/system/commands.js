@@ -105,6 +105,7 @@ export const menuObject = {
     '$prefixroblox + [texto]',
     '$prefixlyrics + [texto]',
     '$prefixshazam + [audio/video]',
+    '$prefixspotify + [texto]',
 ]),
 
   perfiles: buildCategory('Perfiles', '魂', [

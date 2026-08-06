@@ -1,103 +1,141 @@
 import axios from 'axios'
 
 export default {
-  command: ['lyrics', 'lyric', 'letra'],
-  category: 'search',
-  description: 'Buscar la letra de una canción.',
 
-  run: async ({ msg, sock, args, usedPrefix, command }) => {
+  command: ['lyrics', 'lyric', 'letra'],
+
+  category: 'search',
+
+  description: 'Buscar letra de una canción.',
+
+
+  run: async ({ msg, args }) => {
+
     try {
-      if (!args[0]) {
+
+
+      if (!args.length) {
         return msg.reply(
-          `《✧》Escribe el nombre de una canción.\n\nEjemplo:\n${usedPrefix}lyrics phonk para papear a teylor`
+          '《✧》 Escribe el nombre de una canción.'
         )
       }
 
-      const query = args.join(' ')
 
-      const response = await axios.get(
-        `https://lrclib.net/api/search?q=${encodeURIComponent(query)}`
+      let query = args.join(' ')
+
+
+      query = query
+        .replace(/\(official.*?\)/gi, '')
+        .replace(/\[official.*?\]/gi, '')
+        .replace(/official video/gi, '')
+        .replace(/official audio/gi, '')
+        .replace(/lyrics?/gi, '')
+        .trim()
+
+
+
+      let response = await axios.get(
+        'https://lrclib.net/api/search',
+        {
+          params: {
+            q: query
+          },
+          timeout: 10000
+        }
       )
 
-      const song = response.data?.[0]
+
+      let song = response.data?.[0]
+
+
 
       if (!song) {
-        return msg.reply('《✧》No encontré ninguna canción con ese nombre.')
-      }
 
-      const lyrics = song.plainLyrics || song.syncedLyrics
+        const simple = query
+          .split(' ')
+          .slice(0, 5)
+          .join(' ')
 
-      if (!lyrics) {
-        throw new Error('No hay letra disponible para esta canción.')
-      }
 
-      const title = song.trackName || 'Desconocido'
-      const artist = song.artistName || 'Desconocido'
-      const album = song.albumName || 'Desconocido'
-
-      let image = null
-      let year = 'Desconocido'
-
-      try {
-        const cover = await axios.get(
-          `https://itunes.apple.com/search?term=${encodeURIComponent(title + ' ' + artist)}&entity=song&limit=1`
+        response = await axios.get(
+          'https://lrclib.net/api/search',
+          {
+            params: {
+              q: simple
+            },
+            timeout: 10000
+          }
         )
 
-        const result = cover.data.results?.[0]
 
-        image = result?.artworkUrl100
-          ?.replace('100x100', '600x600') || null
+        song = response.data?.[0]
 
-        year = result?.releaseDate?.split('-')[0] || 'Desconocido'
-
-      } catch {}
-
-      const caption = `*「✿」Lyrics*
-
-❖ Título › *${title}*
-✦ Artista › *${artist}*
-✿ Álbum › *${album}*
-✧ Lanzamiento › *${year}*
-➜ Fuente › *LRCLIB*`
-
-      if (image) {
-        try {
-          await sock.sendMessage(
-            msg.chat,
-            {
-              image: { url: image },
-              caption
-            },
-            { quoted: msg }
-          )
-        } catch {
-          await msg.reply(caption)
-        }
-      } else {
-        await msg.reply(caption)
       }
+
+
+
+      if (!song) {
+
+        return msg.reply(
+          '《✧》 No encontré la letra de esa canción.'
+        )
+
+      }
+
+
+
+      const lyrics =
+        song.plainLyrics ||
+        song.syncedLyrics
+
+
+
+      if (!lyrics) {
+
+        return msg.reply(
+          '《✧》 Esta canción no tiene letra disponible.'
+        )
+
+      }
+
+
 
       const cleanLyrics = lyrics
         .replace(/\r/g, '')
         .replace(/\n{3,}/g, '\n\n')
         .trim()
 
+
+
       const maxLength = 3500
 
-      for (let i = 0; i < cleanLyrics.length; i += maxLength) {
-        const part = cleanLyrics.slice(i, i + maxLength)
+
+
+      for (
+        let i = 0;
+        i < cleanLyrics.length;
+        i += maxLength
+      ) {
 
         await msg.reply(
-          `${i === 0 ? '*「✿」Letra*\n\n' : ''}${part}`
+          cleanLyrics.slice(i, i + maxLength)
         )
+
       }
 
+
+
     } catch (e) {
+
       console.error(e)
 
       await msg.reply(
-        `> Error ejecutando *${usedPrefix + command}*.\n> ${e.message}`
+`《✧》 Error buscando letra.
+${e.message}`
       )
+
     }
+
   }
+
 }

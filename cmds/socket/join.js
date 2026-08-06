@@ -1,32 +1,100 @@
 import db from '#db';
+
 export default {
   command: ['join', 'unir'],
   category: 'socket',
   description: 'Unir el bot a un grupo.',
+
   run: async ({ msg, sock, args }) => {
-    const idBot = sock.user.id.split(':')[0] + '@s.whatsapp.net';
-    const config = db.getSettings(idBot) || {};
-    const isOwner2 = [idBot, ...(config.owner ? [config.owner] : []), ...global.owner.map(num => num + '@s.whatsapp.net')].includes(msg.sender);
-    if (!isOwner2) return msg.reply(global.mess.socket);
-    if (!args[0]) return msg.reply('《✧》 Ingresa el enlace del grupo para unir el bot.');
-    const linkRegex = /chat\.whatsapp\.com\/([0-9A-Za-z]{20,24})/i;
-    const match = args[0].match(linkRegex);
-    if (!match || !match[1]) {
-      return msg.reply('《✧》 El enlace ingresado no es válido o está incompleto.');
+    const botId = sock.user.id.split(':')[0] + '@s.whatsapp.net';
+    const config = db.getSettings(botId) || {};
+
+    const owners = [
+      botId,
+      ...(config.owner ? [config.owner] : []),
+      ...(global.owner || []).map(x => x + '@s.whatsapp.net')
+    ];
+
+    if (!owners.includes(msg.sender)) {
+      return msg.reply(global.mess.socket);
     }
+
+    if (!args[0]) {
+      return msg.reply('《✧》 Ingresa el enlace del grupo.');
+    }
+
+    const match = args[0].match(
+      /chat\.whatsapp\.com\/([0-9A-Za-z]{20,24})/i
+    );
+
+    if (!match) {
+      return msg.reply('《✧》 Enlace inválido.');
+    }
+
+    const code = match[1];
+
     try {
-      const inviteCode = match[1];
-      await sock.groupAcceptInvite(inviteCode);
-      await sock.reply(msg.chat, `❀ ${config.botname || 'Bot'} se ha unido exitosamente al grupo.`, msg);
-    } catch (e) {
-      const errMsg = String(e.message || e);
-      if (errMsg.includes('not-authorized') || errMsg.includes('requires-admin')) {
-        await msg.reply('《✧》 La unión requiere aprobación de administrador. Espera a que acepten tu solicitud.');
-      } else if (errMsg.includes('not-in-group') || errMsg.includes('removed')) {
-        await msg.reply('《✧》 No se pudo unir al grupo porque el bot fue eliminado recientemente.');
-      } else {
-        await msg.reply('《✧》 No se pudo unir al grupo, verifica el enlace o los permisos.');
+      const result = await sock.groupAcceptInvite(code);
+
+      await new Promise(resolve => setTimeout(resolve, 5000));
+
+      // Verificar si realmente entró
+      let joined = false;
+      let groupName = 'Grupo';
+
+      try {
+        const groups = await sock.groupFetchAllParticipating();
+
+        if (result && groups[result]) {
+          joined = true;
+          groupName = groups[result].subject || groupName;
+        }
+      } catch {}
+
+      if (joined) {
+        return msg.reply(
+`❀ ${config.botname || 'Zev'}
+
+《✧》 Se unió correctamente al grupo:
+${groupName}`
+        );
       }
+
+      return msg.reply(
+'《✧》 La solicitud fue enviada. El grupo requiere que un administrador acepte la entrada.'
+      );
+
+
+    } catch (e) {
+
+      console.log('[JOIN ERROR]', e);
+
+      const error = String(e?.message || e);
+
+      // Solicitud pendiente
+      if (
+        error.includes('already-exists') ||
+        e?.data === 304
+      ) {
+        return msg.reply(
+'《✧》 La solicitud fue enviada. El grupo requiere aprobación de un administrador.'
+        );
+      }
+
+      if (
+        error.includes('conflict') ||
+        e?.data === 409
+      ) {
+        return msg.reply(
+'《✧》 WhatsApp rechazó la solicitud. El enlace puede estar vencido.'
+        );
+      }
+
+      return msg.reply(
+`《✧》 No se pudo unir al grupo.
+
+${error}`
+      );
     }
-  },
+  }
 };
