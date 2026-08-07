@@ -2,7 +2,8 @@ export const bodyMenu = `
 ꒰ ㅤ ♦ ㅤ *$namebot* ㅤ ⫏⫏ ꒱
 ⿻ ㅤ ♦ ㅤ 𝗜𝗻𝗳𝗼𝗿𝗺𝗮𝗰𝗶ó𝗻 ㅤ 情
 
-> ₊· 𝗗𝘂𝗲ñ𝗼 » *50581463272*
+> ₊· 𝗗𝘂𝗲ñ𝗼 » *$50581463272*
+
 
 > ₊· 𝗖𝗮𝗻𝗮𝗹 » https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26
 
@@ -106,7 +107,8 @@ export const menuObject = {
     '$prefixlyrics + [texto]',
     '$prefixshazam + [audio/video]',
     '$prefixspotify + [texto]',
-]),
+    '$prefixpinterestvideos + [link]',
+  ]),
 
   perfiles: buildCategory('Perfiles', '魂', [
     '$prefixprofile + [@usuario]',
@@ -317,6 +319,14 @@ export const menuObject = {
     '$prefixheat + [@usuario]',
     '$prefixthinkhard + [@usuario]',
     '$prefixpeek + [@usuario]',
+  ]),
+
+  owner: buildCategory('Owner', '王', [
+    '$prefixaddmoney + [cantidad]',
+    '$prefixdelmoney + [cantidad]',
+    '$prefixsetmoney + [cantidad]',
+    '$prefixresetcoins',
+    '$prefixreseteconomy',
   ]),
 
 }

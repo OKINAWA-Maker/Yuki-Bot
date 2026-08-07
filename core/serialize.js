@@ -137,25 +137,60 @@ function resolveJidSync(raw, sock) {
 
 async function resolveJidAsync(raw, sock, groupJid) {
   if (!raw) return null;
+
   const norm = normalizeJid(raw);
   if (!norm) return null;
+
   if (!norm.endsWith('@lid')) return norm;
+
   const sync = resolveJidSync(norm, sock);
   if (sync && !sync.endsWith('@lid')) return sync;
+
   if (!groupJid?.endsWith('@g.us')) return norm;
+
   const lidBase = norm.split('@')[0];
+
   let meta = getCachedMeta(groupJid);
+
   if (!meta) {
-    try { meta = await sock.groupMetadata(groupJid); if (meta?.participants) setCachedMeta(groupJid, meta); else meta = null; }
-    catch { return norm; }
+    try {
+      meta = await sock.groupMetadata(groupJid);
+
+      if (meta?.participants) {
+        setCachedMeta(groupJid, meta);
+      } else {
+        return norm;
+      }
+    } catch {
+      return norm;
+    }
   }
-  for (const p of meta.participants ?? []) {
+
+  // Evita el error si meta.participants es null/undefined
+  if (!meta?.participants) return norm;
+
+  for (const p of meta.participants) {
     const pLidBase = p.lid?.split('@')[0];
-    const pIdBase  = (p.id && !p.id.endsWith('@lid')) ? p.id.split('@')[0] : null;
-    if (pLidBase !== lidBase && pIdBase !== lidBase) continue;
-    const phone = p.phoneNumber ? normalizeJid(p.phoneNumber) : (p.id && !p.id.endsWith('@lid') ? normalizeJid(p.id) : null);
-    if (phone) { lidCache.set(norm, phone); return phone; }
+    const pIdBase =
+      p.id && !p.id.endsWith('@lid')
+        ? p.id.split('@')[0]
+        : null;
+
+    if (pLidBase !== lidBase && pIdBase !== lidBase)
+      continue;
+
+    const phone = p.phoneNumber
+      ? normalizeJid(p.phoneNumber)
+      : (p.id && !p.id.endsWith('@lid')
+          ? normalizeJid(p.id)
+          : null);
+
+    if (phone) {
+      lidCache.set(norm, phone);
+      return phone;
+    }
   }
+
   return norm;
 }
 
@@ -173,7 +208,8 @@ function patchGroupMetadata(sock) {
       setCachedMeta(jid, meta);
       return meta;
     } catch (e) {
-      return null;
+      console.error('groupMetadata:', e);
+      return { participants: [] };
     }
   };
 }
@@ -358,7 +394,7 @@ export async function smsg(sock, msg, store) {
     return [...text.matchAll(/@([0-9]{5,16}|0)/g)].map((v) => v[1] + '@s.whatsapp.net');
   };
   }
-  
+
   if (!sock.sendImageAsSticker) {
   sock.sendImageAsSticker = async (jid, p, quoted, options = {}) => {
     const buff = Buffer.isBuffer(p) ? p : /^data:.*?\/.*?;base64,/i.test(p) ? Buffer.from(p.split`,`[1], 'base64') : /^https?:\/\//.test(p) ? await getBuffer(p) : fs.existsSync(p) ? fs.readFileSync(p) : Buffer.alloc(0);
@@ -383,7 +419,7 @@ export async function smsg(sock, msg, store) {
     if (Buffer.isBuffer(p)) buffer = p;
     else if (/^https?:\/\//.test(p)) buffer = await getBuffer(p);
     else if (fs.existsSync(p)) buffer = fs.readFileSync(p);
-    else throw new Error('Ruta o buffer inválido');
+    else throw new Error('Ruta o buffer invalido');
     const type = (await FileType.fromBuffer(buffer)) ?? { mime: 'application/octet-stream', ext: 'bin' };
     const mimetype = options.mimetype ?? type.mime;
     let mtype = 'document';
@@ -421,7 +457,7 @@ export async function smsg(sock, msg, store) {
     return album;
   };
   }
-  
+
   if (!sock.sendCodeMessage) {
   sock.sendCodeMessage = async (jid, filename, code, quoted, tableData) => {
     const KEYWORDS = new Set(['break','case','catch','class','const','continue','debugger','default','delete','do','else','export','extends','false','finally','for','function','if','import','in','instanceof','let','new','null','return','super','switch','this','throw','true','try','typeof','var','void','while','with','yield','async','await','static']);
@@ -471,12 +507,13 @@ export async function smsg(sock, msg, store) {
     return sock.relayMessage(jid, content, {});
   };
   }
-  
+
   if (!sock.reply) {
   sock.reply = async (jid, text = '', quoted, options) => {
     return Buffer.isBuffer(text) ? sock.sendFile(jid, text, 'file', '', quoted, false, options) : sock.sendMessage(jid, { ...options, text }, { quoted, ...options });
   };
   }
-  
+
   return msg;
 }
+
