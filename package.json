@@ -56,5 +56,9 @@
     "ws": "^8.18.3",
     "youtubei.js": "^17.2.0",
     "yt-search": "^2.10.4"
+  },
+  "allowScripts": {
+    "github:this-xys/bails#422f3b578923127db3a814e61f6160dcfeddf09b": true,
+    "protobufjs@7.6.5": true
   }
 }
