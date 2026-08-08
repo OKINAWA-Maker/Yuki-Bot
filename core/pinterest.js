@@ -21,7 +21,15 @@ export async function searchPinterest(query) {
       title: item.title || "Pinterest",
       image: item.image || item.images?.orig?.url || item.images?.["736x"]?.url,
       url: item.url || item.link || "",
-      author: item.author || "Desconocido"
+      author:
+        item.author?.name ||
+        item.author?.username ||
+        item.author ||
+        item.user?.name ||
+        item.user?.username ||
+        item.pinner?.username ||
+        item.pinner?.name ||
+        "Desconocido"
     })).filter(x => x.image);
 
   } catch (e) {

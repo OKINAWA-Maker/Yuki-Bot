@@ -26,26 +26,25 @@ export default {
         return msg.reply("ㅤ꒰ ✿ No encontré resultados ✿ ꒱");
       }
 
-      const medias = results.slice(0, 10).map((img, i) => ({
+      const medias = results.slice(0, 3).map((img, i) => ({
         type: "image",
         data: {
           url: img.image
         },
         caption: `
-ㅤ    ꒰ 🕸️ *Pinterest Search* ⫏⫏ ꒱
+🫗۫᷒ᰰ⃘ׅ᷒  ۟　\`𝗣𝗶𝗻𝘁𝗲𝗿𝗲𝘀𝘁\`　ׅ　ᩡ
 
-ㅤ    ⿻ ✿ *Resultado ${i + 1}/10* ✿
+𖹭  ׄ  ְ ❖ *Resultado*
+> ${i + 1}/3
 
-> ₊· ⫏⫏ *Título*
+𖹭  ׄ  ְ ❖ *Título*
 > ${img.title || "Sin título"}
 
-> ₊· ⫏⫏ *Autor*
+𖹭  ׄ  ְ ❖ *Autor*
 > ${img.author || "Desconocido"}
 
-> ₊· ⫏⫏ *Link*
+𖹭  ׄ  ְ ❖ *Link*
 > ${img.url}
-
-ㅤ    ꒰ ✿ *Z3V BOT* ✿ ꒱
         `
       }));
 
@@ -61,3 +60,4 @@ export default {
     }
   }
 };
+
