@@ -2,7 +2,7 @@ export const bodyMenu = `
 ꒰ ㅤ ♦ ㅤ *$namebot* ㅤ ⫏⫏ ꒱
 ⿻ ㅤ ♦ ㅤ 𝗜𝗻𝗳𝗼𝗿𝗺𝗮𝗰𝗶ó𝗻 ㅤ 情
 
-> ₊· 𝗗𝘂𝗲ñ𝗼 » *$50581463272*
+> ₊· 𝗗𝘂𝗲ñ𝗼 » 50581463272
 
 
 > ₊· 𝗖𝗮𝗻𝗮𝗹 » https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26

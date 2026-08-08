@@ -1,3 +1,4 @@
+import fs from 'fs';
 import db from '#db';
 
 export default {
@@ -38,7 +39,6 @@ export default {
 
       await new Promise(resolve => setTimeout(resolve, 5000));
 
-      // Verificar si realmente entró
       let joined = false;
       let groupName = 'Grupo';
 
@@ -52,6 +52,15 @@ export default {
       } catch {}
 
       if (joined) {
+        try {
+          await sock.sendMessage(result, {
+            video: fs.readFileSync(process.cwd() + '/media/pochacco.mp4'),
+            gifPlayback: true
+          });
+        } catch (err) {
+          console.log('[GIF ERROR]', err);
+        }
+
         return msg.reply(
 `❀ ${config.botname || 'Zev'}
 
@@ -61,9 +70,8 @@ ${groupName}`
       }
 
       return msg.reply(
-'《✧》 La solicitud fue enviada. El grupo requiere que un administrador acepte la entrada.'
+        '《✧》 La solicitud fue enviada. El grupo requiere que un administrador acepte la entrada.'
       );
-
 
     } catch (e) {
 
@@ -71,13 +79,12 @@ ${groupName}`
 
       const error = String(e?.message || e);
 
-      // Solicitud pendiente
       if (
         error.includes('already-exists') ||
         e?.data === 304
       ) {
         return msg.reply(
-'《✧》 La solicitud fue enviada. El grupo requiere aprobación de un administrador.'
+          '《✧》 La solicitud fue enviada. El grupo requiere aprobación de un administrador.'
         );
       }
 
@@ -86,7 +93,7 @@ ${groupName}`
         e?.data === 409
       ) {
         return msg.reply(
-'《✧》 WhatsApp rechazó la solicitud. El enlace puede estar vencido.'
+          '《✧》 WhatsApp rechazó la solicitud. El enlace puede estar vencido.'
         );
       }
 
@@ -98,3 +105,4 @@ ${error}`
     }
   }
 };
+
