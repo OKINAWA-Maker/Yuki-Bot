@@ -9,9 +9,7 @@ export const bodyMenu = `
 > ₊· 𝗖𝗮𝗻𝗮𝗹 » https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26
 
 ꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦
-
 ⿻ ･ ˖ 𝘊𝘳𝘦𝘢𝘥𝘰 𝘤𝘰𝘯 𝘤𝘢𝘳𝘪ñ𝘰 𝘱𝘰𝘳 𝘡𝘦𝘷 ˖ ･
-
 ꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦
 
 ⿻ ㅤ ꙳⋆ ㅤ 𝗖𝗮𝘁𝗲𝗴𝗼𝗿í𝗮𝘀 ㅤ 彡$cat
@@ -27,11 +25,12 @@ const buildCategory = (title, kanji, commands) => {
 ꒰ ㅤ ✦ ₊ ㅤ ${kanji} ㅤ *${title}* ㅤ ⫏⫏ ꒱
 ꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦
 ⿻ ㅤ ˚₊· ㅤ 𝗖𝗼𝗺𝗮𝗻𝗱𝗼𝘀 »
-꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦
+彡 ⊹ ˖ ✦ ˖ ⊹ ˖ ✦ ˖ ⊹ ˖ ✦ ˖ ⊹ ˖ ✦ ˖ ⊹ 彡
 
 ${body}
 
-꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦`
+꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦
+⌇ 雪 · ˚ · 花 · ˚ · 月 · ˚ · 星 · ˚ · 夢 ⌇`
 }
 
 export const menuObject = {
@@ -170,6 +169,7 @@ export const menuObject = {
     '$prefixgitclone + [link/texto]',
     '$prefixinspect + [link]',
     '$prefixreadviewonce + [imagen/video]',
+    '$prefixgoogle + [texto]',
   ]),
 
   grupo: buildCategory('Grupos', '群', [
