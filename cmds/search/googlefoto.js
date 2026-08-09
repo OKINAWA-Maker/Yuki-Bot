@@ -283,10 +283,6 @@ export default {
         );
       }
 
-      /*
-       * NO mandamos mensaje de "BUSCANDO".
-       */
-
       const imagenes =
         await obtenerTresImagenes(query);
 
@@ -302,13 +298,6 @@ export default {
         );
       }
 
-      /*
-       * Creamos el álbum usando BUFFERS.
-       *
-       * Esto es importante:
-       * ya no le damos a Baileys URLs externas que
-       * pueden devolver 403 o bloquear el stream.
-       */
       const medias = imagenes.map(
         (imagen, i) => ({
 
@@ -323,18 +312,11 @@ export default {
             `> ${i + 1}/3\n\n` +
 
             `𖹭  ׄ  ְ ❖ *Búsqueda*\n` +
-            `> ${query}\n\n` +
-
-            `𖹭  ׄ  ְ ❖ *Fuente*\n` +
-            `> Bing Imágenes`
+            `> ${query}`
 
         })
       );
 
-      /*
-       * UNA SOLA llamada.
-       * Las 3 imágenes salen como álbum.
-       */
       await sock.sendAlbumMessage(
         msg.chat,
         medias,
@@ -361,3 +343,4 @@ export default {
     }
   }
 };
+
