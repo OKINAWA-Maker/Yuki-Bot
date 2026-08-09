@@ -24,6 +24,7 @@ export default {
   run: async ({ msg, sock, args, usedPrefix, command }) => {
     try {
       const now = new Date()
+
       const colombianTime = new Date(
         now.toLocaleString('en-US', {
           timeZone: 'America/Caracas'
@@ -43,76 +44,97 @@ export default {
         .format('hh:mm A')
 
       const botId =
-        sock?.user?.id.split(':')[0] + '@s.whatsapp.net'
+        sock?.user?.id?.split(':')[0] + '@s.whatsapp.net'
 
       const botSettings =
         db.getSettings(botId) || {}
 
-      const botname = botSettings.botname || ''
-      const namebot = botSettings.namebot || ''
-      const banner  = botSettings.banner  || ''
-      const owner   = botSettings.owner   || ''
+      const botname =
+        botSettings.botname || 'Zev Bot'
+
+      const namebot =
+        botSettings.namebot || 'Zev'
+
+      const banner =
+        botSettings.banner || ''
+
+      const owner =
+        botSettings.owner || ''
 
       const canalId =
-        botSettings.newsletter_id || '0029VbDGJwNK5cD8WfuLlt26@newsletter'
+        botSettings.newsletter_id ||
+        '0029VbDGJwNK5cD8WfuLlt26@newsletter'
 
       const canalName =
-        botSettings.nameid || 'Lugar De Lynx'
+        botSettings.nameid ||
+        'Canal Oficial'
 
       const link =
-        botSettings.link || 'https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26'
+        botSettings.link ||
+        'https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26'
 
       const isOficialBot =
         botId ===
         (
-          (global.sock?.user?.id?.split(':')[0] ?? null) &&
-          (global.sock.user.id.split(':')[0] + '@s.whatsapp.net')
+          global.sock?.user?.id?.split(':')[0]
+            ? global.sock.user.id.split(':')[0] + '@s.whatsapp.net'
+            : null
         )
 
-      const botType = isOficialBot
-        ? 'Principal/Owner'
-        : 'Sub Bot'
+      const botType =
+        isOficialBot
+          ? 'Principal/Owner'
+          : 'Sub Bot'
 
-      const users      = db.getUser()
-      const usersCount = users?.length || 0
+      const users =
+        db.getUser()
 
-      const device = getDevice(msg.key.id)
+      const usersCount =
+        users?.length || 0
 
-      const userGlobal = db.getUser(msg.sender)
+      const device =
+        getDevice(msg.key.id)
+
+      const userGlobal =
+        db.getUser(msg.sender)
 
       const sender =
         userGlobal?.name ||
-        msg.pushName  ||
+        msg.pushName ||
         'Usuario'
 
-      const time = sock.uptime
-        ? formatearMs(Date.now() - sock.uptime)
-        : 'Desconocido'
+      const time =
+        sock.uptime
+          ? formatearMs(Date.now() - sock.uptime)
+          : 'Desconocido'
 
       const alias = {
-        anime:     ['anime', 'reacciones'],
+        anime: ['anime', 'reacciones'],
         downloads: ['downloads', 'descargas'],
-        economia:  ['economia', 'economy', 'eco'],
-        gacha:     ['gacha', 'rpg'],
-        grupo:     ['grupo', 'group'],
-        nsfw:      ['nsfw', '+18'],
-        profile:   ['profile', 'perfil'],
-        sockets:   ['sockets', 'bots'],
-        stickers:  ['stickers', 'sticker'],
-        utils:     ['utils', 'utilidades', 'herramientas']
+        economia: ['economia', 'economy', 'eco'],
+        gacha: ['gacha', 'rpg'],
+        grupo: ['grupo', 'group'],
+        nsfw: ['nsfw', '+18'],
+        profile: ['profile', 'perfil'],
+        sockets: ['sockets', 'bots'],
+        stickers: ['stickers', 'sticker'],
+        utils: ['utils', 'utilidades', 'herramientas']
       }
 
-      const input = normalize(args[0] || '')
+      const input =
+        normalize(args[0] || '')
 
-      const cat = Object.keys(alias).find(k =>
-        alias[k].map(normalize).includes(input)
-      )
+      const cat =
+        Object.keys(alias).find(k =>
+          alias[k]
+            .map(normalize)
+            .includes(input)
+        )
 
-      const category = `${
+      const category =
         cat
           ? ` para \`${cat}\``
           : '. *(˶ᵔ ᵕ ᵔ˶)*'
-      }`
 
       if (args[0] && !cat) {
         return msg.reply(
@@ -120,69 +142,103 @@ export default {
         )
       }
 
-      const content = cat
-        ? String(menuObject[cat] || '')
-        : Object.values(menuObject)
-            .map(s => String(s || ''))
-            .join('\n\n')
+      const content =
+        cat
+          ? String(menuObject[cat] || '')
+          : Object.values(menuObject)
+              .map(s => String(s || ''))
+              .join('\n\n')
 
-      let menu = bodyMenu
-        ? bodyMenu + '\n\n' + content
-        : content
+      let menu =
+        bodyMenu
+          ? bodyMenu + '\n\n' + content
+          : content
 
       const replacements = {
-        $owner:   owner || 'Oculto por privacidad',
+        $owner: owner || 'Oculto por privacidad',
         $botType: botType,
-        $device:  device,
-        $tiempo:  tiempo,
-        $tempo:   tempo,
-        $users:   usersCount.toLocaleString(),
-        $link:    link,
-        $cat:     category,
-        $sender:  sender,
+        $device: device,
+        $tiempo: tiempo,
+        $tempo: tempo,
+        $users: usersCount.toLocaleString(),
+        $link: link,
+        $cat: category,
+        $sender: sender,
         $botname: botname,
         $namebot: namebot,
-        $prefix:  usedPrefix,
-        $uptime:  time
+        $prefix: usedPrefix,
+        $uptime: time
       }
 
       for (const [key, value] of Object.entries(replacements)) {
-        menu = menu.replace(new RegExp(`\\${key}`, 'g'), value)
+        menu = menu.replace(
+          new RegExp(`\\${key}`, 'g'),
+          String(value ?? '')
+        )
       }
 
-      const message =
-        banner.includes('.mp4') || banner.includes('.webm')
-          ? {
-              video: { url: banner },
-              gifPlayback: true,
-              caption: menu.trim(),
-              contextInfo: {
-                mentionedJid: [owner, msg.sender],
-                isForwarded: true,
-                forwardedNewsletterMessageInfo: {
-                  newsletterJid: canalId,
-                  serverMessageId: '0',
-                  newsletterName: canalName
-                }
-              }
-            }
-          : {
-              image: fs.readFileSync('./media/menu.jpg'),
-              caption: menu.trim(),
-              contextInfo: {
-                mentionedJid: [owner, msg.sender],
-                isForwarded: true,
-                forwardedNewsletterMessageInfo: {
-                  newsletterJid: canalId,
-                  serverMessageId: '0',
-                  newsletterName: canalName
-                }
-              }
-            }
+      const contextInfo = {
+        mentionedJid: [
+          owner,
+          msg.sender
+        ].filter(Boolean),
 
-      await sock.sendMessage(msg.chat, message, { quoted: msg })
+        isForwarded: true,
+
+        forwardedNewsletterMessageInfo: {
+          newsletterJid: canalId,
+          serverMessageId: '0',
+          newsletterName: canalName
+        }
+      }
+
+      let message
+
+      if (
+        banner &&
+        (
+          banner.includes('.mp4') ||
+          banner.includes('.webm')
+        )
+      ) {
+        message = {
+          video: {
+            url: banner
+          },
+          gifPlayback: true,
+          caption: menu.trim(),
+          contextInfo
+        }
+      } else if (banner) {
+        message = {
+          image: {
+            url: banner
+          },
+          caption: menu.trim(),
+          contextInfo
+        }
+      } else {
+        message = {
+          image: fs.readFileSync('./media/menu.jpg'),
+          caption: menu.trim(),
+          contextInfo
+        }
+      }
+
+      await sock.sendMessage(
+        msg.chat,
+        message,
+        {
+          quoted: msg
+        }
+      )
 
     } catch (e) {
+      console.error(
+        '[ HELP ERROR ]',
+        e
+      )
+
       await msg.reply(
         `> Error ejecutando *${usedPrefix + command}*.\n> [Error: *${e.message}*]`
       )
@@ -191,18 +247,24 @@ export default {
 }
 
 function formatearMs(ms) {
-  const segundos = Math.floor(ms / 1000)
-  const minutos  = Math.floor(segundos / 60)
-  const horas    = Math.floor(minutos  / 60)
-  const dias     = Math.floor(horas    / 24)
+  const segundos =
+    Math.floor(ms / 1000)
+
+  const minutos =
+    Math.floor(segundos / 60)
+
+  const horas =
+    Math.floor(minutos / 60)
+
+  const dias =
+    Math.floor(horas / 24)
 
   return [
     dias && `${dias}d`,
-    `${horas   % 24}h`,
+    `${horas % 24}h`,
     `${minutos % 60}m`,
     `${segundos % 60}s`
   ]
     .filter(Boolean)
     .join(' ')
 }
-

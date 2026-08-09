@@ -1,19 +1,20 @@
 export const bodyMenu = `
-꒰ ㅤ ♦ ㅤ *$namebot* ㅤ ⫏⫏ ꒱
-⿻ ㅤ ♦ ㅤ 𝗜𝗻𝗳𝗼𝗿𝗺𝗮𝗰𝗶ó𝗻 ㅤ 情
+꒰ ㅤ ⋆｡‧˚ ㅤ *$namebot* ㅤ ⫏⫏ ꒱
+꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦
+⿻ ㅤ ༝༚༝༚ ㅤ 𝗜𝗻𝗳𝗼𝗿𝗺𝗮𝗰𝗶ó𝗻 ㅤ 情
+꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦
 
 > ₊· 𝗗𝘂𝗲ñ𝗼 » 50581463272
 
-
 > ₊· 𝗖𝗮𝗻𝗮𝗹 » https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26
 
-꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷
+꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦
 
-⿻ ♦ 𝘊𝘳𝘦𝘢𝘥𝘰 𝘤𝘰𝘯 𝘤𝘢𝘳𝘪ñ𝘰 𝘱𝘰𝘳 𝘡𝘦𝘷 ♦
+⿻ ･ ˖ 𝘊𝘳𝘦𝘢𝘥𝘰 𝘤𝘰𝘯 𝘤𝘢𝘳𝘪ñ𝘰 𝘱𝘰𝘳 𝘡𝘦𝘷 ˖ ･
 
-꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷
+꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦
 
-⿻ ㅤ ♦  𝗖𝗮𝘁𝗲𝗴𝗼𝗿í𝗮𝘀  彡$cat
+⿻ ㅤ ꙳⋆ ㅤ 𝗖𝗮𝘁𝗲𝗴𝗼𝗿í𝗮𝘀 ㅤ 彡$cat
 
 ꒰ ꗃ ꒱ Usa *$prefixmenu <categoría>* para ver los comandos.
 `
@@ -23,16 +24,17 @@ const buildCategory = (title, kanji, commands) => {
   const body = commands.map((cmd) => `> ₊· ${cmd}`).join('\n')
 
   return `
-꒰ ㅤ ♦ ㅤ ${kanji} ㅤ *${title}* ㅤ ⫏⫏ ꒱
-⿻ ㅤ ♦ ㅤ 𝗖𝗼𝗺𝗮𝗻𝗱𝗼𝘀 »
+꒰ ㅤ ✦ ₊ ㅤ ${kanji} ㅤ *${title}* ㅤ ⫏⫏ ꒱
+꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦
+⿻ ㅤ ˚₊· ㅤ 𝗖𝗼𝗺𝗮𝗻𝗱𝗼𝘀 »
+꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦
 
 ${body}
 
-꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷`
+꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦`
 }
 
 export const menuObject = {
-
   economia: buildCategory('Economía', '糧', [
     '$prefixwork',
     '$prefixbalance',
@@ -186,6 +188,9 @@ export const menuObject = {
     '$prefixsetgpname + [texto]',
     '$prefixsetgpdesc + [texto]',
     '$prefixkick + [@usuario]',
+    '$prefixmute + [@usuario]',
+    '$prefixunmute + [@usuario]',
+    '$prefixdelete',
     '$prefixnsfw + [on/off]',
     '$prefixonlyadmin + [on/off]',
     '$prefixopen + [tiempo]',
@@ -328,6 +333,5 @@ export const menuObject = {
     '$prefixresetcoins',
     '$prefixreseteconomy',
   ]),
-
 }
 

@@ -22,6 +22,8 @@ export async function searchPinterest(query) {
       image: item.image || item.images?.orig?.url || item.images?.["736x"]?.url,
       url: item.url || item.link || "",
       author:
+        item.owner?.username ||
+        item.owner ||
         item.author?.name ||
         item.author?.username ||
         item.author ||
@@ -37,3 +39,4 @@ export async function searchPinterest(query) {
     return [];
   }
 }
+

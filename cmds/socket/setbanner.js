@@ -1,51 +1,128 @@
 import fetch from 'node-fetch';
+import FormData from 'form-data';
 import db from '#db';
 
 async function uploadImage(buffer, mime) {
-  const base64Data = buffer.toString('base64');
-  const extension = mime.split('/')[1] || 'jpg';
-  
-  const res = await fetch('https://cdn.adoolab.xyz/api/upload', {
+  const form = new FormData();
+
+  form.append('reqtype', 'fileupload');
+  form.append(
+    'fileToUpload',
+    buffer,
+    {
+      filename: `zevbot-${Date.now()}.${mime.split('/')[1] || 'jpg'}`,
+      contentType: mime
+    }
+  );
+
+  const res = await fetch('https://catbox.moe/user/api.php', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      filename: `upload.${extension}`,
-      data: base64Data,
-      expiration: 'never'
-    })
+    body: form,
+    headers: form.getHeaders()
   });
-  
-  const json = await res.json();
-  if (json?.url) return json.url;
-  throw new Error('Upload failed');
+
+  const text = await res.text();
+
+  if (!res.ok) {
+    throw new Error(`Error del servidor de subida: HTTP ${res.status} ${text}`);
+  }
+
+  if (!text.startsWith('https://')) {
+    throw new Error(`Catbox no devolvió un enlace válido: ${text}`);
+  }
+
+  return text.trim();
 }
 
 export default {
   command: ['setbanner', 'setbotbanner'],
   category: 'socket',
   description: 'Cambiar el banner del menú.',
+
   run: async ({ msg, sock, args }) => {
-    const idBot = sock.user.id.split(':')[0] + '@s.whatsapp.net'
-    let config = db.getSettings(idBot) || {}
-    const isOwner2 = [idBot, ...(config.owner ? [config.owner] : []), ...global.owner.map(num => num + '@s.whatsapp.net')].includes(msg.sender)
-    if (!isOwner2) return sock.reply(msg.chat, global.mess.socket, msg)
-    const value = args.join(' ').trim()
-    if (!value && !msg.quoted && !msg.message?.imageMessage && !msg.message?.videoMessage) {
-      return msg.reply('✎ Debes enviar o citar una imagen o video para cambiar el banner del bot.')
+    try {
+      const idBot = sock.user.id.split(':')[0] + '@s.whatsapp.net';
+
+      const config = db.getSettings(idBot) || {};
+
+      const isOwner2 = [
+        idBot,
+        ...(config.owner ? [config.owner] : []),
+        ...global.owner.map(num => num + '@s.whatsapp.net')
+      ].includes(msg.sender);
+
+      if (!isOwner2) {
+        return sock.reply(msg.chat, global.mess.socket, msg);
+      }
+
+      /*
+       * Uso:
+       *
+       * Responde a una foto con:
+       * .setbotbanner
+       *
+       * También permite:
+       * .setbotbanner https://ejemplo.com/banner.jpg
+       */
+
+      const value = args.join(' ').trim();
+
+      // Si se proporciona directamente una URL
+      if (value) {
+        if (!/^https?:\/\//i.test(value)) {
+          return msg.reply(
+            '《✧》 Debes proporcionar una URL válida o enviar una foto junto al comando.'
+          );
+        }
+
+        db.setSettings(idBot, 'banner', value);
+
+        return msg.reply(
+          `✿ Se ha actualizado el banner de *${config.namebot || 'Zev Bot'}*.`
+        );
+      }
+
+      // El usuario debe enviar o responder a una imagen
+      const q = msg.quoted || msg;
+
+      const mime =
+        (q.msg || q).mimetype ||
+        q.mediaType ||
+        msg.message?.imageMessage?.mimetype ||
+        '';
+
+      if (!/^image\/(png|jpe?g|gif|webp)$/i.test(mime)) {
+        return msg.reply(
+          '《✧》 Debes enviar una *foto* y escribir el comando `.setbotbanner`.'
+        );
+      }
+
+      const media = await q.download();
+
+      if (!media) {
+        return msg.reply(
+          '《✧》 No se pudo descargar la imagen enviada.'
+        );
+      }
+
+      const link = await uploadImage(media, mime);
+
+      db.setSettings(idBot, 'banner', link);
+
+      return msg.reply(
+        `❀ *BANNER ACTUALIZADO*\n\n` +
+        `✿ *Bot ›* ${config.namebot || 'Zev Bot'}\n` +
+        `✿ *Enlace ›* ${link}\n\n` +
+        `➤ El nuevo banner se utilizará en el menú.`
+      );
+
+    } catch (e) {
+      console.error('[SETBANNER ERROR]', e);
+
+      return msg.reply(
+        `《✧》 No se pudo actualizar el banner.\n\n` +
+        `> Error: ${e.message}`
+      );
     }
-    if (value && value.startsWith('http')) {
-      db.setSettings(idBot, 'banner', value)
-      return msg.reply(`✿ Se ha actualizado el banner de *${config.namebot || 'Bot'}*!`)
-    }
-    const q = msg.quoted || msg
-    const mime = (q.msg || q).mimetype || q.mediaType || ''
-    if (!/image\/(png|jpe?g|gif)|video\/mp4/.test(mime)) {
-      return msg.reply('✎ Responde a una imagen válida.')
-    }
-    const media = await q.download()
-    if (!media) return msg.reply('✎ No se pudo descargar la imagen.')
-    const link = await uploadImage(media, mime)
-    db.setSettings(idBot, 'banner', link)
-    return msg.reply(`✿ Se ha actualizado el banner de *${config.namebot || 'Bot'}*!`)
   }
-}
+};
