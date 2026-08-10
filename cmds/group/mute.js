@@ -6,9 +6,8 @@ function getTarget(msg) {
 
 function getLimit(msg) {
   let args = [...(msg.body || '').trim().split(/\s+/)];
-  args.shift(); // quitar "mute"
+  args.shift();
 
-  // Buscar el último argumento que sea un número.
   const number = [...args].reverse().find(arg => /^\d+$/.test(arg));
 
   if (!number) return null;
@@ -36,14 +35,6 @@ function getStats(user) {
   return stats && typeof stats === 'object' ? stats : {};
 }
 
-/*
- * Este before() se ejecuta antes de los comandos.
- *
- * Cuando un usuario está muteado:
- * 1. Elimina su mensaje.
- * 2. Aumenta su contador.
- * 3. Si llega al límite configurado, lo expulsa.
- */
 export async function before({
   msg,
   sock,
@@ -57,60 +48,89 @@ export async function before({
 
   if (!groupMetadata) return;
 
-  const botId = sock.user?.id?.split(':')[0] + '@s.whatsapp.net';
+  const botId =
+    sock.user?.id?.split(':')[0] +
+    '@s.whatsapp.net';
 
-  const chat = db.getChat(msg.chat) || {};
-  const settings = db.getSettings(botId) || {};
+  const chat =
+    db.getChat(msg.chat) || {};
 
-  // Si este bot no es el principal del grupo, no ejecuta el mute.
-  const primaryBotId = chat.primaryBot;
-  if (primaryBotId && primaryBotId !== botId) return;
+  const settings =
+    db.getSettings(botId) || {};
 
-  // Si el bot está en modo self, no ejecutamos.
+  const primaryBotId =
+    chat.primaryBot;
+
+  if (
+    primaryBotId &&
+    primaryBotId !== botId
+  ) return;
+
   if (settings.self) return;
 
-  const user = db.getChatUser(msg.chat, msg.sender);
+  const user =
+    db.getChatUser(
+      msg.chat,
+      msg.sender
+    );
+
   if (!user) return;
 
-  const stats = getStats(user);
+  const stats =
+    getStats(user);
 
   if (stats.mute !== true) return;
 
-  /*
-   * Un administrador nunca debe ser expulsado por el mute.
-   */
   if (isAdmins) return;
 
-  /*
-   * El bot necesita ser administrador para eliminar mensajes
-   * y poder expulsar al usuario.
-   */
   if (!isBotAdmins) return;
 
-  const limit = Number(stats.muteLimit) || 1;
+  const limit =
+    Number(stats.muteLimit) || 0;
 
-  let count = Number(stats.muteCount) || 0;
+  let count =
+    Number(stats.muteCount) || 0;
 
   count++;
 
-  stats.muteCount = count;
+  stats.muteCount =
+    count;
 
-  /*
-   * Primero intentamos eliminar el mensaje.
-   */
   try {
-    await sock.sendMessage(msg.chat, {
-      delete: {
-        remoteJid: msg.chat,
-        fromMe: false,
-        id: msg.key.id,
-        participant: msg.key.participant || msg.sender
+    await sock.sendMessage(
+      msg.chat,
+      {
+        delete: {
+          remoteJid: msg.chat,
+          fromMe: false,
+          id: msg.key.id,
+          participant:
+            msg.key.participant ||
+            msg.sender
+        }
       }
-    });
+    );
   } catch {}
 
   /*
-   * Si alcanzó el límite, se elimina el mute y se expulsa.
+   * Mute infinito:
+   * si el límite es 0, el usuario
+   * permanece muteado indefinidamente.
+   */
+  if (limit === 0) {
+    db.setChatUser(
+      msg.chat,
+      msg.sender,
+      'stats',
+      stats
+    );
+
+    return;
+  }
+
+  /*
+   * Si alcanzó el límite,
+   * se elimina el mute y se expulsa.
    */
   if (count >= limit) {
     stats.mute = false;
@@ -141,16 +161,15 @@ export async function before({
             `✿ *Mensajes permitidos ›* ${limit}\n` +
             '✿ *Mensajes enviados ›* Límite alcanzado\n\n' +
             '➤ El usuario fue expulsado automáticamente por superar el límite de mensajes del mute.',
-          mentions: [msg.sender]
+          mentions: [
+            msg.sender
+          ]
         }
       );
     } catch (error) {
-      /*
-       * Si WhatsApp no permite expulsarlo, dejamos el mute
-       * activo para seguir eliminando sus mensajes.
-       */
       stats.mute = true;
-      stats.muteCount = count;
+      stats.muteCount =
+        count;
 
       db.setChatUser(
         msg.chat,
@@ -163,9 +182,6 @@ export async function before({
     return;
   }
 
-  /*
-   * Guardamos el contador actualizado.
-   */
   db.setChatUser(
     msg.chat,
     msg.sender,
@@ -176,9 +192,14 @@ export async function before({
 
 export default {
   command: ['mute'],
+
   category: 'group',
-  description: 'Silenciar a un usuario y expulsarlo al alcanzar el límite de mensajes.',
+
+  description:
+    'Silenciar a un usuario y expulsarlo al alcanzar el límite de mensajes.',
+
   isAdmin: true,
+
   botAdmin: true,
 
   run: async ({
@@ -204,31 +225,30 @@ export default {
       return msg.reply(
         '❀ *SOLICITUD INCOMPLETA*\n\n' +
         '✩ *Usuario ›* No especificado\n\n' +
+        `✿ *Uso ›* Responde a un mensaje con *${usedPrefix + command}*\n` +
         `✿ *Uso ›* Responde a un mensaje con *${usedPrefix + command} 3*\n` +
-        `✿ *Uso ›* También puedes usar *${usedPrefix + command} @usuario 3*`
+        `✿ *Uso ›* También puedes usar *${usedPrefix + command} @usuario*\n` +
+        `✿ *Uso ›* También puedes usar *${usedPrefix + command} @usuario 7*`
       );
     }
+
+    const limit =
+      getLimit(msg);
 
     /*
-     * El límite se obtiene del número escrito.
-     *
-     * Ejemplos:
-     * .mute 3
-     * .mute @usuario 3
+     * Si no se indica número,
+     * el mute será infinito.
      */
-    const limit = getLimit(msg);
+    const infinite =
+      limit === null;
 
-    if (!limit) {
-      return msg.reply(
-        '❀ *LÍMITE NO ESPECIFICADO*\n\n' +
-        '✩ Debes indicar cuántos mensajes podrá enviar el usuario.\n\n' +
-        `✿ *Ejemplo ›* ${usedPrefix + command} 3\n` +
-        `✿ *Ejemplo ›* ${usedPrefix + command} @usuario 7`
-      );
-    }
+    const finalLimit =
+      infinite ? 0 : limit;
 
     const metadata =
-      await sock.groupMetadata(msg.chat).catch(() => null);
+      await sock.groupMetadata(
+        msg.chat
+      ).catch(() => null);
 
     if (!metadata) {
       return msg.reply(
@@ -237,27 +257,30 @@ export default {
       );
     }
 
-    const target = metadata.participants.find(
-      p =>
-        p.id === targetId ||
-        p.lid === targetId ||
-        p.phoneNumber === targetId
-    );
+    const target =
+      metadata.participants.find(
+        p =>
+          p.id === targetId ||
+          p.lid === targetId ||
+          p.phoneNumber === targetId
+      );
 
     if (!target) {
       return msg.reply(
         '❀ *SOLICITUD DENEGADA*\n\n' +
         `✩ *Usuario ›* @${targetId.split('@')[0]}\n` +
         '✿ *Motivo ›* El usuario no pertenece a este grupo.',
-        { mentions: [targetId] }
+        {
+          mentions: [
+            targetId
+          ]
+        }
       );
     }
 
-    /*
-     * No permitir mutear al propio bot.
-     */
     const botJid =
-      sock.user?.id?.split(':')[0] + '@s.whatsapp.net';
+      sock.user?.id?.split(':')[0] +
+      '@s.whatsapp.net';
 
     if (
       targetId === botJid ||
@@ -269,9 +292,6 @@ export default {
       );
     }
 
-    /*
-     * No permitir mutear administradores.
-     */
     const targetIsAdmin =
       target.admin === 'admin' ||
       target.admin === 'superadmin';
@@ -283,22 +303,34 @@ export default {
         `✩ *Usuario ›* @${targetId.split('@')[0]}\n` +
         '✿ *Motivo ›* El usuario es Administrador del grupo.',
         msg,
-        { mentions: [targetId] }
+        {
+          mentions: [
+            targetId
+          ]
+        }
       );
     }
 
     const user =
-      db.getChatUser(msg.chat, targetId);
+      db.getChatUser(
+        msg.chat,
+        targetId
+      );
 
-    const stats = getStats(user);
+    const stats =
+      getStats(user);
 
-    /*
-     * Activar el mute.
-     */
-    stats.mute = true;
-    stats.muteLimit = limit;
-    stats.muteCount = 0;
-    stats.muteSince = Date.now();
+    stats.mute =
+      true;
+
+    stats.muteLimit =
+      finalLimit;
+
+    stats.muteCount =
+      0;
+
+    stats.muteSince =
+      Date.now();
 
     db.setChatUser(
       msg.chat,
@@ -313,14 +345,26 @@ export default {
         text:
           '❀ *MUTE ACTIVADO*\n\n' +
           `✩ *Usuario ›* @${targetId.split('@')[0]}\n` +
-          `✿ *Límite ›* ${limit} mensaje${limit === 1 ? '' : 's'}\n` +
+          `✿ *Límite ›* ${
+            infinite
+              ? '∞ (infinito)'
+              : `${finalLimit} mensaje${finalLimit === 1 ? '' : 's'}`
+          }\n` +
           '✿ *Contador ›* 0\n\n' +
           '➤ Los mensajes enviados por este usuario serán eliminados automáticamente.\n' +
-          `➤ Al alcanzar ${limit} mensaje${limit === 1 ? '' : 's'}, será expulsado del grupo.\n\n` +
+          (
+            infinite
+              ? '➤ El mute permanecerá activo indefinidamente hasta usar *unmute*.\n\n'
+              : `➤ Al alcanzar ${finalLimit} mensaje${finalLimit === 1 ? '' : 's'}, será expulsado del grupo.\n\n`
+          ) +
           `♡ *Para quitar el mute ›* ${usedPrefix}unmute @usuario`,
-        mentions: [targetId]
+        mentions: [
+          targetId
+        ]
       },
-      { quoted: msg }
+      {
+        quoted: msg
+      }
     );
   }
 };
