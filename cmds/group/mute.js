@@ -9,11 +9,9 @@ function getLimit(msg) {
   args.shift();
 
   const number = [...args].reverse().find(arg => /^\d+$/.test(arg));
-
   if (!number) return null;
 
   const limit = parseInt(number, 10);
-
   if (!Number.isFinite(limit) || limit < 1) return null;
 
   return limit;
@@ -21,9 +19,7 @@ function getLimit(msg) {
 
 function getStats(user) {
   if (!user) return {};
-
   let stats = user.stats;
-
   if (typeof stats === 'string') {
     try {
       stats = JSON.parse(stats);
@@ -31,7 +27,6 @@ function getStats(user) {
       stats = {};
     }
   }
-
   return stats && typeof stats === 'object' ? stats : {};
 }
 
@@ -43,9 +38,8 @@ export async function before({
   isBotAdmins
 }) {
   if (!msg.isGroup) return;
-  if (!msg.text) return;
+  if (!msg.message) return;
   if (msg.isBot) return;
-
   if (!groupMetadata) return;
 
   const botId =
@@ -54,10 +48,8 @@ export async function before({
 
   const chat =
     db.getChat(msg.chat) || {};
-
   const settings =
     db.getSettings(botId) || {};
-
   const primaryBotId =
     chat.primaryBot;
 
@@ -80,19 +72,14 @@ export async function before({
     getStats(user);
 
   if (stats.mute !== true) return;
-
   if (isAdmins) return;
-
   if (!isBotAdmins) return;
 
   const limit =
     Number(stats.muteLimit) || 0;
-
   let count =
     Number(stats.muteCount) || 0;
-
   count++;
-
   stats.muteCount =
     count;
 
@@ -156,11 +143,8 @@ export async function before({
         msg.chat,
         {
           text:
-            '❀ *MUTE FINALIZADO*\n\n' +
-            `✩ *Usuario ›* @${msg.sender.split('@')[0]}\n` +
-            `✿ *Mensajes permitidos ›* ${limit}\n` +
-            '✿ *Mensajes enviados ›* Límite alcanzado\n\n' +
-            '➤ El usuario fue expulsado automáticamente por superar el límite de mensajes del mute.',
+            `✩ @${msg.sender.split('@')[0]}\n` +
+            '✿ Expulsado por superar el límite.',
           mentions: [
             msg.sender
           ]
@@ -192,16 +176,11 @@ export async function before({
 
 export default {
   command: ['mute'],
-
   category: 'group',
-
   description:
     'Silenciar a un usuario y expulsarlo al alcanzar el límite de mensajes.',
-
   isAdmin: true,
-
   botAdmin: true,
-
   run: async ({
     msg,
     sock,
@@ -211,8 +190,7 @@ export default {
   }) => {
     if (!msg.isGroup) {
       return msg.reply(
-        '❀ *SOLICITUD DENEGADA*\n\n' +
-        '✩ *Motivo ›* Este comando solo funciona en grupos.'
+        '✩ Solo funciona en grupos.'
       );
     }
 
@@ -223,12 +201,8 @@ export default {
 
     if (!targetId) {
       return msg.reply(
-        '❀ *SOLICITUD INCOMPLETA*\n\n' +
-        '✩ *Usuario ›* No especificado\n\n' +
-        `✿ *Uso ›* Responde a un mensaje con *${usedPrefix + command}*\n` +
-        `✿ *Uso ›* Responde a un mensaje con *${usedPrefix + command} 3*\n` +
-        `✿ *Uso ›* También puedes usar *${usedPrefix + command} @usuario*\n` +
-        `✿ *Uso ›* También puedes usar *${usedPrefix + command} @usuario 7*`
+        '✩ Responde a un mensaje o menciona a alguien.\n' +
+        `✿ Ej: *${usedPrefix + command} @5xx... 7*`
       );
     }
 
@@ -241,7 +215,6 @@ export default {
      */
     const infinite =
       limit === null;
-
     const finalLimit =
       infinite ? 0 : limit;
 
@@ -252,8 +225,7 @@ export default {
 
     if (!metadata) {
       return msg.reply(
-        '❀ *SOLICITUD DENEGADA*\n\n' +
-        '✩ *Motivo ›* No pude obtener la información del grupo.'
+        '✩ No pude leer el grupo.'
       );
     }
 
@@ -267,9 +239,7 @@ export default {
 
     if (!target) {
       return msg.reply(
-        '❀ *SOLICITUD DENEGADA*\n\n' +
-        `✩ *Usuario ›* @${targetId.split('@')[0]}\n` +
-        '✿ *Motivo ›* El usuario no pertenece a este grupo.',
+        `✩ @${targetId.split('@')[0]} no está en el grupo.`,
         {
           mentions: [
             targetId
@@ -287,8 +257,7 @@ export default {
       target.id === botJid
     ) {
       return msg.reply(
-        '❀ *SOLICITUD DENEGADA*\n\n' +
-        '✩ No puedes aplicar mute al propio bot.'
+        '✩ No puedo mutearme a mí mismo.'
       );
     }
 
@@ -299,9 +268,7 @@ export default {
     if (targetIsAdmin) {
       return sock.reply(
         msg.chat,
-        '❀ *SOLICITUD DENEGADA*\n\n' +
-        `✩ *Usuario ›* @${targetId.split('@')[0]}\n` +
-        '✿ *Motivo ›* El usuario es Administrador del grupo.',
+        `✩ @${targetId.split('@')[0]} es Admin.`,
         msg,
         {
           mentions: [
@@ -319,16 +286,12 @@ export default {
 
     const stats =
       getStats(user);
-
     stats.mute =
       true;
-
     stats.muteLimit =
       finalLimit;
-
     stats.muteCount =
       0;
-
     stats.muteSince =
       Date.now();
 
@@ -343,21 +306,9 @@ export default {
       msg.chat,
       {
         text:
-          '❀ *MUTE ACTIVADO*\n\n' +
-          `✩ *Usuario ›* @${targetId.split('@')[0]}\n` +
-          `✿ *Límite ›* ${
-            infinite
-              ? '∞ (infinito)'
-              : `${finalLimit} mensaje${finalLimit === 1 ? '' : 's'}`
-          }\n` +
-          '✿ *Contador ›* 0\n\n' +
-          '➤ Los mensajes enviados por este usuario serán eliminados automáticamente.\n' +
-          (
-            infinite
-              ? '➤ El mute permanecerá activo indefinidamente hasta usar *unmute*.\n\n'
-              : `➤ Al alcanzar ${finalLimit} mensaje${finalLimit === 1 ? '' : 's'}, será expulsado del grupo.\n\n`
-          ) +
-          `♡ *Para quitar el mute ›* ${usedPrefix}unmute @usuario`,
+          `✩ @${targetId.split('@')[0]}\n` +
+          `✿ Límite: ${infinite ? '∞' : finalLimit}\n` +
+          `➤ ${infinite ? 'Usa unmute para quitarlo.' : `Se expulsa al llegar a ${finalLimit}.`}`,
         mentions: [
           targetId
         ]
@@ -368,3 +319,4 @@ export default {
     );
   }
 };
+

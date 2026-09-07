@@ -10,21 +10,21 @@ export default {
       if (args[0] && !timeout) {
         return sock.reply(msg.chat, 'Formato inválido. Usa por ejemplo: 10s, 5m, 2h, 1d', msg);
       }
-      const groupMetadata = await sock.groupMetadata(msg.chat);
-      const groupAnnouncement = groupMetadata.announce;
-      if (groupAnnouncement === false) {
-        return sock.reply(msg.chat, `《✧》 El grupo ya está abierto.`, msg);
-      }
+
+      // 🔧 FIX: ya no pre-chequeamos groupMetadata().announce para decidir si
+      // avisar "ya está abierto". Ese valor puede venir de un caché que no se
+      // actualiza justo después de un groupSettingUpdate anterior, y terminaba
+      // mostrando el estado viejo. Aplicar la acción directamente es seguro:
+      // WhatsApp no da error si ya estaba en ese estado.
       const applyAction = async () => {
         await sock.groupSettingUpdate(msg.chat, 'not_announcement');
         return sock.reply(msg.chat, `✿ El grupo ha sido abierto correctamente.`, msg);
       };
+
       if (timeout > 0) {
         await sock.reply(msg.chat, `❀ El grupo se abrirá en ${clockString(timeout)}.`, msg);
         setTimeout(async () => {
           try {
-            const md = await sock.groupMetadata(msg.chat);
-            if (md.announce === false) return;
             await applyAction();
           } catch {}
         }, timeout);
@@ -63,3 +63,4 @@ function clockString(ms) {
   if (s > 0) parts.push(`${s} ${s === 1 ? 'segundo' : 'segundos'}`);
   return parts.join(' ');
 }
+

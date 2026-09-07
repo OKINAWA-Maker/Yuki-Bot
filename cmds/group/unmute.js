@@ -6,9 +6,7 @@ function getTarget(msg) {
 
 function parseStats(user) {
   if (!user) return {};
-
   let stats = user.stats;
-
   if (typeof stats === 'string') {
     try {
       stats = JSON.parse(stats);
@@ -16,7 +14,6 @@ function parseStats(user) {
       stats = {};
     }
   }
-
   return stats && typeof stats === 'object' ? stats : {};
 }
 
@@ -29,19 +26,15 @@ export default {
   run: async ({ msg, sock }) => {
     if (!msg.isGroup) {
       return msg.reply(
-        '❀ *SOLICITUD DENEGADA*\n\n' +
-        '✩ *Motivo ›* Este comando solo puede utilizarse en grupos.'
+        '✩ Solo funciona en grupos.'
       );
     }
 
     const targetId = getTarget(msg);
-
     if (!targetId) {
       return msg.reply(
-        '❀ *SOLICITUD INCOMPLETA*\n\n' +
-        '✩ *Usuario ›* No especificado\n\n' +
-        '✿ *Uso ›* Responde a un mensaje con *.unmute*\n' +
-        '✿ *Uso ›* También puedes usar *.unmute @usuario*'
+        '✩ Responde a un mensaje o menciona a alguien.\n' +
+        '✿ Ej: *.unmute @5xx...*'
       );
     }
 
@@ -50,8 +43,7 @@ export default {
 
     if (!metadata) {
       return msg.reply(
-        '❀ *SOLICITUD DENEGADA*\n\n' +
-        '✩ *Motivo ›* No pude obtener la información del grupo.'
+        '✩ No pude leer el grupo.'
       );
     }
 
@@ -64,9 +56,9 @@ export default {
 
     if (!target) {
       return msg.reply(
-        '❀ *SOLICITUD DENEGADA*\n\n' +
-        '✩ *Usuario ›* No encontrado\n' +
-        '✿ *Motivo ›* El usuario no pertenece a este grupo.'
+        `✩ @${targetId.split('@')[0]}\n` +
+        '✿ No pertenece a este grupo.',
+        { mentions: [targetId] }
       );
     }
 
@@ -77,21 +69,18 @@ export default {
 
     if (!user) {
       return msg.reply(
-        '❀ *SOLICITUD DENEGADA*\n\n' +
-        '✩ *Usuario ›* @' + targetId.split('@')[0] + '\n' +
-        '✿ *Motivo ›* No existe información registrada para este usuario.',
+        `✩ @${targetId.split('@')[0]}\n` +
+        '✿ No hay datos registrados.',
         { mentions: [targetId] }
       );
     }
 
     const stats = parseStats(user);
-
     if (stats.mute !== true) {
       return sock.reply(
         msg.chat,
-        '❀ *SOLICITUD YA PROCESADA*\n\n' +
-        `✩ *Usuario ›* @${targetId.split('@')[0]}\n` +
-        '✿ *Estado ›* El usuario no se encuentra silenciado.',
+        `✩ @${targetId.split('@')[0]}\n` +
+        '✿ No está silenciado.',
         msg,
         { mentions: [targetId] }
       );
@@ -114,17 +103,13 @@ export default {
       msg.chat,
       {
         text:
-          '❀ *SOLICITUD RECIBIDA*\n\n' +
-          `✩ *Usuario ›* @${targetId.split('@')[0]}\n` +
-          '✿ *Estado ›* Silencio retirado\n' +
-          '✿ *Acción ›* El usuario puede volver a enviar mensajes.\n\n' +
-          '➤ *INFORMACIÓN DEL UNMUTE*\n\n' +
-          '♡ *Administrador ›* Solicitud autorizada\n' +
-          '★ *Sistema ›* Moderación automática\n' +
-          '❐ *Tipo ›* Unmute permanente',
+          `✩ @${targetId.split('@')[0]}\n` +
+          '✿ Silencio retirado.\n' +
+          '➤ Ya puede volver a enviar mensajes.',
         mentions: [targetId]
       },
       { quoted: msg }
     );
   }
 };
+

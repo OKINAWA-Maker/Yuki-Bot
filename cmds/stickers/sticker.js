@@ -3,6 +3,7 @@ import path from 'path';
 import { spawn } from 'child_process';
 import fetch from 'node-fetch';
 import exif from '#core/exif';
+import { canalContextInfo } from '../../core/system/canalContext.js';
 import db from '#db';
 const { writeExif } = exif;
 
@@ -152,7 +153,7 @@ export default {
           fs.unlinkSync(inputPath);
         }
       } else {
-        return sock.reply(msg.chat, `《✧》 Por favor, envía una imagen, video, sticker o URL para hacer un sticker.\n> Usa *${usedPrefix + command} -list* para ver formas y efectos`, msg);
+        return sock.reply(msg.chat, `《✧》 Por favor, envía una imagen, video, sticker o URL para hacer un sticker.\n> Usa *${usedPrefix + command} -list* para ver formas y efectos`, msg, { contextInfo: canalContextInfo });
       }
     } catch (e) {
       return msg.reply(`> An unexpected error occurred while executing command *${usedPrefix + command}*. Please try again or contact support if the issue persists.\n> [Error: *${e.message}*]`);

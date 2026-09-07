@@ -63,11 +63,11 @@ export default {
 
       const canalId =
         botSettings.newsletter_id ||
-        '0029VbDGJwNK5cD8WfuLlt26@newsletter'
+        '120363426952208607@newsletter'
 
       const canalName =
         botSettings.nameid ||
-        'Canal Oficial'
+        'Lugar De Lynx'
 
       const link =
         botSettings.link ||

@@ -1,4 +1,3 @@
-import yts from 'yt-search'
 import { exec } from 'child_process'
 import { promisify } from 'util'
 import fs from 'fs/promises'
@@ -6,6 +5,9 @@ import os from 'os'
 import path from 'path'
 
 const execAsync = promisify(exec)
+
+const YOUTUBE_API = 'https://www.youtubefreeapi.website/api/v1'
+const MAX_DURATION = 30 * 60
 
 export default {
   command: ['play', 'mp3', 'ytmp3', 'ytaudio', 'playaudio'],
@@ -23,61 +25,104 @@ export default {
       }
 
       const query = args.join(' ').trim()
+
       let video
 
+      // Si es enlace de YouTube, usamos directamente el enlace
       if (
-        query.includes('youtube.com') ||
-        query.includes('youtu.be')
+        /^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(query)
       ) {
-        video = { url: query }
-
-        const search = await yts(query)
-        video = search.videos?.[0] || video
+        video = {
+          url: query,
+          title: 'Audio de YouTube'
+        }
       } else {
-        const search = await yts(query)
-        video = search.videos?.[0]
+        const results = await youtubeSearch(query)
+
+        if (!results.length) {
+          return msg.reply('《✧》No encontré ningún video.')
+        }
+
+        video = results[0]
       }
 
       if (!video?.url) {
         return msg.reply('《✧》No encontré ningún video.')
       }
 
-      const title = video.title || 'Audio'
-      const channel = video.author?.name || 'Desconocido'
-      const duration = video.timestamp || 'Desconocido'
-      const views = Number(video.views || 0).toLocaleString('es')
-      const published = video.ago || 'Desconocido'
-      const thumbnail = video.thumbnail
+      // Obtenemos información real de YouTube
+      const info = await getYoutubeInfo(video.url)
 
-      const info = `➩ Descargando › *${title}*
+      if (!info?.url) {
+        return msg.reply('《✧》No pude obtener la información del video.')
+      }
 
-> ❖ Canal › *${channel}*
-> ⴵ Duración › *${duration}*
-> ❀ Vistas › *${views}*
-> ✩ Publicado › *${published}*
-> ❒ Enlace › *${video.url}*`
+      const title =
+        info.title ||
+        video.title ||
+        'Audio'
+
+      const channel =
+        info.channel ||
+        video.channel ||
+        'Desconocido'
+
+      const duration =
+        Number(info.duration || 0)
+
+      if (duration > MAX_DURATION) {
+        return msg.reply(
+          `《✧》El audio es demasiado largo.\n\n> Título › *${title}*\n> Duración › *${formatDuration(duration)}*\n> Máximo permitido › *30:00*`
+        )
+      }
+
+      const durationText =
+        duration > 0
+          ? formatDuration(duration)
+          : 'Desconocido'
+
+      const thumbnail =
+        info.thumbnail ||
+        video.thumbnail ||
+        null
+
+      const youtubeUrl = info.url
+
+      const caption =
+`《✧》 *YouTube Audio*
+
+> Título › *${title}*
+> Canal › *${channel}*
+> Duración › *${durationText}*
+> Enlace › *${youtubeUrl}*`
 
       if (thumbnail) {
         await sock.sendMessage(
           msg.chat,
           {
             image: { url: thumbnail },
-            caption: info
+            caption
           },
           { quoted: msg }
         )
       } else {
-        await msg.reply(info)
+        await msg.reply(caption)
       }
 
       folder = await fs.mkdtemp(
         path.join(os.tmpdir(), 'yuki-audio-')
       )
 
-      const output = path.join(folder, 'audio.%(ext)s')
+      const output = path.join(
+        folder,
+        'audio.%(ext)s'
+      )
 
       await execAsync(
-        `yt-dlp --extractor-args "youtube:player_client=android" -f "bestaudio/best" -x --audio-format mp3 -o "${output}" "${video.url}"`
+        `yt-dlp --no-playlist --extractor-args "youtube:player_client=android" -f "bestaudio/best" -x --audio-format mp3 -o "${output}" "${youtubeUrl}"`,
+        {
+          maxBuffer: 1024 * 1024 * 10
+        }
       )
 
       const files = await fs.readdir(folder)
@@ -87,12 +132,16 @@ export default {
       )
 
       if (!audioName) {
-        throw new Error('No se pudo generar el archivo de audio.')
+        throw new Error(
+          'No se pudo generar el archivo de audio.'
+        )
       }
 
-      const audioPath = path.join(folder, audioName)
+      const audioPath =
+        path.join(folder, audioName)
 
-      const audio = await fs.readFile(audioPath)
+      const audio =
+        await fs.readFile(audioPath)
 
       await sock.sendMessage(
         msg.chat,
@@ -104,18 +153,14 @@ export default {
         { quoted: msg }
       )
 
-      await fs.rm(folder, {
-        recursive: true,
-        force: true
-      })
-
     } catch (e) {
-      console.error(e)
+      console.error('PLAY:', e)
 
       await msg.reply(
         `> Error ejecutando *${usedPrefix + command}*.\n> ${e.message}`
       )
 
+    } finally {
       if (folder) {
         try {
           await fs.rm(folder, {
@@ -128,10 +173,137 @@ export default {
   }
 }
 
+async function youtubeSearch(query) {
+  const url =
+    `${YOUTUBE_API}/search?part=snippet&q=${encodeURIComponent(query)}`
+
+  const controller =
+    new AbortController()
+
+  const timeout =
+    setTimeout(() => controller.abort(), 10000)
+
+  try {
+    const response =
+      await fetch(url, {
+        signal: controller.signal
+      })
+
+    if (!response.ok) {
+      throw new Error(
+        `YouTube API respondió ${response.status}`
+      )
+    }
+
+    const data =
+      await response.json()
+
+    return (data.items || [])
+      .filter(item =>
+        item.id?.kind === 'youtube#video' &&
+        item.id?.videoId
+      )
+      .map(item => ({
+        id: item.id.videoId,
+
+        url:
+          `https://www.youtube.com/watch?v=${item.id.videoId}`,
+
+        title:
+          cleanYoutubeTitle(
+            item.snippet?.title ||
+            'Audio'
+          ),
+
+        channel:
+          item.snippet?.channelTitle ||
+          'Desconocido',
+
+        thumbnail:
+          item.snippet?.thumbnails?.high?.url ||
+          item.snippet?.thumbnails?.medium?.url ||
+          item.snippet?.thumbnails?.default?.url ||
+          null
+      }))
+
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
+async function getYoutubeInfo(url) {
+  const escaped =
+    shellEscape(url)
+
+  const { stdout } =
+    await execAsync(
+      `yt-dlp --no-playlist --dump-single-json --skip-download ${escaped}`,
+      {
+        maxBuffer: 1024 * 1024 * 20
+      }
+    )
+
+  const data =
+    JSON.parse(stdout)
+
+  return {
+    url:
+      data.webpage_url ||
+      data.original_url ||
+      url,
+
+    title:
+      data.title ||
+      'Audio',
+
+    channel:
+      data.channel ||
+      data.uploader ||
+      'Desconocido',
+
+    duration:
+      Number(data.duration || 0),
+
+    thumbnail:
+      data.thumbnail ||
+      null
+  }
+}
+
+function cleanYoutubeTitle(title) {
+  return String(title)
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function formatDuration(seconds) {
+  seconds =
+    Math.max(0, Math.floor(Number(seconds) || 0))
+
+  const hours =
+    Math.floor(seconds / 3600)
+
+  const minutes =
+    Math.floor((seconds % 3600) / 60)
+
+  const secs =
+    seconds % 60
+
+  if (hours > 0) {
+    return `${hours}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+  }
+
+  return `${minutes}:${String(secs).padStart(2, '0')}`
+}
+
 function sanitizeFileName(name = 'audio') {
   return String(name)
     .replace(/[\\/:*?"<>|]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 100) || 'audio'
+}
+
+function shellEscape(value) {
+  return `'${String(value).replace(/'/g, `'\\''`)}'`
 }

@@ -1,40 +1,37 @@
 export const bodyMenu = `
-꒰ ㅤ ⋆｡‧˚ ㅤ *$namebot* ㅤ ⫏⫏ ꒱
-꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦
-⿻ ㅤ ༝༚༝༚ ㅤ 𝗜𝗻𝗳𝗼𝗿𝗺𝗮𝗰𝗶ó𝗻 ㅤ 情
-꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦
+ㅤ    ꒰  ㅤ 🕸️ ㅤ *$namebot* ㅤ ⫏⫏  ꒱
+ㅤ    ⿻ ㅤ ✿ ㅤ 𝗜𝗻𝗳𝗼 木 𝗠𝗲𝗻𝘂 ㅤ 性
 
-> ₊· 𝗗𝘂𝗲ñ𝗼 » 50581463272
+> ₊· ⫏⫏ ㅤ Bienvenido al menú de *$namebot*
+> ₊· ⫏⫏ ㅤ Usa *$prefixmenu <categoría>* para ver los comandos
 
-> ₊· 𝗖𝗮𝗻𝗮𝗹 » https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26
+> ₊· ⫏⫏ ㅤ 𝗗𝘂𝗲ñ𝗼 › 50581463272
+> ₊· ⫏⫏ ㅤ 𝗖𝗮𝗻𝗮𝗹 › https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26
 
-꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦
-⿻ ･ ˖ 𝘊𝘳𝘦𝘢𝘥𝘰 𝘤𝘰𝘯 𝘤𝘢𝘳𝘪ñ𝘰 𝘱𝘰𝘳 𝘡𝘦𝘷 ˖ ･
-꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦
+ㅤ
+ㅤ    ꒰  ㅤ ✿ ㅤ *Cαtᧉgᦅríαs* ㅤ ⫏⫏  ꒱
+ㅤ    ⿻ ㅤ 性 ㅤ Seccion ㅤ ✿
 
-⿻ㅤ꙳⋆  𝗖𝗮𝘁𝗲𝗴𝗼𝗿í𝗮𝘀 ㅤ 彡$cat
-
-꒰ ꗃ ꒱ Usa *$prefixmenu <categoría>* para ver los comandos.
+$cat
 `
 
-// Utilidad interna para construir cada categoría con el mismo estilo
-const buildCategory = (title, kanji, commands) => {
-  const body = commands.map((cmd) => `> ₊· ${cmd}`).join('\n')
+export const canalJid = "120363426952208607@newsletter"
+export const canalNombre = "Lugar De Lynx"
+
+const buildCategory = (title, commands) => {
+  const body = commands.map(cmd => `> ₊· ⫏⫏ ㅤ ${cmd}`).join('\n')
 
   return `
-꒰ ㅤ ✦ ₊ ㅤ ${kanji} ㅤ *${title}* ㅤ ⫏⫏ ꒱
-꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦
-⿻ ㅤ ˚₊· ㅤ 𝗖𝗼𝗺𝗮𝗻𝗱𝗼𝘀 »
-✿ ·˚ ༘ ✾ ·˚ ༘ ✿ ·˚ ༘ ✾ ·˚ ༘ ✿ ·˚ ༘ ✾ ·˚ ༘ ✿
-
+ㅤ
+ㅤ    ꒰  ㅤ ✿ ㅤ *${title}* ㅤ ⫏⫏  ꒱
+ㅤ    ⿻ ㅤ 性 ㅤ Seccion ㅤ ✿
 ${body}
-
-✾ ˚· ✿ ˚· ✾ ˚· ✿ ˚· ✾ ˚· ✿ ˚· ✾ ˚· ✿ ˚· ✾
-꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦꒷꒦`
+`
 }
 
 export const menuObject = {
-  economia: buildCategory('Economía', '糧', [
+
+  economia: buildCategory('Ecᦅnᦅmy', [
     '$prefixwork',
     '$prefixbalance',
     '$prefixcf + [cantidad] + [cara/cruz]',
@@ -65,7 +62,7 @@ export const menuObject = {
     '$prefixppt + [piedra/papel/tijera]',
   ]),
 
-  gacha: buildCategory('Gacha', '運', [
+  gacha: buildCategory('Gαchα', [
     '$prefixbuyc + [personaje]',
     '$prefixcharimage + [personaje]',
     '$prefixcharinfo + [personaje]',
@@ -91,7 +88,7 @@ export const menuObject = {
     '$prefixwaifusboard + [página]',
   ]),
 
-  descargas: buildCategory('Descargas', '械', [
+  descargas: buildCategory('Dᦅwnlᦅαdᧉr', [
     '$prefixfb + [link]',
     '$prefixmediafire + [link]',
     '$prefixplay + [link/texto]',
@@ -111,7 +108,7 @@ export const menuObject = {
     '$prefixpinterestvideos + [link]',
   ]),
 
-  perfiles: buildCategory('Perfiles', '魂', [
+  perfiles: buildCategory('Rᧉgistᧉr', [
     '$prefixprofile + [@usuario]',
     '$prefixlboard + [página]',
     '$prefixlevel + [@usuario]',
@@ -130,7 +127,7 @@ export const menuObject = {
     '$prefixdelpasatiempo',
   ]),
 
-  stickers: buildCategory('Stickers', '貼', [
+  stickers: buildCategory('Słickᧉrs', [
     '$prefixsticker + [imagen/video]',
     '$prefixstickerpack',
     '$prefixnewpack + [nombre_pack]',
@@ -151,7 +148,7 @@ export const menuObject = {
     '$prefixemojimix + [emoji1] + [emoji2]',
   ]),
 
-  utilidades: buildCategory('Utilidades', '具', [
+  utilidades: buildCategory('Tᦅᦅls', [
     '$prefixmenu + [categoría]',
     '$prefixinfobot',
     '$prefixstatus',
@@ -172,7 +169,7 @@ export const menuObject = {
     '$prefixgoogle + [texto]',
   ]),
 
-  grupo: buildCategory('Grupos', '群', [
+  grupo: buildCategory('Grᦅups', [
     '$prefixalerts + [on/off]',
     '$prefixantilink + [on/off]',
     '$prefixantistatus + [on/off]',
@@ -212,7 +209,7 @@ export const menuObject = {
     '$prefixclear',
   ]),
 
-  nsfw: buildCategory('Nsfw +18', '密', [
+  nsfw: buildCategory('Nsfw +18', [
     '$prefixxnxx + [texto/link]',
     '$prefixxvideos + [texto/link]',
     '$prefixdanbooru + [tag]',
@@ -253,7 +250,7 @@ export const menuObject = {
     'Uso exclusivo en grupos +18 con $prefixnsfw on',
   ]),
 
-  anime: buildCategory('Anime', '恋', [
+  anime: buildCategory('Rᧉαccꪱᦅnes', [
     '$prefixwaifu',
     '$prefixppcp',
     '$prefixhug + [@usuario]',
@@ -326,7 +323,7 @@ export const menuObject = {
     '$prefixpeek + [@usuario]',
   ]),
 
-  owner: buildCategory('Owner', '王', [
+  owner: buildCategory('Oωnᧉr', [
     '$prefixaddmoney + [cantidad]',
     '$prefixdelmoney + [cantidad]',
     '$prefixsetmoney + [cantidad]',
@@ -334,4 +331,3 @@ export const menuObject = {
     '$prefixreseteconomy',
   ]),
 }
-

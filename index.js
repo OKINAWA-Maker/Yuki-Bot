@@ -173,8 +173,9 @@ export async function startBot() {
   const saveCreds = () => { clearTimeout(saveCredsTimer); saveCredsTimer = setTimeout(saveCredsDB, 2000); };
   console.info = () => {};
   console.debug = () => {};
+  const { version } = await fetchLatestBaileysVersion();
   const sock = makeWASocket({
-    version: [2, 3000, 1044006379],
+    version,
     logger: pino({ level: 'silent' }),
     browser: Browsers.macOS('Chrome'),
     printQRInTerminal: false,
@@ -252,7 +253,6 @@ export async function startBot() {
       log.success(`[ ✿ ]  Conectado a: ${userName}`);
       if (!botReady) {
         botReady = true;
-        warmupGroups(sock);
       }
     }
     if (isNewLogin) log.info("Nuevo dispositivo detectado");
