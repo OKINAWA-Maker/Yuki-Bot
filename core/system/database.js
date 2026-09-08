@@ -122,8 +122,8 @@ export const defSets = {
   banner: 'https://cdn.yuki-wabot.my.id/files/tCVD.jpeg',
   icon: 'https://cdn.yuki-wabot.my.id/files/4U5V.jpeg',
   currency: 'Coins',
-  namebot: 'Zev',
-  botname: 'Zev Bot',
+  namebot: 'Hasumi',
+  botname: 'Hasumi Bot',
   owner: ''
 };
 
@@ -195,8 +195,8 @@ export function initDB() {
       banner TEXT DEFAULT 'https://cdn.yuki-wabot.my.id/files/tCVD.jpeg',
       icon TEXT DEFAULT 'https://cdn.yuki-wabot.my.id/files/4U5V.jpeg',
       currency TEXT DEFAULT 'Yenes',
-      namebot TEXT DEFAULT 'Zev',
-      botname TEXT DEFAULT 'Zev Bot',
+      namebot TEXT DEFAULT 'Hasumi',
+      botname TEXT DEFAULT 'Hasumi Bot',
       owner TEXT DEFAULT ''
     )`);
   db.exec(`CREATE TABLE IF NOT EXISTS characters (id TEXT PRIMARY KEY, data TEXT)`);

@@ -374,10 +374,32 @@
   resolved "https://registry.npmjs.org/@keyv/serialize/-/serialize-1.1.1.tgz"
   integrity sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==
 
+"@napi-rs/canvas-android-arm64@0.1.100":
+  version "0.1.100"
+  resolved "https://registry.npmjs.org/@napi-rs/canvas-android-arm64/-/canvas-android-arm64-0.1.100.tgz"
+  integrity sha512-hjhCKhntPv9+t4ckHymdx0phYNcVW+GKQR6Lzw2zE+pOVjOplSmtx9nNNknTjbEDLcuLZqA1y8ufKg1XfgftzQ==
+
 "@napi-rs/canvas-android-arm64@1.0.8":
   version "1.0.8"
   resolved "https://registry.npmjs.org/@napi-rs/canvas-android-arm64/-/canvas-android-arm64-1.0.8.tgz"
   integrity sha512-5+nkh8i3gt6lqS/d2jTZ1xAn6tdgtB4Lf1mW6T0Qm5/rXNwBuV1sAEyLEWan5o9gJPU/GuvHR3rvSeZ+FaGrbw==
+
+"@napi-rs/canvas@^0.1.44":
+  version "0.1.100"
+  resolved "https://registry.npmjs.org/@napi-rs/canvas/-/canvas-0.1.100.tgz"
+  integrity sha512-xglYA6q3XO5P3BNJYxVZ1IV7DLVjp1Py6nwag88YntrS+3vKHyYcMqXVS4ZztJmwz2uGvz1FWhI/4LgbR5uQDA==
+  optionalDependencies:
+    "@napi-rs/canvas-android-arm64" "0.1.100"
+    "@napi-rs/canvas-darwin-arm64" "0.1.100"
+    "@napi-rs/canvas-darwin-x64" "0.1.100"
+    "@napi-rs/canvas-linux-arm-gnueabihf" "0.1.100"
+    "@napi-rs/canvas-linux-arm64-gnu" "0.1.100"
+    "@napi-rs/canvas-linux-arm64-musl" "0.1.100"
+    "@napi-rs/canvas-linux-riscv64-gnu" "0.1.100"
+    "@napi-rs/canvas-linux-x64-gnu" "0.1.100"
+    "@napi-rs/canvas-linux-x64-musl" "0.1.100"
+    "@napi-rs/canvas-win32-arm64-msvc" "0.1.100"
+    "@napi-rs/canvas-win32-x64-msvc" "0.1.100"
 
 "@napi-rs/canvas@^1.0.8":
   version "1.0.8"
@@ -880,6 +902,11 @@ axios@^1.6.0:
     https-proxy-agent "^5.0.1"
     proxy-from-env "^2.1.0"
 
+baileys_helper@^1.0.6:
+  version "1.0.6"
+  resolved "https://registry.npmjs.org/baileys_helper/-/baileys_helper-1.0.6.tgz"
+  integrity sha512-Wm6pWUgmp3VfhgXT6ZgchDz6YfblSUOt4H5xcS8/JZkTqpNrLW+oSQUF7J/oU3anXv31KhzKuN4TMH/YXYzBmw==
+
 "baileys@github:this-xys/bails":
   version "7.0.0-rc14"
   resolved "git+ssh://git@github.com/this-xys/bails.git#422f3b578923127db3a814e61f6160dcfeddf09b"
@@ -942,6 +969,14 @@ brace-expansion@^5.0.8:
   integrity sha512-ScQ4IuvIEF1TMlP7Zt+vjJ//9zlPb2SDcxWxM3bk8s6t6GGdJ7KO1dCcTidOPJKePW30LE/2cT7wCyPho9/Wxg==
   dependencies:
     balanced-match "^4.0.2"
+
+brat-canvas@^1.0.30:
+  version "1.0.30"
+  resolved "https://registry.npmjs.org/brat-canvas/-/brat-canvas-1.0.30.tgz"
+  integrity sha512-8pSs/b3sOsYNsXU3CM9zwzMKi0ZAJclxkZR7keuisuiAKsBu447qcRuIyfF4Anwf9H6eN2O+HogfQoNTtgSf2w==
+  dependencies:
+    "@napi-rs/canvas" "^0.1.44"
+    emoji-db "^1.0.0"
 
 buffer@^6.0.3:
   version "6.0.3"
@@ -1221,6 +1256,11 @@ duplexer3@^0.1.4:
   version "0.1.5"
   resolved "https://registry.npmjs.org/duplexer3/-/duplexer3-0.1.5.tgz"
   integrity sha512-1A8za6ws41LQgv9HrE/66jyC5yuSjQ3L/KOpFtoBilsAK2iA2wuS5rTt1OCzIvtS2V7nVmedsUU+DGRcjBmOYA==
+
+emoji-db@^1.0.0:
+  version "1.14.0"
+  resolved "https://registry.npmjs.org/emoji-db/-/emoji-db-1.14.0.tgz"
+  integrity sha512-3RNr5R1nU7W5kvgx5S+JyZJrXN5nVDqCUhpzH5YuaJhyuYSx1FVpjgvQOqsT1Y1Spu6uqYb+HFksFkwmBhQZ2A==
 
 emoji-regex@^8.0.0:
   version "8.0.0"
@@ -1717,6 +1757,11 @@ jpeg-js@^0.4.4:
   version "0.4.4"
   resolved "https://registry.npmjs.org/jpeg-js/-/jpeg-js-0.4.4.tgz"
   integrity sha512-WZzeDOEtTOBK4Mdsar0IqEU5sMr3vSV2RqkAIzUEV2BHnUfKGyswWFPFwK5EeDo93K3FohSHbLAjj0s1Wzd+dg==
+
+js-chess-engine@^2.4.6:
+  version "2.4.6"
+  resolved "https://registry.npmjs.org/js-chess-engine/-/js-chess-engine-2.4.6.tgz"
+  integrity sha512-OKvWKICifXLjUilGzT5RstUv9iGpk04PjGpTyVT0lMlxX2HptoXZ2Q9hNicidnYjFcR7FHpnXFVwreDSF6a5Ng==
 
 jsep@^1.4.0:
   version "1.4.0"

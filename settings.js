@@ -40,7 +40,7 @@ global.APIs = {
   },
   yuki: {
     url: "https://api.yuki-wabot.my.id",
-    key: null
+    key: "api-qoBxD"
   }
 };
 

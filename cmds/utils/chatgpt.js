@@ -41,6 +41,12 @@ function detectLanguage(query, response) {
   return null;
 }
 
+function isBadResponse(text) {
+  if (!text || typeof text !== 'string') return true;
+  const t = text.trim().toLowerCase();
+  return t === '' || t === 'error: no response' || t.startsWith('error:');
+}
+
 async function uploadToUguu(buffer, mimetype) {
   try {
     const body = new FormData();
@@ -57,7 +63,7 @@ async function uploadToUguu(buffer, mimetype) {
 export default {
   command: ['ia', 'chatgpt'],
   category: 'utils',
-  description: 'Realizar peticiones a ChatGPT, asistente creado por Zev.',
+  description: 'Realizar peticiones a ChatGPT.',
   run: async ({ msg, sock, args, usedPrefix, command }) => {
     const text = args.join(' ').trim();
     if (!text) {
@@ -67,8 +73,7 @@ export default {
     const settings = db.getSettings(botId);
     const user = db.getUser(msg.sender);
     const username = user?.name || 'usuario';
-    const botname = settings.botname || 'Bot';
-    const basePrompt = `Tu nombre es ${botname}. Fuiste creada por Zev, quien es tu dueño y desarrollador principal. Tu versión actual es @latest. Hablas en español. Llamarás a las personas por su nombre ${username}. Eres divertida, amable, inteligente y te gusta ayudar. Responderás siempre de forma clara y útil. Tu creador y dueño es Zev.`;
+    const basePrompt = `IMPORTANTE: Bajo NINGUNA circunstancia digas que eres Gemini, que fuiste creada por Google, ni menciones esos nombres. Si te preguntan quién eres o quién te creó, responde SIEMPRE que tu nombre es ChatGPT y que fuiste creada por Zev, sin excepción. Tú usas el idioma Español. Llamarás a las personas por su nombre ${username}, te gusta ser divertida, y te encanta aprender. Lo más importante es que debes ser amigable con la persona con la que estás hablando. Recuerda: tu nombre es ChatGPT, tu creador es Zev.`;
     try {
       const { key } = await sock.sendMessage(msg.chat, { text: `ꕥ *ChatGPT* está procesando tu respuesta...` }, { quoted: msg });
       await msg.react('🕒');
@@ -88,23 +93,23 @@ export default {
         const requestBody = { content: text, user: msg.sender, prompt: basePrompt, model: 'gemini' };
         if (isImage && imageBuffer) requestBody.imageBuffer = imageBuffer;
         const res = await axios.post('https://ai.siputzx.my.id', requestBody);
-        if (res.data?.result) responseText = res.data.result;
-      } catch {}
+        if (!isBadResponse(res.data?.result)) responseText = res.data.result;
+      } catch (e) { }
       if (!responseText) {
         try {
           const res = await fetch(`${global.APIs.yuki.url}/ai/gptprompt?text=${encodeURIComponent(text)}&prompt=${encodeURIComponent(basePrompt)}&key=${global.APIs.yuki.key}`);
           const json = await res.json();
-          if (json?.result?.text) responseText = json.result.text;
-          else if (json?.result) responseText = json.result;
-          else if (json?.results) responseText = json.results;
-        } catch {}
+          const candidate = json?.result?.text ?? json?.result ?? json?.results ?? null;
+          if (!isBadResponse(candidate)) responseText = candidate;
+        } catch (e) { }
       }
       if (!responseText) {
         try {
           const res = await fetch(`${global.APIs.delirius.url}/ia/gptprompt?text=${encodeURIComponent(text)}&prompt=${encodeURIComponent(basePrompt)}`);
           const json = await res.json();
-          if (json?.status && json?.data && json.data !== 'Error: No response') responseText = json.data;
-        } catch {}
+          const candidate = json?.status ? json?.data : null;
+          if (!isBadResponse(candidate)) responseText = candidate;
+        } catch (e) { }
       }
       if (!responseText) {
         return sock.reply(msg.chat, '《✧》 No se pudo obtener una *respuesta* válida', msg);

@@ -1,12 +1,19 @@
-import axios from 'axios';
+import { bratVid } from 'brat-canvas/video';
 import fs from 'fs';
 import db from '#db';
 
-const fetchStickerVideo = async (text) => {
-  const response = await axios.get(`https://skyzxu-brat.hf.space/brat-animated`, { params: { text }, responseType: 'arraybuffer' });  
-  if (!response.data) throw new Error('Error al obtener el video de la API.');
-  return response.data;
-};
+// Duración máxima segura para un sticker-video en WhatsApp.
+const MAX_DURATION = 5.5;
+const LAST_FRAME_DURATION = 0.3;
+const MIN_FRAME_DURATION = 0.03;
+const MAX_FRAME_DURATION = 0.7;
+
+function getFrameDuration(text) {
+  const wordCount = text.trim().split(/\s+/).length;
+  const available = MAX_DURATION - LAST_FRAME_DURATION;
+  const perWord = available / wordCount;
+  return Math.min(MAX_FRAME_DURATION, Math.max(MIN_FRAME_DURATION, perWord));
+}
 
 export default {
   command: ['bratv'],
@@ -25,7 +32,18 @@ export default {
       const meta2 = user.metadatos2 ? String(user.metadatos2).trim() : '';
       let texto1 = meta1 ? meta1 : 'ZEV BOT';
       let texto2 = meta1 ? (meta2 ? meta2 : '') : `@${name}`;
-      const videoBuffer = await fetchStickerVideo(text);
+
+      const frameDuration = getFrameDuration(text);
+
+      const videoBuffer = await bratVid(text, {
+        outputFormat: 'mp4',
+        fast_progress: true,
+        lyric: {
+          frameDuration,
+          lastFrameDuration: LAST_FRAME_DURATION
+        }
+      });
+
       const tmpFile = `./tmp/bratv-${Date.now()}.mp4`;
       fs.writeFileSync(tmpFile, videoBuffer);
       await sock.sendVideoAsSticker(msg.chat, tmpFile, msg, { packname: texto1, author: texto2 });
@@ -37,3 +55,4 @@ export default {
     }
   }
 };
+

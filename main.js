@@ -47,10 +47,10 @@ export default async (sock, msg) => {
   users.stats[today].msgs++;
   db.setChatUser(from, sender, 'stats', users.stats);
 
-  const rawBotname = settings.namebot || 'Yuki';
+  const rawBotname = settings.namebot || 'Hasumi';
   const tipo = settings.type || 'Sub';
   const cleanBotname = rawBotname.replace(/[^a-zA-Z0-9\s]/g, '');
-  const namebot = cleanBotname || 'Yuki';
+  const namebot = cleanBotname || 'Hasumi';
   const shortForms = [namebot.charAt(0), namebot.split(" ")[0], tipo.split(" ")[0], namebot.split(" ")[0].slice(0, 2), namebot.split(" ")[0].slice(0, 3)];
   const prefixes = shortForms.map(name => `${name}`);
   prefixes.unshift(namebot);

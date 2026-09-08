@@ -1,16 +1,13 @@
 export const bodyMenu = `
-ㅤ    ꒰  ㅤ 🕸️ ㅤ *$namebot* ㅤ ⫏⫏  ꒱
-ㅤ    ⿻ ㅤ ✿ ㅤ 𝗜𝗻𝗳𝗼 木 𝗠𝗲𝗻𝘂 ㅤ 性
+　　　　✿ *$namebot* ✿
+　　　　  𝗜𝗻𝗳𝗼 · 𝗠𝗲𝗻𝘂
 
-> ₊· ⫏⫏ ㅤ Bienvenido al menú de *$namebot*
-> ₊· ⫏⫏ ㅤ Usa *$prefixmenu <categoría>* para ver los comandos
+> ·˚ ༘ Bienvenido al menú de *$namebot*
+> ·˚ ༘ Usa *$prefixmenu <categoría>* para ver los comandos
+> 𝗗𝘂𝗲ñ𝗼 › 50581463272
+> 𝗖𝗮𝗻𝗮𝗹 › https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26
 
-> ₊· ⫏⫏ ㅤ 𝗗𝘂𝗲ñ𝗼 › 50581463272
-> ₊· ⫏⫏ ㅤ 𝗖𝗮𝗻𝗮𝗹 › https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26
-
-ㅤ
-ㅤ    ꒰  ㅤ ✿ ㅤ *Cαtᧉgᦅríαs* ㅤ ⫏⫏  ꒱
-ㅤ    ⿻ ㅤ 性 ㅤ Seccion ㅤ ✿
+　　　✿ Categorías ✿
 
 $cat
 `
@@ -19,12 +16,10 @@ export const canalJid = "120363426952208607@newsletter"
 export const canalNombre = "Lugar De Lynx"
 
 const buildCategory = (title, commands) => {
-  const body = commands.map(cmd => `> ₊· ⫏⫏ ㅤ ${cmd}`).join('\n')
-
+  const body = commands.map(cmd => `> ·˚ ༘ ${cmd}`).join('\n')
   return `
-ㅤ
-ㅤ    ꒰  ㅤ ✿ ㅤ *${title}* ㅤ ⫏⫏  ꒱
-ㅤ    ⿻ ㅤ 性 ㅤ Seccion ㅤ ✿
+　　✿ ${title} ✿
+　　 · Sección ·
 ${body}
 `
 }
@@ -156,6 +151,7 @@ export const menuObject = {
     '$prefixreport + [texto]',
     '$prefixinvite + [link]',
     '$prefixia + [texto]',
+    '$prefixhasumi + [texto]',
     '$prefixpfp + [@usuario]',
     '$prefixtoimg + [sticker]',
     '$prefixtourl + [imagen/video]',
@@ -331,3 +327,4 @@ export const menuObject = {
     '$prefixreseteconomy',
   ]),
 }
+

@@ -1,6 +1,7 @@
 import fetch from 'node-fetch'
 import { getDevice } from 'baileys'
 import fs from 'fs'
+import path from 'path'
 import axios from 'axios'
 import moment from 'moment-timezone'
 import { bodyMenu, menuObject } from '#system/commands'
@@ -50,10 +51,10 @@ export default {
         db.getSettings(botId) || {}
 
       const botname =
-        botSettings.botname || 'Zev Bot'
+        botSettings.botname || 'Hasumi Bot'
 
       const namebot =
-        botSettings.namebot || 'Zev'
+        botSettings.namebot || 'Hasumi'
 
       const banner =
         botSettings.banner || ''
@@ -134,7 +135,7 @@ export default {
       const category =
         cat
           ? ` para \`${cat}\``
-          : '. *(˶ᵔ ᵕ ᵔ˶)*'
+          : ''
 
       if (args[0] && !cat) {
         return msg.reply(
@@ -218,12 +219,17 @@ export default {
           contextInfo
         }
       } else {
-        message = {
-          image: fs.readFileSync('./media/menu.jpg'),
-          caption: menu.trim(),
-          contextInfo
-        }
+      const menuDir = './media/menu'
+      const imgs = fs.readdirSync(menuDir).filter(f => /\.(jpe?g|png|webp)$/i.test(f))
+      const chosen = imgs.length
+        ? path.join(menuDir, imgs[Math.floor(Math.random() * imgs.length)])
+        : './media/menu.jpg'
+      message = {
+        image: fs.readFileSync(chosen),
+        caption: menu.trim(),
+        contextInfo
       }
+    }
 
       await sock.sendMessage(
         msg.chat,
