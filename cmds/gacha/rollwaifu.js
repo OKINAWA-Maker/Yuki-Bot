@@ -61,31 +61,16 @@ export default {
     const userId = msg.sender;
     const chatId = msg.chat;
     cleanOldLocks();
-    if (rollLocks.has(userId)) {
-      const lockTime = rollLocks.get(userId);
-      const now = Date.now();
-      if (now - lockTime < 15000) return;
-      rollLocks.delete(userId);
-    }
+
+    const now = Date.now();
     let chat = db.getChat(chatId);
     if (chat.adminonly || !chat.gacha) {
       return msg.reply(`ꕥ Los comandos de *Gacha* están desactivados en este grupo.\n\nUn *administrador* puede activarlos con el comando:\n» *${usedPrefix}gacha on*`);
     }
-    db.setCreate('chat_users', [chatId, userId], 'lastRoll', 0);
     let user = db.getChatUser(chatId, userId);
     let me = user;
-    const now = Date.now();
-    const cooldown = 15 * 60 * 1000;
-    if (me.lastRoll && now < me.lastRoll) {
-      const r = Math.ceil((me.lastRoll - now) / 1000);
-      const min = Math.floor(r / 60);
-      const sec = r % 60;
-      let timeText = '';
-      if (min > 0) timeText += `${min} minuto${min !== 1 ? 's' : ''} `;
-      if (sec > 0 || timeText === '') timeText += `${sec} segundo${sec !== 1 ? 's' : ''}`;
-      return msg.reply(`ꕥ Debes esperar *${timeText.trim()}* para usar *${usedPrefix + 'rw'}* de nuevo.`);
-    }
     rollLocks.set(userId, now);
+    
     try {
       const chars = await loadCharacters();
       const all = flattenCharacters(chars);
@@ -122,7 +107,7 @@ export default {
       const sent = await sock.sendMessage(chatId, { image: buffer, caption: caption }, { quoted: msg });
       chat.rolls[sent.key.id] = { id, charKey, name: chatChar.name, expiresAt: chatChar.expiresAt, reservedBy: userId, reservedUntil: chatChar.reservedUntil };
       db.setChat(chatId, 'rolls', chat.rolls);
-      db.setChatUser(chatId, userId, 'lastRoll', now + cooldown);
+      
     } catch (e) {
       await msg.reply(`> An unexpected error occurred while executing command *${usedPrefix + command}*. Please try again or contact support if the issue persists.\n> [Error: *${e.message}*]`);
     } finally {

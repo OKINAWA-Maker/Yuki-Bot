@@ -260,7 +260,7 @@ export async function smsg(sock, msg, store) {
       if (resolved && !resolved.endsWith('@lid')) msg.chat = resolved;
     }
     const rawSender = (msg.fromMe && sock.user.id) || msg.key?.participant || msg.key?.remoteJid || '';
-    msg.sender = await resolveJidAsync(sock.decodeJid(rawSender), sock, msg.key?.remoteJid);
+    msg.sender = await resolveJidAsync(String(rawSender), sock, msg.key?.remoteJid);
   }
 
   if (msg.message) {

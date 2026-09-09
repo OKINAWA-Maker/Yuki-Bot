@@ -228,7 +228,7 @@ export async function startBot() {
         if ((msg.messageTimestamp * 1000) < bootTime - 15_000) continue;
         if (msg.message.ephemeralMessage) msg.message = msg.message.ephemeralMessage.message;
         const m = await smsg(sock, msg);
-        if (typeof main === 'function') main(sock, m, messages).catch((err) => console.error('[ ✿  ]  Main Owner »', err?.message));
+        if (typeof main === 'function') main(sock, m, messages).catch((err) => console.error('[ ✿  ] Main Owner »', err));
       } catch (err) {
         console.error('Error:', err);
       }

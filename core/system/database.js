@@ -229,11 +229,23 @@ export function getUser(id, opt = {}) {
   return user;
 }
 
+const MAX_SAFE_STORE = 999999999999;
+
+function clampNumeric(val) {
+  if (typeof val === 'number') {
+    if (!Number.isFinite(val)) return 0;
+    if (val > MAX_SAFE_STORE) return MAX_SAFE_STORE;
+    if (val < -MAX_SAFE_STORE) return -MAX_SAFE_STORE;
+    return Math.trunc(val);
+  }
+  return val;
+}
+
 export function setUser(id, field, val) {
   const user = stmt('SELECT id FROM users WHERE id = ?').get(id);
   if (!user) return;
   memCache.delete(getCacheKey('user', id));
-  return stmt(`UPDATE users SET ${field} = ? WHERE id = ?`).run(toStore(val), id);
+  return stmt(`UPDATE users SET ${field} = ? WHERE id = ?`).run(toStore(clampNumeric(val)), id);
 }
 
 export function getChat(id) {
@@ -259,6 +271,9 @@ export function setChat(id, field, val) {
 }
 
 export function getChatUser(chatId, userId, opt = {}) {
+  if (chatId !== undefined && chatId !== null) chatId = String(chatId);
+  if (userId !== undefined && userId !== null) userId = String(userId);
+
   if (!chatId) {
     return stmt('SELECT * FROM chat_users').all().map(u => {
       u.characters = parseJSON(u.characters, []);
@@ -285,6 +300,8 @@ export function getChatUser(chatId, userId, opt = {}) {
   const key = getCacheKey('chatuser', `${chatId}:${userId}`);
   const cached = memCache.get(key);
   if (cached !== undefined) return cached;
+  chatId = String(chatId);
+  userId = String(userId);
   let cu = stmt('SELECT * FROM chat_users WHERE chat_id = ? AND user_id = ?').get(chatId, userId);
   if (!cu) {
     stmt(`INSERT OR IGNORE INTO chat_users (chat_id, user_id, coins, bank, lastCmd, usedTime, afk, afkReason, health, stamina, magic, characters, stats) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(chatId, userId, defChatUser.coins, defChatUser.bank, defChatUser.lastCmd, defChatUser.usedTime, defChatUser.afk, defChatUser.afkReason, defChatUser.health, defChatUser.stamina, defChatUser.magic, defChatUser.characters, defChatUser.stats);
@@ -300,7 +317,7 @@ export function getChatUser(chatId, userId, opt = {}) {
 
 export function setChatUser(chatId, userId, field, val) {
   memCache.delete(getCacheKey('chatuser', `${chatId}:${userId}`));
-  return stmt(`UPDATE chat_users SET ${field} = ? WHERE chat_id = ? AND user_id = ?`).run(toStore(val), chatId, userId);
+  return stmt(`UPDATE chat_users SET ${field} = ? WHERE chat_id = ? AND user_id = ?`).run(toStore(clampNumeric(val)), chatId, userId);
 }
 
 export function getSettings(id) {

@@ -17,7 +17,7 @@ export default async (sock, msg) => {
   const chat = db.getChat(msg.chat);
   const settings = db.getSettings(botJid);
   const user = db.getUser(sender);
-  const users = db.getChatUser(msg.chat, sender);
+  const users = db.getChatUser(String(msg.chat), String(sender));
   const pushname = msg.pushName || 'Sin nombre';
   const isOwner = global.owner.map(num => num + '@s.whatsapp.net').includes(sender);
   const isROwner = [botJid, ...(settings.owner ? [settings.owner] : []), ...global.owner.map(num => num + '@s.whatsapp.net')].includes(sender);
@@ -177,7 +177,44 @@ export default async (sock, msg) => {
     db.setChatUser(msg.chat, sender, 'stats', users.stats);
     settings.commandsejecut = (settings.commandsejecut || 0) + 1;
     db.setSettings(botJid, 'commandsejecut', settings.commandsejecut);
-    await cmdData.run({ msg, sock, args, usedPrefix, command, text, groupMetadata, participants, isAdmins, isBotAdmins, isOwner, __dirname: global.plugins[cmdData.pluginKey]?.dirname });
+    const __nonCoinEconomy = new Set([
+      'balance', 'bal', 'shop', 'tienda',
+      'buy', 'comprar', 'inventory', 'inv',
+      'inventario', 'einfo', 'economyboard',
+      'deposit', 'withdraw', 'givecoins'
+    ]);
+    const __isCoinCommand =
+      cmdData.category === 'economy' &&
+      !__nonCoinEconomy.has(command);
+
+    const __lockKey = `${sender}:${command}`;
+    global.__runningCmds = global.__runningCmds || new Set();
+    global.__lastRun = global.__lastRun || new Map();
+    const __MIN_GAP_MS = __isCoinCommand ? 180000 : 2000;
+
+    const __now = Date.now();
+    const __lastTime = global.__lastRun.get(__lockKey) || 0;
+    const __sinceLast = __now - __lastTime;
+
+    if (global.__runningCmds.has(__lockKey)) {
+      // Ya hay una ejecución en curso de este comando para este usuario; se ignora el duplicado (anti-spam).
+    } else if (__sinceLast < __MIN_GAP_MS) {
+      // Está mandando el comando demasiado rápido; se avisa una sola vez y se ignora.
+      if (!global.__warned) global.__warned = new Set();
+      if (!global.__warned.has(__lockKey)) {
+        global.__warned.add(__lockKey);
+        sock.reply(msg.chat, 'ꕥ Espera un momento antes de repetir ese comando.', msg).catch(() => {});
+        setTimeout(() => global.__warned.delete(__lockKey), __MIN_GAP_MS).unref?.();
+      }
+    } else {
+      global.__runningCmds.add(__lockKey);
+      global.__lastRun.set(__lockKey, __now);
+      try {
+        await cmdData.run({ msg, sock, args, usedPrefix, command, text, groupMetadata, participants, isAdmins, isBotAdmins, isOwner, __dirname: global.plugins[cmdData.pluginKey]?.dirname });
+      } finally {
+        global.__runningCmds.delete(__lockKey);
+      }
+    }
   } catch (error) {
 
     const fecha = moment.tz('America/Managua').format('dddd, D [de] MMMM [de] YYYY');
