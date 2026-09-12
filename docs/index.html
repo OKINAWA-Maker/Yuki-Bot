@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ZEV</title>
+<style>
+  :root{
+    --bg:#05060c;
+    --panel:#0b0f1e;
+    --line:#1e2a4a;
+    --accent:#5ee6c8;
+    --accent2:#ff5d73;
+    --text:#e8ecf4;
+    --dim:#6d7896;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0; height:100%; background:var(--bg); color:var(--text);
+    font-family:'Segoe UI',system-ui,sans-serif;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden; touch-action:none;
+  }
+  .frame{
+    width:100%; max-width:420px; height:100dvh; max-height:900px;
+    display:flex; flex-direction:column; padding:14px;
+  }
+  .title{
+    display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px;
+  }
+  .title h1{
+    font-size:22px; margin:0; letter-spacing:1px; font-weight:700;
+    color:var(--accent);
+  }
+  .title span{ font-size:11px; color:var(--dim); }
+  .hud{
+    display:flex; gap:8px; margin-bottom:10px;
+  }
+  .stat{
+    flex:1; background:var(--panel); border:1px solid var(--line);
+    border-radius:10px; padding:8px 10px;
+  }
+  .stat b{ display:block; font-size:18px; color:var(--text); }
+  .stat small{ color:var(--dim); font-size:10px; letter-spacing:.5px; }
+  #wrap{
+    position:relative; flex:1; border-radius:16px; overflow:hidden;
+    border:1px solid var(--line);
+    box-shadow: 0 0 0 1px rgba(94,230,200,.08), 0 20px 60px rgba(0,0,0,.5);
+    background: radial-gradient(ellipse at 50% -10%, #0e1730, #05060c 60%);
+  }
+  canvas{ display:block; width:100%; height:100%; }
+  #overlay{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; gap:14px;
+    background:rgba(5,6,12,.86); padding:20px;
+  }
+  #overlay h2{ margin:0; font-size:26px; color:var(--accent2); }
+  #overlay p{ margin:0; color:var(--dim); font-size:13px; max-width:260px; }
+  .btn{
+    background:var(--accent); color:#04140f; border:none; padding:12px 26px;
+    border-radius:10px; font-weight:700; font-size:14px; letter-spacing:.3px;
+  }
+  .diffRow{ display:flex; gap:8px; width:100%; max-width:280px; }
+  .diffBtn{ flex:1; padding:12px 8px; font-size:13px; }
+  .diffBtn[data-diff="facil"]{ background:#5ee6c8; }
+  .diffBtn[data-diff="medio"]{ background:#ffcf5c; }
+  .diffBtn[data-diff="dificil"]{ background:#ff5d73; }
+  .hidden{ display:none !important; }
+  .bar{
+    height:6px; background:#1a2340; border-radius:4px; overflow:hidden; margin-top:6px;
+  }
+  .bar i{ display:block; height:100%; background:var(--accent); width:100%; transition:width .15s; }
+  .controls{
+    display:flex; gap:10px; margin-top:10px;
+  }
+  .cbtn{
+    flex:1; height:58px; border-radius:12px; border:1px solid var(--line);
+    background:var(--panel); color:var(--text); font-size:20px;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    font-weight:600; user-select:none;
+  }
+  .cbtn:active{ background:#131a34; border-color:var(--accent); }
+  .cbtn.bomb{ border-color:#4a1a24; background:#180b10; color:var(--accent2); }
+  .cbtn.bomb:active{ background:#2a0f16; }
+  .cbtn.shield{ flex:1.4; }
+  .cbtn.shield.ready{ color:var(--accent); }
+  .cbtn small{ font-size:10px; color:var(--dim); font-weight:400; }
+  .hint{ text-align:center; color:var(--dim); font-size:10px; margin-top:8px; letter-spacing:.3px; }
+  .mute{
+    width:34px; height:34px; border-radius:50%; border:1px solid var(--line);
+    background:var(--panel); color:var(--dim); font-size:14px;
+    display:flex; align-items:center; justify-content:center;
+  }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="title">
+    <div>
+      <h1>ZEV</h1>
+      <span>Hasumi Games</span>
+    </div>
+    <div class="mute" id="muteBtn">♪</div>
+  </div>
+
+  <div class="hud">
+    <div class="stat"><b id="scoreVal">0</b><small>PUNTAJE</small></div>
+    <div class="stat"><b id="waveVal">1</b><small>OLEADA</small></div>
+    <div class="stat">
+      <b id="hullVal">100%</b><small>CASCO</small>
+      <div class="bar"><i id="hullBar"></i></div>
+    </div>
+  </div>
+
+  <div id="wrap">
+    <canvas id="game"></canvas>
+    <div id="overlay">
+      <h2>ZEV</h2>
+      <p>Movete con las flechas, disparás solo. Si un enemigo te toca, perdés al instante — salvo que tengas el escudo activo.</p>
+      <div class="diffRow">
+        <button class="btn diffBtn" data-diff="facil">Fácil</button>
+        <button class="btn diffBtn" data-diff="medio">Medio</button>
+        <button class="btn diffBtn" data-diff="dificil">Difícil</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="cbtn" id="leftBtn">◀</div>
+    <div class="cbtn bomb" id="bombBtn">💣<small id="bombCount">3</small></div>
+    <div class="cbtn" id="rightBtn">▶</div>
+    <div class="cbtn shield" id="shieldBtn">🛡 <small>escudo</small></div>
+  </div>
+  <div class="hint">Mantené ◀ ▶ para moverte · Tocá 💣 o 🛡 para usar</div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('overlay');
+  const scoreVal = document.getElementById('scoreVal');
+  const waveVal = document.getElementById('waveVal');
+  const hullVal = document.getElementById('hullVal');
+  const hullBar = document.getElementById('hullBar');
+  const bombCount = document.getElementById('bombCount');
+  const leftBtn = document.getElementById('leftBtn');
+  const rightBtn = document.getElementById('rightBtn');
+  const bombBtn = document.getElementById('bombBtn');
+  const shieldBtn = document.getElementById('shieldBtn');
+  const muteBtn = document.getElementById('muteBtn');
+
+  let W, H, DPR;
+  function resize(){
+    const wrap = document.getElementById('wrap');
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = wrap.clientWidth; H = wrap.clientHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W+'px'; canvas.style.height = H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  window.addEventListener('resize', resize);
+
+  // --- audio (tonos sintéticos, sin archivos externos) ---
+  let actx = null, muted = false;
+  function beep(freq, dur, type='square', vol=0.05){
+    if (muted) return;
+    try{
+      if (!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.value = vol;
+      o.connect(g); g.connect(actx.destination);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.stop(actx.currentTime + dur);
+    }catch(e){}
+  }
+  muteBtn.addEventListener('click', () => {
+    muted = !muted;
+    muteBtn.textContent = muted ? '✕' : '♪';
+  });
+
+  // --- niveles de dificultad ---
+  const DIFFS = {
+    facil:   { label:'Fácil',   spawnMult:1.5, speedMult:0.7, fireCooldown:0.34, waveTime:24 },
+    medio:   { label:'Medio',   spawnMult:1.0, speedMult:1.0, fireCooldown:0.28, waveTime:18 },
+    dificil: { label:'Difícil', spawnMult:0.6, speedMult:1.5, fireCooldown:0.22, waveTime:13 }
+  };
+  let currentDiff = 'medio';
+
+  // --- estado del juego ---
+  let state;
+  function freshState(diffKey){
+    const d = DIFFS[diffKey];
+    return {
+      diff: diffKey, diffCfg: d,
+      running:false,
+      t:0,
+      ship:{x:0.5, y:0.86, w:34, h:34, vx:0},
+      bullets:[],
+      enemies:[],
+      particles:[],
+      stars:Array.from({length:70}, () => ({
+        x:Math.random(), y:Math.random(), s:Math.random()*1.6+0.4, sp:Math.random()*0.15+0.05
+      })),
+      score:0, wave:1, hull:100, bombs:3,
+      shieldReady:true, shieldActive:false, shieldHitFlash:0,
+      spawnTimer:0, fireTimer:0, waveTimer:0,
+      hitFlash:0
+    };
+  }
+
+  function startGame(diffKey){
+    currentDiff = diffKey;
+    state = freshState(diffKey);
+    state.running = true;
+    overlay.classList.add('hidden');
+    updateHud();
+    if (!actx) { try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  }
+
+  // delegación: cualquier botón de dificultad, tanto en el menú inicial como en "reintentar"
+  overlay.addEventListener('click', e => {
+    const btn = e.target.closest('.diffBtn');
+    if (btn) startGame(btn.dataset.diff);
+  });
+
+  function endGame(){
+    state.running = false;
+    overlay.innerHTML =
+      `<h2>Nave destruida</h2>
+       <p>Puntaje final: ${state.score} · Oleada ${state.wave} · ${DIFFS[state.diff].label}</p>
+       <div class="diffRow">
+         <button class="btn diffBtn" data-diff="facil">Fácil</button>
+         <button class="btn diffBtn" data-diff="medio">Medio</button>
+         <button class="btn diffBtn" data-diff="dificil">Difícil</button>
+       </div>`;
+    overlay.classList.remove('hidden');
+    beep(90, 0.6, 'sawtooth', 0.08);
+  }
+
+  function updateHud(){
+    scoreVal.textContent = state.score;
+    waveVal.textContent = state.wave;
+    hullVal.textContent = Math.max(0, Math.round(state.hull)) + '%';
+    hullBar.style.width = Math.max(0, state.hull) + '%';
+    hullBar.style.background = state.hull < 30 ? 'var(--accent2)' : 'var(--accent)';
+    bombCount.textContent = state.bombs;
+    shieldBtn.classList.toggle('ready', state.shieldReady);
+  }
+
+  // --- controles ---
+  let moveDir = 0;
+  function bindHold(el, onDown, onUp){
+    const down = e => { e.preventDefault(); onDown(); };
+    const up = e => { e.preventDefault(); onUp && onUp(); };
+    el.addEventListener('touchstart', down, {passive:false});
+    el.addEventListener('touchend', up, {passive:false});
+    el.addEventListener('touchcancel', up, {passive:false});
+    el.addEventListener('mousedown', down);
+    el.addEventListener('mouseup', up);
+    el.addEventListener('mouseleave', up);
+  }
+  bindHold(leftBtn, () => moveDir = -1, () => { if (moveDir === -1) moveDir = 0; });
+  bindHold(rightBtn, () => moveDir = 1, () => { if (moveDir === 1) moveDir = 0; });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') moveDir = -1;
+    if (e.key === 'ArrowRight') moveDir = 1;
+    if (e.key === ' ') useBomb();
+    if (e.key === 'Shift') useShield();
+  });
+  window.addEventListener('keyup', e => {
+    if (e.key === 'ArrowLeft' && moveDir === -1) moveDir = 0;
+    if (e.key === 'ArrowRight' && moveDir === 1) moveDir = 0;
+  });
+
+  function useBomb(){
+    if (!state?.running || state.bombs <= 0) return;
+    state.bombs--;
+    state.score += state.enemies.length * 8;
+    state.enemies.forEach(en => spawnBurst(en.x, en.y, en.color));
+    state.enemies = [];
+    beep(220, 0.35, 'square', 0.09);
+    updateHud();
+  }
+  function useShield(){
+    if (!state?.running || !state.shieldReady) return;
+    state.shieldReady = false;
+    state.shieldActive = true;
+    beep(660, 0.15, 'sine', 0.06);
+    updateHud();
+  }
+  bombBtn.addEventListener('click', useBomb);
+  shieldBtn.addEventListener('click', useShield);
+
+  // --- entidades ---
+  function spawnEnemy(){
+    const colors = ['#ff5d73','#ffcf5c','#5ee6c8','#a97dff'];
+    state.enemies.push({
+      x: 0.08 + Math.random()*0.84,
+      y: -0.06,
+      vy: (0.09 + Math.random()*0.05 + state.wave*0.008) * state.diffCfg.speedMult,
+      wob: Math.random()*Math.PI*2,
+      r: 14 + Math.random()*4,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      hp: 1
+    });
+  }
+  function spawnBurst(x,y,color){
+    for(let i=0;i<10;i++){
+      state.particles.push({
+        x,y, vx:(Math.random()-0.5)*0.012, vy:(Math.random()-0.5)*0.012,
+        life:1, color
+      });
+    }
+  }
+
+  function fire(){
+    state.bullets.push({ x: state.ship.x, y: state.ship.y - 0.03, vy: -0.022 });
+    beep(880, 0.05, 'square', 0.02);
+  }
+
+  // --- loop ---
+  let last = 0;
+  function loop(ts){
+    requestAnimationFrame(loop);
+    const dt = Math.min(32, ts - last) / 1000;
+    last = ts;
+    if (!state || !state.running) { drawBackgroundOnly(); return; }
+    update(dt);
+    draw();
+  }
+
+  function update(dt){
+    state.t += dt;
+
+    // nave
+    state.ship.vx += ((moveDir*0.9) - state.ship.vx) * Math.min(1, dt*10);
+    state.ship.x += state.ship.vx * dt;
+    state.ship.x = Math.max(0.08, Math.min(0.92, state.ship.x));
+
+    // disparo automático
+    state.fireTimer -= dt;
+    if (state.fireTimer <= 0){
+      fire();
+      state.fireTimer = state.diffCfg.fireCooldown;
+    }
+
+    // spawn
+    state.spawnTimer -= dt;
+    const spawnRate = Math.max(0.22, (1.1 - state.wave*0.05) * state.diffCfg.spawnMult);
+    if (state.spawnTimer <= 0){
+      spawnEnemy();
+      state.spawnTimer = spawnRate;
+    }
+
+    // oleada
+    state.waveTimer += dt;
+    if (state.waveTimer > state.diffCfg.waveTime){
+      state.wave++;
+      state.waveTimer = 0;
+      beep(440, 0.25, 'triangle', 0.05);
+    }
+
+    // balas
+    state.bullets.forEach(b => b.y += b.vy);
+    state.bullets = state.bullets.filter(b => b.y > -0.05);
+
+    // enemigos
+    state.enemies.forEach(en => {
+      en.wob += dt*2;
+      en.x += Math.sin(en.wob)*0.0015;
+      en.y += en.vy*dt;
+    });
+
+    // colisión bala-enemigo
+    for (const en of state.enemies){
+      for (const b of state.bullets){
+        if (b.hit) continue;
+        const dx = (b.x-en.x)*W, dy=(b.y-en.y)*H;
+        if (Math.hypot(dx,dy) < en.r+6){
+          b.hit = true; en.dead = true;
+          state.score += 12;
+          spawnBurst(en.x, en.y, en.color);
+          beep(150+Math.random()*80, 0.08, 'square', 0.04);
+        }
+      }
+    }
+    state.bullets = state.bullets.filter(b => !b.hit);
+
+    // enemigo llega al fondo / choca nave
+    state.enemies = state.enemies.filter(en => {
+      if (en.dead) return false;
+      const dx = (en.x-state.ship.x)*W, dy=(en.y-state.ship.y)*H;
+      const hitShip = Math.hypot(dx,dy) < en.r+16;
+      const reachedBottom = en.y > 1.02;
+      if (hitShip || reachedBottom){
+        if (hitShip && state.shieldActive){
+          state.shieldActive = false;
+          spawnBurst(en.x, en.y, '#5ee6c8');
+          beep(500, 0.1, 'sine', 0.05);
+        } else if (hitShip){
+          state.hull = 0;
+          state.hitFlash = 0.5;
+          spawnBurst(en.x, en.y, en.color);
+          beep(110, 0.25, 'sawtooth', 0.09);
+        }
+        return false;
+      }
+      return true;
+    });
+
+    // recarga de escudo cada 15s
+    if (!state.shieldReady && !state.shieldActive){
+      state.shieldCooldown = (state.shieldCooldown||0) + dt;
+      if (state.shieldCooldown > 15){ state.shieldReady = true; state.shieldCooldown = 0; }
+    }
+
+    // partículas
+    state.particles.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.life-=dt*1.6; });
+    state.particles = state.particles.filter(p => p.life > 0);
+
+    if (state.hitFlash > 0) state.hitFlash -= dt;
+
+    updateHud();
+    if (state.hull <= 0) endGame();
+  }
+
+  function drawBackgroundOnly(){
+    if (!W) return;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = '#05060c';
+    ctx.fillRect(0,0,W,H);
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+
+    // fondo + estrellas
+    ctx.fillStyle = '#05060c';
+    ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    state.stars.forEach(s => {
+      s.y += s.sp*0.004;
+      if (s.y > 1) s.y = 0;
+      ctx.globalAlpha = 0.3 + s.s*0.3;
+      ctx.fillRect(s.x*W, s.y*H, s.s, s.s);
+    });
+    ctx.globalAlpha = 1;
+
+    // flash de daño
+    if (state.hitFlash > 0){
+      ctx.fillStyle = `rgba(255,93,115,${state.hitFlash*0.25})`;
+      ctx.fillRect(0,0,W,H);
+    }
+
+    // balas
+    ctx.fillStyle = '#5ee6c8';
+    state.bullets.forEach(b => {
+      ctx.fillRect(b.x*W-1.5, b.y*H-6, 3, 10);
+    });
+
+    // enemigos
+    state.enemies.forEach(en => {
+      const x = en.x*W, y = en.y*H;
+      ctx.beginPath();
+      ctx.arc(x,y,en.r,0,Math.PI*2);
+      ctx.fillStyle = en.color;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x-en.r*0.3,y-en.r*0.2,en.r*0.28,0,Math.PI*2);
+      ctx.arc(x+en.r*0.3,y-en.r*0.2,en.r*0.28,0,Math.PI*2);
+      ctx.fillStyle = 'rgba(5,6,12,0.85)';
+      ctx.fill();
+    });
+
+    // partículas
+    state.particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0,p.life);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x*W, p.y*H, 3, 3);
+    });
+    ctx.globalAlpha = 1;
+
+    // nave
+    const sx = state.ship.x*W, sy = state.ship.y*H;
+    ctx.save();
+    ctx.translate(sx,sy);
+
+    const hullColor = state.shieldActive ? '#5ee6c8' : '#dfe6f2';
+    const wingColor = state.shieldActive ? '#3fb9a0' : '#8b95b0';
+
+    // llama del motor
+    const flameLen = 10 + Math.sin(state.t*20)*3;
+    ctx.beginPath();
+    ctx.moveTo(-4,15);
+    ctx.lineTo(0,15+flameLen);
+    ctx.lineTo(4,15);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,180,80,0.85)';
+    ctx.fill();
+
+    // alas
+    ctx.beginPath();
+    ctx.moveTo(-4,2);
+    ctx.lineTo(-19,15);
+    ctx.lineTo(-11,15);
+    ctx.lineTo(-3,7);
+    ctx.closePath();
+    ctx.fillStyle = wingColor;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(4,2);
+    ctx.lineTo(19,15);
+    ctx.lineTo(11,15);
+    ctx.lineTo(3,7);
+    ctx.closePath();
+    ctx.fillStyle = wingColor;
+    ctx.fill();
+
+    // fuselaje
+    ctx.beginPath();
+    ctx.moveTo(0,-17);
+    ctx.quadraticCurveTo(8,-4, 6,10);
+    ctx.lineTo(3,16);
+    ctx.lineTo(-3,16);
+    ctx.lineTo(-6,10);
+    ctx.quadraticCurveTo(-8,-4, 0,-17);
+    ctx.closePath();
+    ctx.fillStyle = hullColor;
+    ctx.fill();
+
+    // cabina
+    ctx.beginPath();
+    ctx.ellipse(0,-4,2.6,5,0,0,Math.PI*2);
+    ctx.fillStyle = '#1a2340';
+    ctx.fill();
+
+    // detalle central
+    ctx.fillStyle = state.shieldActive ? '#0d3a32' : '#3a4360';
+    ctx.fillRect(-1,4,2,9);
+
+    if (state.shieldActive){
+      ctx.beginPath();
+      ctx.arc(0,0,26,0,Math.PI*2);
+      ctx.strokeStyle = 'rgba(94,230,200,0.55)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  window.addEventListener('load', () => { resize(); requestAnimationFrame(loop); });
+  resize();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
