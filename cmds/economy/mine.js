@@ -41,7 +41,7 @@ export default {
       delete user.tools.pico;
     }
     db.setChatUser(msg.chat, msg.sender, 'tools', user.tools);    
-    user.lastmine = Date.now() + 10 * 60 * 1000;
+    user.lastmine = Date.now() + 10 * 1000;
     db.setChatUser(msg.chat, msg.sender, 'lastmine', user.lastmine);    
     let isLegendary = Math.random() < 0.02;
     let reward, narration, bonusMsg = '';    

@@ -45,7 +45,8 @@ export default {
       )
 
 
-      let song = response.data?.[0]
+      console.log('Query lyrics:', query, '| Resultados:', JSON.stringify(response.data)?.slice(0, 500))
+        let song = response.data?.[0]
 
 
 

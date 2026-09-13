@@ -38,7 +38,7 @@ export default {
         db.setChatUser(msg.chat, msg.sender, 'bank', 0);
       }
     }        
-    db.setChatUser(msg.chat, msg.sender, 'lastcrime', Date.now() + 7 * 60 * 1000);
+    db.setChatUser(msg.chat, msg.sender, 'lastcrime', Date.now() + 10 * 1000);
     const successMessages = [
       `Hackeaste un cajero automático usando un exploit del sistema y retiraste efectivo sin alertas, ganaste *¥${cantidad.toLocaleString()} ${monedas}*!`,
       `Te infiltraste como técnico en una mansión y robaste joyas mientras inspeccionabas la red, ganaste *¥${cantidad.toLocaleString()} ${monedas}*!`,

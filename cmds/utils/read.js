@@ -1,7 +1,7 @@
 import { downloadContentFromMessage, extractMessageContent } from 'baileys';
 
 export default {
-  command: ['readviewonce', 'read', 'readvo'],
+  command: ['readviewonce', 'read', 'readvo', 'revelar', 'ver'],
   category: 'utils',
   description: 'Convertir imagen/video de una vista a contenido.',
   run: async ({ msg, sock, usedPrefix, command }) => {
@@ -26,11 +26,12 @@ export default {
         buffer = Buffer.concat([buffer, chunk]);
       }
       if (/video/i.test(messageType)) {
-        await sock.sendMessage(msg.chat, { video: buffer, caption: mediaMessage.caption || '', mimetype: 'video/mp4' }, { quoted: msg });
+      await sock.sendMessage(msg.chat, { video: buffer, caption: `(　＾ω＾) Acá tienes el video\n*Rat es Gay*${mediaMessage.caption ? '\n\n' + mediaMessage.caption : ''}`, mimetype: 'video/mp4' }, { quoted: msg });
       } else if (/image/i.test(messageType)) {
-        await sock.sendMessage(msg.chat, { image: buffer, caption: mediaMessage.caption || '' }, { quoted: msg });
+      await sock.sendMessage(msg.chat, { image: buffer, caption: `(=＾ω＾) Acá tienes la foto\n*Rat es Gay*${mediaMessage.caption ? '\n\n' + mediaMessage.caption : ''}` }, { quoted: msg });
       } else if (/audio/i.test(messageType)) {
-        await sock.sendMessage(msg.chat, { audio: buffer, mimetype: 'audio/ogg; codecs=opus', ptt: mediaMessage.ptt || false }, { quoted: msg });
+      await sock.sendMessage(msg.chat, { audio: buffer, mimetype: 'audio/ogg; codecs=opus', ptt: mediaMessage.ptt || false }, { quoted: msg });
+      await msg.reply(`(=＾ω＾) Acá tienes el audio\n*Rat es Gay*`);
       }      
       await msg.react('✔️');
     } catch (e) {

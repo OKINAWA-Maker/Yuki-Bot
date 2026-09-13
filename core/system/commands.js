@@ -112,6 +112,8 @@ export const menuObject = {
     '$prefixdelgenre',
     '$prefixsetbirth + [dd/mm/aaaa]',
     '$prefixdelbirth',
+    '$prefixnickname + [apodo]',
+    '$prefixdelnick',
     '$prefixsetdescription + [texto]',
     '$prefixdeldescription',
     '$prefixmarry + [@usuario]',
@@ -120,6 +122,8 @@ export const menuObject = {
     '$prefixdeletefav + [personaje]',
     '$prefixsetpasatiempo + [texto]',
     '$prefixdelpasatiempo',
+    '$prefixsetcover + [imagen]',
+    '$prefixdelcover',
   ]),
 
   stickers: buildCategory('Słickᧉrs', [
@@ -141,6 +145,8 @@ export const menuObject = {
     '$prefixbratv + [texto]',
     '$prefixqc + [imagen]',
     '$prefixemojimix + [emoji1] + [emoji2]',
+    '$prefixwanted + [@usuario]',
+    '$prefixcapturar',
   ]),
 
   utilidades: buildCategory('Tᦅᦅls', [
@@ -156,13 +162,21 @@ export const menuObject = {
     '$prefixtoimg + [sticker]',
     '$prefixtourl + [imagen/video]',
     '$prefixsay + [texto]',
+    '$prefixtts + [texto]',
+    '$prefixrap + [palabra1] + [palabra2]',
     '$prefixtrad + [idioma] + [texto]',
     '$prefixget + [link]',
     '$prefixhd + [imagen]',
     '$prefixgitclone + [link/texto]',
     '$prefixinspect + [link]',
     '$prefixreadviewonce + [imagen/video]',
+    '$prefixvozrobotica',
+    '$prefixaudiofunny + [voz]',
+    '$prefixremix + [beat]',
+    '$prefixcolor',
     '$prefixgoogle + [texto]',
+    '$prefixresumeaudio + [audio/video]',
+    '$prefixshorten + [link]',
   ]),
 
   grupo: buildCategory('Grᦅups', [
@@ -181,6 +195,7 @@ export const menuObject = {
     '$prefixsetgpname + [texto]',
     '$prefixsetgpdesc + [texto]',
     '$prefixkick + [@usuario]',
+    '$prefixrandomkick',
     '$prefixmute + [@usuario]',
     '$prefixunmute + [@usuario]',
     '$prefixdelete',
@@ -203,6 +218,8 @@ export const menuObject = {
     '$prefixlink',
     '$prefixrevoke',
     '$prefixclear',
+    '$prefixantitoxic + [on/off]',
+    '$prefixantispam + [on/off]',
   ]),
 
   nsfw: buildCategory('Nsfw +18', [
@@ -248,6 +265,8 @@ export const menuObject = {
 
   anime: buildCategory('Rᧉαccꪱᦅnes', [
     '$prefixwaifu',
+    '$prefixmatame',
+    '$prefixship',
     '$prefixppcp',
     '$prefixhug + [@usuario]',
     '$prefixkiss + [@usuario]',
@@ -317,6 +336,7 @@ export const menuObject = {
     '$prefixheat + [@usuario]',
     '$prefixthinkhard + [@usuario]',
     '$prefixpeek + [@usuario]',
+    '$prefixtop + [número] + [texto]',
   ]),
 
   owner: buildCategory('Oωnᧉr', [
@@ -325,6 +345,12 @@ export const menuObject = {
     '$prefixsetmoney + [cantidad]',
     '$prefixresetcoins',
     '$prefixreseteconomy',
+  ]),
+
+  dragonball: buildCategory('Esfᧉrαs dᧉl Drαgᦅn', [
+    '$prefixesferadragon + [cantidad]',
+    '$prefixmisesferas',
+    '$prefixshenron',
   ]),
 }
 

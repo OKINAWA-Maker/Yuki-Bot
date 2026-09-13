@@ -39,13 +39,7 @@ export default {
         return msg.reply(`《✧》 Número inválido. Selecciona un número entre 1 y ${pasatiemposDisponibles.length}`);
       }
     } else {
-      const inputLimpio = input.replace(/[^\w\s]/g, '').toLowerCase().trim();
-      const encontrado = pasatiemposDisponibles.find(p => p.replace(/[^\w\s]/g, '').toLowerCase().includes(inputLimpio));
-      if (encontrado) {
-        pasatiempoSeleccionado = encontrado;
-      } else {
-        return msg.reply('《✧》 Pasatiempo no encontrado. Usa el comando sin argumentos para ver la lista disponible.');
-      }
+      pasatiempoSeleccionado = input;
     }    
     if (user.pasatiempo === pasatiempoSeleccionado) {
       return msg.reply(`《✧》 Ya tienes establecido este pasatiempo: *${user.pasatiempo}*`);

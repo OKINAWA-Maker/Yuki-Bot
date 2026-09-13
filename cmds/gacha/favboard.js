@@ -51,7 +51,7 @@ export default {
         replyText += `   ♡ ${char.favorites} favorito${char.favorites !== 1 ? 's' : ''}.\n`;
       });      
       replyText += `\n> Página ${page} de ${totalPages}`;
-      await sock.reply(msg.chat, msg.trim(), msg);
+      await sock.reply(msg.chat, replyText.trim(), msg);
     } catch (e) {
       await msg.reply(`> An unexpected error occurred while executing command *${usedPrefix + command}*. Please try again or contact support if the issue persists.\n> [Error: *${e.message}*]`);
     }

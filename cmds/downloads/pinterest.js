@@ -93,9 +93,14 @@ export default {
 `
       }));
 
-      await sock.sendAlbumMessage(
+      await sock.sendMessage(
         msg.chat,
-        medias,
+        {
+          albumMessage: medias.map(m => ({
+            image: m.data,
+            caption: m.caption
+          }))
+        },
         { quoted: msg }
       );
 

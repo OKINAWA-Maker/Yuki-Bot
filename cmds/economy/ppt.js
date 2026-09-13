@@ -54,7 +54,7 @@ export default {
       db.setChatUser(chatId, msg.sender, 'coins', newCoins);
       await sock.sendMessage(chatId, { text: `ꕥ Empate.\n\n> ✿ *Tu elección ›* ${userChoice}\n> ✿ *${botname} eligió ›* ${botChoice}\n> ✿ *${monedas} ›* +¥${tieReward.toLocaleString()}` }, { quoted: msg });
     }
-    db.setChatUser(chatId, msg.sender, 'lastppt', Date.now() + 1 * 60 * 1000);
+    db.setChatUser(chatId, msg.sender, 'lastppt', Date.now() + 10 * 1000);
   }
 };
 

@@ -44,7 +44,7 @@ export default {
     db.setChatUser(msg.chat, msg.sender, 'magic', user.magic);
     db.setChatUser(msg.chat, msg.sender, 'health', user.health);
     db.setChatUser(msg.chat, msg.sender, 'inventory', user.inventory);    
-    user.lastinvoke = Date.now() + 12 * 60 * 1000;
+    user.lastinvoke = Date.now() + 10 * 1000;
     db.setChatUser(msg.chat, msg.sender, 'lastinvoke', user.lastinvoke);    
     const roll = Math.random();
     let reward = 0;

@@ -9,7 +9,8 @@ export default {
     try {
       const owners = global.owner || [];
 
-      if (!owners.includes(msg.sender.split('@')[0])) {
+
+      if (!((owners || global.owner || []).map(n => String(n).replace(/\D/g, "")).includes(String(msg.sender || "").split("@")[0].replace(/\D/g, "")))) {
         return msg.reply('《✧》 Solo el owner puede usar este comando.');
       }
 

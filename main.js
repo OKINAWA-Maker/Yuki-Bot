@@ -19,8 +19,13 @@ export default async (sock, msg) => {
   const user = db.getUser(sender);
   const users = db.getChatUser(String(msg.chat), String(sender));
   const pushname = msg.pushName || 'Sin nombre';
-  const isOwner = global.owner.map(num => num + '@s.whatsapp.net').includes(sender);
-  const isROwner = [botJid, ...(settings.owner ? [settings.owner] : []), ...global.owner.map(num => num + '@s.whatsapp.net')].includes(sender);
+  const senderBase = sender.split('@')[0];
+  const ownerNumbers = (global.owner || []).map(num => String(num).replace(/\D/g, ''));
+  const isOwner = ownerNumbers.includes(senderBase);
+  const isROwner =
+    sender === botJid ||
+    sender === settings.owner ||
+    ownerNumbers.includes(senderBase);
 
   let groupMetadata = null;
   let groupName = '';
@@ -34,7 +39,6 @@ export default async (sock, msg) => {
   }
   const participants = groupMetadata?.participants || [];
   const adminSet = new Set(participants.filter(p => p.admin === 'admin' || p.admin === 'superadmin').flatMap(p => [p.id?.split('@')[0], p.lid?.split('@')[0], p.phoneNumber?.split('@')[0]].filter(Boolean)));
-  const senderBase = sender.split('@')[0];
   const botBase = botJid.split('@')[0];
   const isBotAdmins = msg.isGroup ? adminSet.has(botBase) : false;
   const isAdmins = msg.isGroup ? adminSet.has(senderBase) : false;
@@ -181,7 +185,9 @@ export default async (sock, msg) => {
       'balance', 'bal', 'shop', 'tienda',
       'buy', 'comprar', 'inventory', 'inv',
       'inventario', 'einfo', 'economyboard',
-      'deposit', 'withdraw', 'givecoins'
+      'deposit', 'withdraw', 'givecoins',
+      'misesferas', 'esferas', 'shenron', 'invocar',
+      'steal', 'robar'
     ]);
     const __isCoinCommand =
       cmdData.category === 'economy' &&
@@ -190,7 +196,7 @@ export default async (sock, msg) => {
     const __lockKey = `${sender}:${command}`;
     global.__runningCmds = global.__runningCmds || new Set();
     global.__lastRun = global.__lastRun || new Map();
-    const __MIN_GAP_MS = __isCoinCommand ? 180000 : 2000;
+    const __MIN_GAP_MS = __isCoinCommand ? 10000 : 2000;
 
     const __now = Date.now();
     const __lastTime = global.__lastRun.get(__lockKey) || 0;
@@ -200,12 +206,11 @@ export default async (sock, msg) => {
       // Ya hay una ejecución en curso de este comando para este usuario; se ignora el duplicado (anti-spam).
     } else if (__sinceLast < __MIN_GAP_MS) {
       // Está mandando el comando demasiado rápido; se avisa una sola vez y se ignora.
-      if (!global.__warned) global.__warned = new Set();
-      if (!global.__warned.has(__lockKey)) {
-        global.__warned.add(__lockKey);
-        sock.reply(msg.chat, 'ꕥ Espera un momento antes de repetir ese comando.', msg).catch(() => {});
-        setTimeout(() => global.__warned.delete(__lockKey), __MIN_GAP_MS).unref?.();
-      }
+      const __remaining = Math.ceil((__MIN_GAP_MS - __sinceLast) / 1000);
+      const __mins = Math.floor(__remaining / 60);
+      const __secs = __remaining % 60;
+      const __tiempoTexto = __mins > 0 ? `${__mins}m ${__secs}s` : `${__secs}s`;
+      sock.reply(msg.chat, `ꕥ Espera *${__tiempoTexto}* antes de repetir ese comando.`, msg).catch(() => {});
     } else {
       global.__runningCmds.add(__lockKey);
       global.__lastRun.set(__lockKey, __now);

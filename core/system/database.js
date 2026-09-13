@@ -94,6 +94,9 @@ export const defChat = {
   primaryBot: null,
   antilinks: 1,
   antistatus: 0,
+  antitoxic: 0,
+  antispam: 0,
+  bounty: '{}',
   rolls: '{}'
 };
 
@@ -108,7 +111,9 @@ export const defChatUser = {
   stamina: 100,
   magic: 100,
   characters: '[]',
-  stats: '{}'
+  stats: '{}',
+  lastCapture: 0,
+  lastWanted: 0
 };
 
 export const defSets = {
@@ -225,6 +230,7 @@ export function getUser(id, opt = {}) {
   }
   if (user.metadatos) { try { user.metadatos = JSON.parse(user.metadatos); } catch {} }
   if (user.metadatos2) { try { user.metadatos2 = JSON.parse(user.metadatos2); } catch {} }
+  if (user.nickname) user.name = user.nickname;
   memCache.set(key, user, USER_CACHE_TTL);
   return user;
 }
@@ -317,7 +323,14 @@ export function getChatUser(chatId, userId, opt = {}) {
 
 export function setChatUser(chatId, userId, field, val) {
   memCache.delete(getCacheKey('chatuser', `${chatId}:${userId}`));
-  return stmt(`UPDATE chat_users SET ${field} = ? WHERE chat_id = ? AND user_id = ?`).run(toStore(clampNumeric(val)), chatId, userId);
+
+  const value = field === 'afk'
+    ? Math.trunc(Number(val))
+    : clampNumeric(val);
+
+  return stmt(
+    `UPDATE chat_users SET ${field} = ? WHERE chat_id = ? AND user_id = ?`
+  ).run(toStore(value), chatId, userId);
 }
 
 export function getSettings(id) {
@@ -555,4 +568,9 @@ export function clearDB() {
 }
 
 
-export default { initDB, getUser, setUser, getChat, setChat, getChatUser, setChatUser, getSettings, setSettings, getCharacter, setCharacter, getStickersPack, setStickersPack, deletedb, setCreate, clearCache, clearDB, db };
+export default { initDB, getUser, setUser, getChat, setChat, getChatUser, setChatUser, getSettings, setSettings, getCharacter, setCharacter, getStickersPack, setStickersPack, deletedb, setCreate, clearCache, clearDB, db, getDisplayName };
+
+export function getDisplayName(id, pushName = '') {
+  const user = getUser(id);
+  return (user && user.nickname) ? user.nickname : (pushName || id.split('@')[0]);
+}

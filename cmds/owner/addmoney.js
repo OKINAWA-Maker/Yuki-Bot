@@ -11,17 +11,26 @@ export default {
 
       const owner = global.owner || [];
 
-      const isOwner = owner.includes(msg.sender.split('@')[0]);
+      const isOwner = (owner || global.owner || []).map(n => String(n).replace(/\D/g, "")).includes(String(msg.sender || "").split("@")[0].replace(/\D/g, ""));
+
+      // Usuario objetivo: mención o mensaje citado
+      const targetJid = msg.mentionedJid?.[0] || msg.quoted?.sender || msg.quoted?.participant || msg.key?.participant || null;
+      const targetNumber = targetJid ? String(targetJid).split('@')[0].replace(/\D/g, '') : null;
 
       if (!isOwner) {
         return msg.reply('《✧》 Este comando solo puede usarlo el owner.');
       }
 
-      const mention = msg.mentionedJid?.[0];
+      const mention =
+        msg.mentionedJid?.[0] ||
+        msg.quoted?.sender ||
+        msg.quoted?.participant ||
+        msg.message?.extendedTextMessage?.contextInfo?.participant ||
+        msg.message?.extendedTextMessage?.contextInfo?.quotedMessage?.key?.participant;
 
       if (!mention) {
         return msg.reply(
-          '《✧》 Menciona al usuario y coloca la cantidad.\n\nEjemplo:\n.addmoney @usuario 5000'
+          '《✧》 Menciona al usuario, responde a su mensaje y coloca la cantidad.\n\nEjemplo:\n.addmoney @usuario 5000'
         );
       }
 

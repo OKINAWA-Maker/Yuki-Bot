@@ -32,13 +32,55 @@ export default {
       if (!target) {
       return msg.reply(`「✎」 El usuario mencionado no está registrado en el bot.`);
       }
-      const characterName = msg.quoted ? args.join(' ').toLowerCase().trim() : args.slice(0, -1).join(' ').toLowerCase().trim();      
+      const characterName = msg.quoted ? args.join(' ').trim() : args.slice(0, -1).join(' ').trim();
+
+      function normalizeName(text) {
+        return String(text || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim()
+          .replace(/\s+/g, ' ');
+      }
+
+      const query = normalizeName(characterName);
+
       const structure = await loadCharacters();
       const allCharacters = flattenCharacters(structure);
-      const character = allCharacters.find(c => c.name.toLowerCase() === characterName);      
+
+      let character = allCharacters.find(
+        c => normalizeName(c.name) === query
+      );
+
+      if (!character) {
+        const words = query.split(' ').filter(Boolean);
+        const candidates = allCharacters.filter(c => {
+          const nameWords = normalizeName(c.name).split(' ').filter(Boolean);
+
+          return words.length > 0 && words.every(word =>
+            nameWords.some(nameWord =>
+              nameWord === word ||
+              (
+                word.length >= 5 &&
+                nameWord.length >= 5 &&
+                (
+                  nameWord.startsWith(word.slice(0, -1)) ||
+                  word.startsWith(nameWord.slice(0, -1))
+                )
+              )
+            )
+          );
+        });
+
+        if (candidates.length === 1) {
+          character = candidates[0];
+        }
+      }
+
       if (!character) {
         return msg.reply(`ꕥ No se encontró el personaje *${characterName}*.`);
-      }      
+      }
       if (!sender.characters.includes(character.id)) {
         return msg.reply(`ꕥ *${character.name}* no está reclamado por ti.`);
       }

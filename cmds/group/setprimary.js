@@ -31,12 +31,30 @@ function getAllowedBots(mainBotJid) {
 export default {
   command: ['setprimary'],
   category: 'group',
-  description: 'Establecer un bot como primario del grupo.',
+  description: 'Establecer o quitar el bot primario del grupo.',
   isAdmin: true,
-  run: async ({ msg, sock, groupMetadata, participants }) => {
+  run: async ({ msg, sock, args, groupMetadata, participants }) => {
     const chat = db.getChat(msg.chat);
+
+    // .setprimary off / quitar / remove -> quita el bot primario actual
+    const primeraPalabra = (args?.[0] || '').toLowerCase();
+    if (['off', 'quitar', 'remove', 'none'].includes(primeraPalabra)) {
+      if (!chat.primaryBot) {
+        return sock.reply(msg.chat, '《✧》 Este grupo no tiene un bot primario asignado.', msg);
+      }
+      const anterior = chat.primaryBot;
+      chat.primaryBot = null;
+      db.setChat(msg.chat, 'primaryBot', null);
+      return sock.reply(
+        msg.chat,
+        `ꕥ Se ha quitado a @${anterior.split('@')[0]} como bot primario de este grupo.\n> Ahora los comandos volverán a ejecutarse normalmente.`,
+        msg,
+        { mentions: [anterior] }
+      );
+    }
+
     const who = msg.mentionedJid?.[0] || msg.quoted?.sender || null;
-    if (!who) return sock.reply(msg.chat, '《✧》 Por favor menciona un bot para convertirlo en primario.', msg);
+    if (!who) return sock.reply(msg.chat, '《✧》 Menciona un bot para convertirlo en primario, o usa *.setprimary off* para quitarlo.', msg);
     const groupParticipants = (participants || groupMetadata?.participants || []).map((p) => p.id);
     const mainNumber = cleanNumber(global.sock?.user?.id || '');
     const mainBotJid = mainNumber ? `${mainNumber}@s.whatsapp.net` : '';
@@ -49,3 +67,4 @@ export default {
     await sock.reply(msg.chat, `ꕥ Se ha establecido a @${who.split('@')[0]} como bot primario de este grupo.\n> Ahora todos los comandos de este grupo serán ejecutados por @${who.split('@')[0]}.`, msg, { mentions: [who] });
   },
 };
+

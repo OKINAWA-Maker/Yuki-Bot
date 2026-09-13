@@ -4,7 +4,7 @@ import fs from 'fs/promises'
 import path from 'path'
 import os from 'os'
 
-const API_TOKEN = 'e405e31f4d634955c49a9ab4ee697ad1'
+const API_TOKEN = '9bc3a6f6deec6191242d26aa43c7f955'
 
 export default {
   command: ['shazam', 'whatmusic', 'identificar'],

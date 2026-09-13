@@ -14,7 +14,7 @@ export default {
     const botSettings = db.getSettings(botId);
     db.setCreate('chat_users', [chatId, senderId], 'lastslut', 0);    
     const user = db.getChatUser(chatId, senderId);    
-    const cooldown = 5 * 60 * 1000;
+    const cooldown = 10 * 1000;
     const now = Date.now();
     const remaining = (user.lastslut || 0) - now;
     const currency = botSettings.currency    

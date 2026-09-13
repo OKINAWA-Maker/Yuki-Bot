@@ -3,7 +3,6 @@ import { promises as fs } from 'fs';
 import db from '#db';
 
 const FILE_PATH = './core/characters.json';
-const confirmations = new Map();
 const CONFIRM_TIME = 60000;
 
 async function loadCharacters() {
@@ -96,14 +95,40 @@ async function buscarImagenDelirius(tag) {
   return [];
 }
 
-function cleanupConfirmations() {
-  const now = Date.now();
+// --- Confirmación pendiente persistida en la base de datos ---
+// Antes era un Map en memoria (`confirmations`). Si el framework
+// recarga el módulo del comando entre mensajes (o el proceso se
+// reinicia), ese Map se pierde y el bot nunca reconoce la segunda
+// vez que escribes el comando como una confirmación: siempre
+// vuelve a mostrar el prompt de compra desde cero (con una imagen
+// random distinta cada vez), y la compra nunca se completa.
+// Guardándolo en `db` esto sobrevive sin importar cómo se recargue
+// el archivo.
 
-  for (const [key, data] of confirmations.entries()) {
-    if (now - data.time >= CONFIRM_TIME) {
-      confirmations.delete(key);
-    }
+function leerPendingCrudo(chatId, userId) {
+  db.setCreate('chat_users', [chatId, userId], 'pendingBuy', null);
+  const user = db.getChatUser(chatId, userId);
+  if (!user.pendingBuy) return null;
+  try {
+    return JSON.parse(user.pendingBuy);
+  } catch {
+    return null;
   }
+}
+
+function getPendingVigente(chatId, userId) {
+  const pending = leerPendingCrudo(chatId, userId);
+  if (!pending) return null;
+  if (Date.now() - pending.time >= CONFIRM_TIME) return null; // expiró
+  return pending;
+}
+
+function setPending(chatId, userId, data) {
+  db.setChatUser(chatId, userId, 'pendingBuy', JSON.stringify(data));
+}
+
+function clearPending(chatId, userId) {
+  db.setChatUser(chatId, userId, 'pendingBuy', null);
 }
 
 export default {
@@ -122,8 +147,6 @@ export default {
         `ꕥ Los comandos de *Gacha* están desactivados en este grupo.\n\nUn *administrador* puede activarlos con el comando:\n» *${usedPrefix}gacha on*`
       );
     }
-
-    cleanupConfirmations();
 
     try {
       if (!args.length) {
@@ -178,14 +201,13 @@ export default {
         );
       }
 
-      const confirmKey = `${chatId}:${userId}`;
-      const pending = confirmations.get(confirmKey);
+      const pending = getPendingVigente(chatId, userId);
 
+      // Caso 1: hay una confirmación pendiente y es EXACTAMENTE el mismo personaje -> completar compra
       if (
         pending &&
         pending.id === id &&
-        pending.name.toLowerCase() === name.toLowerCase() &&
-        Date.now() - pending.time < CONFIRM_TIME
+        pending.name.toLowerCase() === name.toLowerCase()
       ) {
         const freshUser = db.getChatUser(chatId, userId);
 
@@ -194,18 +216,14 @@ export default {
         }
 
         if (freshUser.characters.some(c => String(c) === id)) {
-          confirmations.delete(confirmKey);
-
-          return msg.reply(
-            `Ya tienes a *${name}* en tu colección.`
-          );
+          clearPending(chatId, userId);
+          return msg.reply(`Ya tienes a *${name}* en tu colección.`);
         }
 
         const saldo = Number(freshUser.coins) || 0;
 
         if (saldo < price) {
-          confirmations.delete(confirmKey);
-
+          clearPending(chatId, userId);
           return msg.reply(
             `No tienes suficientes coins para comprar a *${name}*.\n\nPrecio: *${price.toLocaleString()} coins*\nTu saldo: *${saldo.toLocaleString()} coins*`
           );
@@ -215,22 +233,10 @@ export default {
 
         freshUser.characters.push(id);
 
-        db.setChatUser(
-          chatId,
-          userId,
-          'coins',
-          nuevoSaldo
-        );
-
-        db.setChatUser(
-          chatId,
-          userId,
-          'characters',
-          freshUser.characters
-        );
+        db.setChatUser(chatId, userId, 'coins', nuevoSaldo);
+        db.setChatUser(chatId, userId, 'characters', freshUser.characters);
 
         const charKey = `${chatId}__${id}`;
-
         let character = db.getCharacter(charKey) || {};
 
         character.name = name;
@@ -240,7 +246,7 @@ export default {
 
         db.setCharacter(charKey, character);
 
-        confirmations.delete(confirmKey);
+        clearPending(chatId, userId);
 
         return msg.reply(
           `「 Compra realizada 」\n\n` +
@@ -250,11 +256,13 @@ export default {
         );
       }
 
-      confirmations.set(confirmKey, {
-        id,
-        name,
-        time: Date.now()
-      });
+      // Caso 2: no hay confirmación vigente para ESTE personaje.
+      // Si había una oferta anterior (de este u otro personaje) que
+      // ya expiró, avisamos explícitamente en vez de quedarnos callados.
+      const pendienteCrudo = leerPendingCrudo(chatId, userId);
+      const habiaExpirado = !!(pendienteCrudo && Date.now() - pendienteCrudo.time >= CONFIRM_TIME);
+
+      setPending(chatId, userId, { id, name, time: Date.now() });
 
       const saldo = Number(user.coins) || 0;
 
@@ -264,8 +272,13 @@ export default {
         ? mediaList[Math.floor(Math.random() * mediaList.length)]
         : null;
 
+      const aviso = habiaExpirado
+        ? `_(Tu oferta anterior expiró, aquí tienes una nueva oferta)_\n\n`
+        : '';
+
       const caption =
         `「 Compra de personaje 」\n\n` +
+        aviso +
         `Nombre: *${name}*\n` +
         `Género: *${selected.gender || 'Desconocido'}*\n` +
         `Fuente: *${source}*\n` +
@@ -309,3 +322,4 @@ export default {
     }
   }
 };
+
