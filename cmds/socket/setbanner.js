@@ -10,7 +10,7 @@ async function uploadImage(buffer, mime) {
     'fileToUpload',
     buffer,
     {
-      filename: `zevbot-${Date.now()}.${mime.split('/')[1] || 'jpg'}`,
+      filename: `hasumibot-${Date.now()}.${mime.split('/')[1] || 'jpg'}`,
       contentType: mime
     }
   );
@@ -78,7 +78,7 @@ export default {
         db.setSettings(idBot, 'banner', value);
 
         return msg.reply(
-          `✿ Se ha actualizado el banner de *${config.namebot || 'Zev Bot'}*.`
+          `✿ Se ha actualizado el banner de *${config.namebot || 'Hasumi Bot'}*.`
         );
       }
 
@@ -111,7 +111,7 @@ export default {
 
       return msg.reply(
         `❀ *BANNER ACTUALIZADO*\n\n` +
-        `✿ *Bot ›* ${config.namebot || 'Zev Bot'}\n` +
+        `✿ *Bot ›* ${config.namebot || 'Hasumi Bot'}\n` +
         `✿ *Enlace ›* ${link}\n\n` +
         `➤ El nuevo banner se utilizará en el menú.`
       );

@@ -9,9 +9,14 @@ export default {
     try {
       const owners = global.owner || [];
 
-
       if (!((owners || global.owner || []).map(n => String(n).replace(/\D/g, "")).includes(String(msg.sender || "").split("@")[0].replace(/\D/g, "")))) {
-        return msg.reply('《✧》 Solo el owner puede usar este comando.');
+        return msg.reply(
+`ㅤ    ꒰ ㅤ✤ ㅤ*𝖠𝖼𝖼𝖾𝗌𝗈* ㅤ⫏⫏  ꒱
+ㅤ    ⿻ ㅤ✿ ㅤ*𝖤𝖼𝗈𝗇𝗈𝗆í𝖺* ㅤ性
+
+₊·❀ *𝖯𝖾𝗋𝗆𝗂𝗌𝗈*
+> Solo el owner puede usar este comando`
+        );
       }
 
       const db = database.db;
@@ -24,16 +29,20 @@ export default {
         msg.chat,
         {
           text:
-`🫗۫᷒ᰰ⃘ׅ᷒  ۟　\`💰 𝕰𝖈𝖔𝖓𝖔𝖒í𝖆\`　ׅ　ᩡ
+`✰ ── ⋆ ── ✰
 
-𖹭  ׄ  ְ ❖ *Acción*
+[ ✰ ] *𝖤𝖼𝗈𝗇𝗈𝗆í𝖺 𝗋𝖾𝗂𝗇𝗂𝖼𝗂𝖺𝖽𝖺*
+
+₊·✤ *𝖠𝖼𝖼𝗂ó𝗇:*
 > Economía reiniciada
 
-𖹭  ׄ  ְ ❖ *Resultado*
-> Todas las coins y bancos fueron eliminados.
+₊·❀ *𝖱𝖾𝗌𝗎𝗅𝗍𝖺𝖽𝗈:*
+> Todas las coins y bancos fueron eliminados
 
-𖹭  ׄ  ְ ❖ *Usuarios afectados*
-> ${result.changes}`
+₊·✤ *𝖴𝗌𝗎𝖺𝗋𝗂𝗈𝗌 𝖺𝖿𝖾𝖼𝗍𝖺𝖽𝗈𝗌:*
+> \`${result.changes}\`
+
+✰ ── ⋆ ── ✰`
         },
         {
           quoted: msg
@@ -42,7 +51,13 @@ export default {
 
     } catch (e) {
       console.log(e);
-      msg.reply(`《✧》 Error.\n${e.message}`);
+      msg.reply(
+`ㅤ    ꒰ ㅤ✤ ㅤ*𝖤𝗋𝗋𝗈𝗋* ㅤ⫏⫏  ꒱
+ㅤ    ⿻ ㅤ✿ ㅤ*𝖱𝖾𝗌𝖾𝗍 𝖾𝖼𝗈𝗇𝗈𝗆í𝖺* ㅤ性
+
+₊·❀ *𝖣𝖾𝗍𝖺𝗅𝗅𝖾*
+> \`${e.message}\``
+      );
     }
   }
 };

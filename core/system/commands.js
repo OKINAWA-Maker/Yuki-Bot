@@ -1,25 +1,30 @@
 export const bodyMenu = `
-　　　　✿ *$namebot* ✿
-　　　　  𝗜𝗻𝗳𝗼 · 𝗠𝗲𝗻𝘂
+ㅤ    ꒰  ㅤ 🕸️ ㅤ *$namebot* ㅤ ⫏⫏  ꒱
+ㅤ    ⿻ ㅤ ✿ ㅤ 𝗜𝗻𝗳𝗼 木 𝗠𝗲𝗻𝘂 ㅤ 性
 
-> ·˚ ༘ Bienvenido al menú de *$namebot*
-> ·˚ ༘ Usa *$prefixmenu <categoría>* para ver los comandos
-> 𝗗𝘂𝗲ñ𝗼 › 50581463272
-> 𝗖𝗮𝗻𝗮𝗹 › https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26
+> ₊· ⫏⫏ ㅤ Bienvenido al menú de *$namebot*
+> ₊· ⫏⫏ ㅤ Usa *$prefixmenu <categoría>* para ver los comandos
 
-　　　✿ Categorías ✿
+₊· ⫏⫏ ㅤ 𝗗𝘂𝗲ñ𝗼  $owner
+> ₊· ⫏⫏ ㅤ 𝗖𝗮𝗻𝗮𝗹 › https://whatsapp.com/channel/0029VbDGJwNK5cD8WfuLlt26
+
+ㅤ
+ㅤ    ꒰  ㅤ ✿ ㅤ *Cαtᧉgᦅríαs* ㅤ ⫏⫏  ꒱
+ㅤ    ⿻ ㅤ 性 ㅤ Seccion ㅤ ✿
+
 
 $cat
 `
-
 export const canalJid = "120363426952208607@newsletter"
 export const canalNombre = "Lugar De Lynx"
 
 const buildCategory = (title, commands) => {
-  const body = commands.map(cmd => `> ·˚ ༘ ${cmd}`).join('\n')
-  return `
-　　✿ ${title} ✿
-　　 · Sección ·
+  const body = commands
+    .map(cmd => `> ₊· ⫏⫏ ㅤ ${cmd}`)
+    .join('\n')
+
+  return `ㅤ    ꒰  ㅤ ✿ ㅤ *${title}* ㅤ ⫏⫏  ꒱
+ㅤ    ⿻ ㅤ 性 ㅤ Seccion ㅤ ✿
 ${body}
 `
 }
@@ -340,17 +345,10 @@ export const menuObject = {
   ]),
 
   owner: buildCategory('Oωnᧉr', [
-    '$prefixaddmoney + [cantidad]',
-    '$prefixdelmoney + [cantidad]',
-    '$prefixsetmoney + [cantidad]',
-    '$prefixresetcoins',
+    '$prefixaddcoins + [cantidad]',
+    '$prefixdelcoins + [cantidad]',
+        '$prefixresetcoins',
     '$prefixreseteconomy',
-  ]),
-
-  dragonball: buildCategory('Esfᧉrαs dᧉl Drαgᦅn', [
-    '$prefixesferadragon + [cantidad]',
-    '$prefixmisesferas',
-    '$prefixshenron',
   ]),
 }
 

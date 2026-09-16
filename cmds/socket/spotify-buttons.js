@@ -159,12 +159,15 @@ export default {
             )
 
           const caption =
-`《✧》 *Spotify Audio*
+`⿻ ㅤ ✿ ㅤ *S𝗉𝗈ƚı𝖿𝗒 - A𝗎𝖽ı𝗈* ㅤ 性
 
-> Título › *${data.title}*
-> Artista › *${data.author}*
-> Álbum › *${data.album}*
-> Duración › *${formatDuration(duration)}*`
+> ₊· ✿ Tıƚ𝗎𝗅𝗈 » *${data.title}*
+> ₊· ✤ Aꭇƚı𝗌ƚ⍺ » *${data.author}*
+> ₊· ✽ Á𝗅𝖻𝗎𝗆 » *${data.album}*
+> ₊· ꕥ D𝗎ꭇ⍺𝖼ı𝗈́𝗇 » *${formatDuration(duration)}*
+
+ㅤ
+> ₊· ꕥ H⍺𝗌𝗎𝗆ı`
 
           await sock.sendMessage(
             msg.chat,

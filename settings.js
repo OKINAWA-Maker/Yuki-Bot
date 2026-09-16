@@ -46,7 +46,7 @@ global.APIs = {
 
 global.mess = {
   socket: "《✧》 Este comando solo puede ser ejecutado por un Socket.",
-  admin: "《✧》 Este comando solo puede ser ejecutado por los Administradores del Grupo.",
+  admin: "✿ 𝚂o𝗅o 𝖺𝖽𝗆𝗂𝗇𝗌 𝗉𝗎𝖾𝖽𝖾𝗇 𝗎𝗌𝖺𝗋 𝖾𝗌Ɨ𝖾 𝖼o𝗆𝖺𝗇𝖽o.",
   botAdmin: "《✧》 Este comando solo puede ser ejecutado si el Socket es Administrador del Grupo."
 };
 

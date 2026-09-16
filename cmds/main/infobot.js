@@ -118,39 +118,36 @@ export default {
 
 
       const message =
-`✐ Información del bot *${botname}!*
+        `⿻ ㅤ ✿ ㅤ *I𝗇𝖿𝗈 B𝗈ƚ* ㅤ 性
 
-✿ *Nombre Corto ›* ${namebot}
-✿ *Nombre Largo ›* ${botname}
-✦ *Moneda ›* ${monedas}
-✦ *Prefijo${Array.isArray(prefijo) && prefijo.length > 1 ? 's' : ''} ›* ${
-prefijo === 1
-? '`sin prefijos`'
-:
-(Array.isArray(prefijo)
-? prefijo
-: [prefijo || '/'])
-.map(p => `\`${p}\``)
-.join(', ')
-}
+> ₊· ✿ N𝗈𝗆𝖻ꭇᧉ » *${botname}*
+> ₊· ✤ Tı𝗉𝗈 » *${botType}*
+> ₊· ✽ M𝗈𝗇ᧉ𝖽⍺ » *${monedas}*
+> ₊· ꕥ D𝗎ᧉñ𝗈 » *${owner ? `@${owner.split('@')[0]}` : 'Oculto'}*
 
-❒ *Tipo ›* ${botType}
-❒ *Plataforma ›* ${platform}
-❒ *NodeJS ›* ${nodeVersion}
-❒ *Activo desde ›* ${formattedUptimeDate}
-❒ *Sistema Activo ›* ${sistemaUptime}
-❒ *${desar === 'Hombre' ? 'Dueño' : desar === 'Mujer' ? 'Dueña' : 'Dueño(a)'} ›* ${
-owner
-?
-`@${owner.split('@')[0]}`
-:
-"Oculto por privacidad"
-}
+> ₊· ✥ Pꭇᧉ𝖿ı𝗃𝗈 » *${
+          prefijo === 1
+            ? 'sin prefijos'
+            : (Array.isArray(prefijo)
+              ? prefijo.join(', ')
+              : prefijo || '/')
+        }*
+> ₊· ✿ P𝗅⍺ƚ⍺𝖿𝗈ꭇ𝗆⍺ » *${platform}*
+> ₊· ✤ N𝗈𝖽ᧉJS » *${nodeVersion}*
+> ₊· ꕥ A𝖼ƚı𝗏𝗈 𝖽ᧉ𝗌𝖽ᧉ » *${formattedUptimeDate}*
+> ₊· ✽ Sı𝗌ƚᧉ𝗆⍺ A𝖼ƚı𝗏𝗈 » *${sistemaUptime}*
 
-✿ *Canal ›* ${canalName}
+ㅤ
+ㅤ    ⿻ ㅤ ✿ I𝗇𝖿𝗈 D⍺ƚ⍺𝖻⍺𝗌ᧉ ㅤ 性
 
-> \`Enlace:\`
-${link}`.trim();
+> ₊· ✿ U𝗌𝗎⍺ꭇı𝗈𝗌 » *No disponible*
+> ₊· ✤ C𝗈𝗆⍺𝗇𝖽𝗈𝗌 » *No disponible*
+> ₊· ꕥ S𝗎𝖻 木 𝖻𝗈ƚ𝗌 » *No disponible*
+> ₊· ✥ C⍺𝗇⍺𝗅 » *${canalName}*
+
+> ₊· ✽ Lı𝗇𝗄 » ${link}
+
+> Hasumi`.trim();
 
 
 

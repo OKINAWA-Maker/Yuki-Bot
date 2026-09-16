@@ -89,12 +89,16 @@ export default {
       const youtubeUrl = info.url
 
       const caption =
-`《✧》 *YouTube Audio*
+`⿻ ㅤ ✿ ㅤ *P𝗅⍺𝗒 - Sᧉ⍺ꭇ𝖼𝗁* ㅤ 性
 
-> Título › *${title}*
-> Canal › *${channel}*
-> Duración › *${durationText}*
-> Enlace › *${youtubeUrl}*`
+> ₊· ✿ Tıƚ𝗎𝗅𝗈 » *${title}*
+> ₊· ✤ C⍺𝗇⍺𝗅 » *${channel}*
+> ₊· ✽ D𝗎ꭇ⍺𝖼ı𝗈́𝗇 » *${durationText}*
+> ₊· ꕥ P𝗅⍺ƚ⍺𝖿𝗈ꭇ𝗆⍺ » *YouTube*
+> ₊· ✥ Lı𝗇𝗄 » ${youtubeUrl}
+
+ㅤ
+> ₊· ꕥ H⍺𝗌𝗎𝗆ı*`
 
       if (thumbnail) {
         await sock.sendMessage(
@@ -110,7 +114,7 @@ export default {
       }
 
       folder = await fs.mkdtemp(
-        path.join(os.tmpdir(), 'yuki-audio-')
+        path.join(os.tmpdir(), 'hasumi-audio-')
       )
 
       const output = path.join(

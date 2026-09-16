@@ -40,12 +40,18 @@ export default {
       const views = Number(video.views || 0).toLocaleString('es')
       const thumbnail = video.thumbnail
 
-      const info = `➩ Descargando › *${title}*
+      const info =
+`⿻ ㅤ ✿ ㅤ *P𝗅⍺𝗒2 - Sᧉ⍺ꭇ𝖼𝗁* ㅤ 性
 
-> ❖ Canal › *${channel}*
-> ⴵ Duración › *${duration}*
-> ❀ Vistas › *${views}*
-> ❒ Enlace › *${video.url}*`
+> ₊· ✿ Tıƚ𝗎𝗅𝗈 » *${title}*
+> ₊· ✤ C⍺𝗇⍺𝗅 » *${channel}*
+> ₊· ✽ D𝗎ꭇ⍺𝖼ı𝗈́𝗇 » *${duration}*
+> ₊· ꕥ Vı𝗌ƚ⍺𝗌 » *${views}*
+> ₊· ✥ P𝗅⍺ƚ⍺𝖿𝗈ꭇ𝗆⍺ » *YouTube*
+> ₊· ✤ Lı𝗇𝗄 » ${video.url}
+
+ㅤ
+> ₊· ꕥ H⍺𝗌𝗎𝗆ı*`
 
       if (thumbnail) {
         await sock.sendMessage(
@@ -61,7 +67,7 @@ export default {
       }
 
       folder = await fs.mkdtemp(
-        path.join(os.tmpdir(), 'yuki-video-')
+        path.join(os.tmpdir(), 'hasumi-video-')
       )
 
       const baseFile = path.join(folder, 'video')
@@ -83,9 +89,14 @@ export default {
       const videoPath = path.join(folder, videoName)
       const stat = await fs.stat(videoPath)
 
-      const caption = `乂 *Video descargado*
+      const caption =
+`⿻ ㅤ ✿ ㅤ *P𝗅⍺𝗒2 - D𝗈𝗐𝗇𝗅𝗈⍺𝖽* ㅤ 性
 
-> ❒ Tamaño › *${formatBytes(stat.size)}*`
+> ₊· ✿ Tıƚ𝗎𝗅𝗈 » *${title}*
+> ₊· ✤ T⍺𝗆⍺ñ𝗈 » *${formatBytes(stat.size)}*
+
+ㅤ
+> ₊· ꕥ H⍺𝗌𝗎𝗆ı*`
 
       if (stat.size > max_video_size) {
         await sock.sendMessage(

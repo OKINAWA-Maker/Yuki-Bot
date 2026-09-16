@@ -3,36 +3,49 @@ export default {
   category: 'utilidades',
   description: 'Acorta un enlace largo.',
   run: async ({ msg, usedPrefix, command, args }) => {
-    const link = args[0];
+    const link = args[0]
 
     if (!link) {
-      return msg.reply(`Debes *proporcionar un link*.\n> Ejemplo: *${usedPrefix + command} https://ejemplo.com/pagina-muy-larga*`);
+      return msg.reply(`Debes *proporcionar un link*.\n> Ejemplo: *${usedPrefix + command} https://ejemplo.com/pagina-muy-larga*`)
     }
 
-    let url;
+    let url
     try {
-      url = new URL(link);
+      url = new URL(link)
     } catch {
-      return msg.reply('Ese *no parece un link válido*. Asegúrate de incluir *http://* o *https://*.');
+      return msg.reply('Ese *no parece un link válido*. Asegúrate de incluir *http://* o *https://*.')
     }
 
     try {
-      const apiUrl = `https://tinyurl.com/api-create.php?url=${encodeURIComponent(url.href)}`;
-      const res = await fetch(apiUrl);
+      const headers = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
 
-      if (!res.ok) {
-        throw new Error(`API respondió con estado ${res.status}`);
-      }
+      const shortUrl = await (async () => {
+        try {
+          const res = await fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(url.href)}`, { headers })
+          if (res.ok) {
+            const text = await res.text()
+            if (text.startsWith('http')) return text.trim()
+          }
+        } catch {}
 
-      const shortUrl = await res.text();
+        const res2 = await fetch(`https://is.gd/create.php?format=simple&url=${encodeURIComponent(url.href)}`, { headers })
+        if (res2.ok) {
+          const text2 = await res2.text()
+          if (text2.startsWith('http')) return text2.trim()
+        }
 
-      if (!shortUrl.startsWith('http')) {
-        throw new Error('Respuesta inesperada del servicio de acortado');
-      }
+        throw new Error('Ningún servicio de acortado respondió correctamente')
+      })()
 
-      await msg.reply(`*Link acortado*\n\nOriginal › ${url.href}\nCorto › ${shortUrl.trim()}`);
+      await msg.reply(
+        `⿻ ㅤ ✿ ㅤ *LᎥɳk - Iɳfσ* ㅤ 性
+
+> ₊·✿ Oɾıɠıɳ⍺𝗅 » ${url.href}
+
+> ₊·❀ Cσɾƚσ » ${shortUrl.trim()}`
+      )
     } catch (e) {
-      return msg.reply(`> Ocurrió un error al ejecutar *${usedPrefix + command}*.\n> [Error: *${e.message}*]`);
+      return msg.reply(`> Ocurrió un error al ejecutar *${usedPrefix + command}*.\n> [Error: *${e.message}*]`)
     }
   }
-};
+}

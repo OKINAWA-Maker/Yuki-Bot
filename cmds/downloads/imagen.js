@@ -7,29 +7,60 @@ export default {
   description: 'Buscar imágenes.',
 
   run: async ({ msg, sock, args }) => {
-
     const text = args.join(' ');
 
     if (!text) {
       return msg.reply('《✧》 Ingresa un término de búsqueda.');
     }
 
-
     const bannedWords = [
       'xxx',
       'porn',
       'porno',
-      'sexo',
+      'pornografia',
+      'pornografía',
+      'pornografico',
+      'pornográfico',
+      'pornstar',
+      'porn star',
       'sex',
-      '+18',
+      'sexo',
+      'sexual',
+      'sexuales',
+      'nudes',
+      'nude',
       'desnudo',
-      'nudes'
+      'desnuda',
+      'desnudos',
+      'desnudas',
+      'desnudarse',
+      'desvestida',
+      'desvestido',
+      'erotico',
+      'erótico',
+      'erotica',
+      'erótica',
+      'nsfw',
+      '+18',
+      '18+',
+      'onlyfans',
+      'hentai',
+      'doujin',
+      'doujinshi',
+      'xxxvideos',
+      'xvideos',
+      'pornhub',
+      'redtube',
+      'xhamster',
+      'spankbang',
+      'rule34',
+      'r34',
+      'mia khalifa',
+      'miakhalifa'
     ];
-
 
     const chat = db.getChat(msg.chat);
     const lower = text.toLowerCase();
-
 
     if (
       chat?.nsfw !== 1 &&
@@ -40,11 +71,8 @@ export default {
       );
     }
 
-
     try {
-
       const images = await getImages(text);
-
 
       if (!images.length) {
         return msg.reply(
@@ -52,65 +80,49 @@ export default {
         );
       }
 
+      const imagen = images[0];
 
-      const medias = images
-      .slice(0, 3)
-      .map(url => ({
-        type: 'image',
-        data: {
-          url
-        },
-        caption:
-`ㅤ۟∩　ׅ ★ 🅘mage Search
-
-✦ Búsqueda:
-${text}`
-      }));
-
-
-      await sock.sendAlbumMessage(
+      await sock.sendMessage(
         msg.chat,
-        medias,
         {
-          quoted: msg
-        }
+          image: {
+            url: imagen
+          },
+          caption: `⿻ ㅤ ✿ ㅤ *I𝗆⍺𝗀ᧉ𝗇 - Sᧉ⍺ꭇ𝖼𝗁* ㅤ 性
+
+> ₊·✿ Tıƚ𝗎𝗅𝗈 » *${text}*
+> ₊·❀ U𝗌𝗎⍺𝗋𝗂𝗈 » *Bing*
+> ₊·✿ T⍺𝖻𝗅ᧉ𝗋𝗈 » *Bing Images*
+> ₊·❀ Lı𝗇k » ${imagen}`
+        },
+        { quoted: msg }
       );
 
-
     } catch (e) {
-
       console.log(
         'IMAGEN ERROR:',
         e.message
       );
 
-
       await msg.reply(
         `《✧》 Error buscando imágenes.\n\n${e.message}`
       );
-
     }
-
   }
 };
 
-
-
 async function getImages(query) {
-
   try {
-
     const { data } = await axios.get(
       `https://www.bing.com/images/search?q=${encodeURIComponent(query)}`,
       {
         headers: {
           'User-Agent':
-          'Mozilla/5.0 (Linux; Android 13; Mobile)'
+            'Mozilla/5.0 (Linux; Android 13; Mobile)'
         },
         timeout: 10000
       }
     );
-
 
     const blocked = [
       'reddit.com',
@@ -122,35 +134,29 @@ async function getImages(query) {
       'instagram.com'
     ];
 
-
     const urls = [
       ...data.matchAll(
         /murl&quot;:&quot;(.*?)&quot;/g
       )
     ]
-    .map(x => x[1])
-    .filter(url =>
-      url.startsWith('http') &&
-      !blocked.some(site =>
-        url.includes(site)
-      )
-    );
-
+      .map(x => x[1])
+      .filter(url =>
+        url.startsWith('http') &&
+        !blocked.some(site =>
+          url.includes(site)
+        )
+      );
 
     return [
       ...new Set(urls)
     ];
 
-
   } catch (e) {
-
     console.log(
       'Bing Image error:',
       e.message
     );
 
     return [];
-
   }
-
 }

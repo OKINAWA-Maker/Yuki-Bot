@@ -204,7 +204,7 @@ const obtenerTresImagenes = async query => {
    */
   for (const url of candidatas) {
 
-    if (seleccionadas.length >= 3) {
+    if (seleccionadas.length >= 1) {
       break;
     }
 
@@ -286,43 +286,32 @@ export default {
       const imagenes =
         await obtenerTresImagenes(query);
 
-      if (imagenes.length < 3) {
+      if (imagenes.length < 1) {
 
         return sock.reply(
           msg.chat,
 
-          `《✧》 No pude encontrar 3 imágenes disponibles para *${query}*.\n\n` +
+          `《✧》 No pude encontrar una imagen disponible para *${query}*.\n\n` +
           `➤ Intenta realizar otra búsqueda.`,
 
           msg
         );
       }
 
-      const medias = imagenes.map(
-        (imagen, i) => ({
+      const imagen = imagenes[0];
 
-          type: 'image',
-
-          data: imagen.buffer,
-
-          caption:
-            `🫗۫᷒ᰰ⃘ׅ᷒  ۟　\`𝗚𝗼𝗼𝗴𝗹𝗲 𝗜𝗺𝗮𝗴𝗲𝗻𝗲𝘀\`　ׅ　ᩡ\n\n` +
-
-            `𖹭  ׄ  ְ ❖ *Resultado*\n` +
-            `> ${i + 1}/3\n\n` +
-
-            `𖹭  ׄ  ְ ❖ *Búsqueda*\n` +
-            `> ${query}`
-
-        })
-      );
-
-      await sock.sendAlbumMessage(
+      await sock.sendMessage(
         msg.chat,
-        medias,
         {
-          quoted: msg
-        }
+          image: imagen.buffer,
+          caption: `⿻ ㅤ ✿ ㅤ *G𝗈𝗈𝗀𝗅ᧉ - Sᧉ⍺ꭇ𝖼𝗁* ㅤ 性
+
+> ₊·✿ Tıƚ𝗎𝗅𝗈 » *${query}*
+> ₊·❀ U𝗌𝗎⍺ꭇ𝗂𝗈 » *Desconocido*
+> ₊·✿ T⍺𝖻𝗅ᧉꭇ𝗈 » *Google*
+> ₊·❀ Lı𝗇k » ${imagen.url}`
+        },
+        { quoted: msg }
       );
 
     } catch (error) {

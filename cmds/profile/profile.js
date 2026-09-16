@@ -63,7 +63,7 @@ export default {
       }
     }
     const haremCount = ownedIDs.length;
-    const perfil = await sock.profilePictureUrl(userId, 'image').catch((_) => 'https://cdn.yuki-wabot.my.id/files/2PVh.jpeg');
+    const perfil = await sock.profilePictureUrl(userId, 'image').catch((_) => 'https://cdn.hasumi-wabot.my.id/files/2PVh.jpeg');
     const allUsers = db.getUser() || [];
     const users = Array.isArray(allUsers) ? allUsers.map(u => ({ ...u, jid: u.id })) : [];
     const sortedLevel = users.sort((a, b) => (b.level || 0) - (a.level || 0));
@@ -72,22 +72,20 @@ export default {
       const { min, xp } = xpRange(nivel, global.multiplier);
       const progreso = exp - min;
       const porcentaje = xp > 0 ? Math.floor((progreso / xp) * 100) : 0;
-      const profileText = `「✿」 *Perfil* ◢ ${name} ◤${desc}
+      const profileText = `⿻ ㅤ ✿ ㅤ *Pᧉꭇ𝖿ı𝗅 𝖽ᧉ @${userId.split('@')[0]}* ㅤ 性
 
-♛ Cumpleaños › *${birth}*
-⸙ Pasatiempo › *${pasatiempo}*
-⚥ Género › *${genero}*
-♡ ${estadoCivil} › *${pareja}*
+> ₊·✿ U𝗌𝗎⍺ꭇı𝗈 » @${userId.split('@')[0]}
+> ₊·✤ Dᧉ𝗌𝖼ꭇı𝗉𝖼ı𝗈𝗇 » *${user2.description || 'Sin descripción'}*
+> ₊·✽ E𝖽⍺𝖽 » *${birth || 'Desconocida'}*
+> ₊·ꕥ C𝗎𝗆𝗉𝗅ᧉ⍺ñ𝗈𝗌 » *${birth || 'No especificado'}*
+> ₊·♡ Gᧉ𝗇ᧉꭇ𝗈 » *${genero || 'No especificado'}*
+> ₊·ღ C⍺𝗌⍺𝖽𝗈 𝖼𝗈𝗇 » *${pareja}*
 
-✿ Nivel › *${nivel}*
-❀ Experiencia › *${exp.toLocaleString()}*
-➨ Progreso › *${progreso} => ${xp}* _(${porcentaje}%)_
-☆ Puesto › *#${rank}*
-
-ꕥ Harem › *${haremCount}*
-♤ Valor total › *${haremValue.toLocaleString()}*${favLine}
-⛁ Coins totales › *¥${totalCoins.toLocaleString()} ${currency}*
-❒ Comandos ejecutados › *${comandos.toLocaleString()}*`;
+> ₊·✤ Nı𝗏ᧉ𝗅 » *${nivel}*
+> ₊·⛀ E𝗑𝗉 » *${exp.toLocaleString()}*
+> ₊·⛁ C𝗈ı𝗇𝗌 » *${chocolates.toLocaleString()} ${currency}*
+> ₊·❒ B⍺𝗇𝖼𝗈 » *${banco.toLocaleString()} ${currency}*
+> ₊·⿻ C𝗆𝖽𝗌 E𝗃ᧉ𝖼𝗎ƚ⍺𝖽𝗈𝗌 » *${comandos.toLocaleString()}*`;
 
       const coverPath = `storage/covers/${userId.split('@')[0]}.jpg`;
 
@@ -97,9 +95,9 @@ export default {
           coins: totalCoins, currency, haremCount, haremValue,
           avatarUrl: perfil, coverPath
         });
-        await sock.sendMessage(msg.chat, { image: cardBuffer, caption: profileText }, { quoted: msg });
+        await sock.sendMessage(msg.chat, { image: cardBuffer, caption: profileText, mentions: [userId] }, { quoted: msg });
       } else {
-        await sock.sendMessage(msg.chat, { image: { url: perfil }, caption: profileText }, { quoted: msg });
+        await sock.sendMessage(msg.chat, { image: { url: perfil }, caption: profileText, mentions: [userId] }, { quoted: msg });
       }
     } catch (e) {
       return msg.reply(`> An unexpected error occurred while executing command *${usedPrefix + command}*. Please try again or contact support if the issue persists.\n> [Error: *${e.message}*]`);

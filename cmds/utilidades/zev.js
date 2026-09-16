@@ -1,16 +1,16 @@
 export default {
   command: ['nave'],
   category: 'utilidades',
-  description: 'Jugar ZEV (Hasumi Games)',
+  description: 'Jugar Hasumi Games',
   run: async ({ msg, sock }) => {
-    const url = 'https://zev-hasumi.surge.sh/galaga.html';
+    const url = 'https://hasumi-hasumi.surge.sh/galaga.html';
 
     await sock.sendMessage(msg.chat, {
       text:
-        `「✿」 *ZEV* ◢ Hasumi Games ◤\n\n` +
+        `「✿」 *Hasumi Games* ◢ Hasumi ◤\n\n` +
         `🚀 Juego entretenido\n\n` +
         `Link 》 ${url}\n\n` +
-        `Creado por › *Hasumi y Zev*`
+        `Creado por › *Hasumi*`
     }, { quoted: msg });
   }
 };

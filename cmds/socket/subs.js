@@ -367,7 +367,7 @@ export async function startSubBot(
             chatId,
             {
               text:
-                `✎ Has conectado un nuevo Sub-Bot de *Zev Bot*.\n\n` +
+                `✎ Has conectado un nuevo Sub-Bot de *Hasumi Bot*.\n\n` +
                 `《✧》 Tu sesión quedó guardada correctamente.`
             },
             {
@@ -621,7 +621,7 @@ export default {
   category: 'socket',
 
   description:
-    'Conectar una cuenta como Sub-Bot de Zev Bot.',
+    'Conectar una cuenta como Sub-Bot de Hasumi Bot.',
 
   run: async ({
     msg,
@@ -760,7 +760,7 @@ export default {
       ] = true;
 
       const caption =
-        `✿ *Zev Bot — Sub-Bot*\n\n` +
+        `✿ *Hasumi Bot — Sub-Bot*\n\n` +
         `《✧》 Vincula tu cuenta de WhatsApp usando el código.\n\n` +
         `> ✥ Abre WhatsApp\n` +
         `> ✥ Ve a *Dispositivos vinculados*\n` +
@@ -768,7 +768,7 @@ export default {
         `> ✥ Selecciona *Vincular con el número de teléfono*\n\n` +
         `ꕤ *Importante*\n` +
         `> El código solo funciona en el número que solicitó la vinculación.\n\n` +
-        `> Esta cuenta será conectada como *Sub-Bot de Zev Bot*.`;
+        `> Esta cuenta será conectada como *Sub-Bot de Hasumi Bot*.`;
 
       await startSubBot(
         msg,

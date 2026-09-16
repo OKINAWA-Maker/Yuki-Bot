@@ -62,7 +62,7 @@ export default {
         return msg.reply(`ꕥ Los comandos de *Gacha* están desactivados en este grupo.\n\nUn *administrador* puede activarlos con el comando:\n» *${usedPrefix}gacha on*`);
       }
       if (!args.length) {
-        return msg.reply(`❀ Por favor, proporciona el nombre de un personaje.\n> Ejemplo » *${usedPrefix + command} Yuki Suou*`);
+        return msg.reply(`❀ Por favor, proporciona el nombre de un personaje.\n> Ejemplo » *${usedPrefix + command} Hasumi | Hasumi Hanewaka*`);
       }
       const dbChars = await loadCharacters();
       const allCharacters = flattenCharacters(dbChars);

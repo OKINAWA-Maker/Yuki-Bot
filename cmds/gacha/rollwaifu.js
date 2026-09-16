@@ -53,8 +53,7 @@ async function buscarImagenDelirius(tag) {
 
   const urls = [
     `https://safebooru.org/index.php?page=dapi&s=post&q=index&json=1&tags=${query}`,
-    `https://danbooru.donmai.us/posts.json?tags=${query}`,
-    `https://gelbooru.com/index.php?page=dapi&s=post&q=index&json=1&tags=${query}&api_key=98f554258c88c44f4dd28ccde0c28f36682b2a992490ab35ebcc7baf7e196a86d7550b174bce577b8cc3f544e9b3ad0f6aeb09ad63bf89a9141cc3eddb6fbfd2&user_id=1917269`
+    `https://danbooru.donmai.us/posts.json?tags=${query}`
   ];
 
   for (const url of urls) {
@@ -76,7 +75,55 @@ async function buscarImagenDelirius(tag) {
         ? json
         : json?.post || json?.data || [];
 
+      const nsfwTags = [
+        'explicit',
+        'questionable',
+        'nsfw',
+        'porn',
+        'pornography',
+        'sex',
+        'sexual',
+        'nude',
+        'nudity',
+        'naked',
+        'topless',
+        'nipples',
+        'breasts',
+        'penis',
+        'vagina',
+        'genitals',
+        'cum',
+        'anal',
+        'oral',
+        'fellatio',
+        'penetration',
+        'bdsm',
+        'fetish',
+        'lingerie'
+      ];
+
       const valid = data
+        .filter(i => {
+          const tags = String(
+            i?.tags ||
+            i?.tag_string ||
+            i?.tag_string_general ||
+            ''
+          ).toLowerCase();
+
+          const rating = String(
+            i?.rating ||
+            i?.rating_name ||
+            ''
+          ).toLowerCase();
+
+          return (
+            !['e', 'q', 'explicit', 'questionable'].includes(rating) &&
+            !nsfwTags.some(tag =>
+              tags.split(/\s+/).includes(tag)
+            )
+          );
+        })
         .map(i =>
           i?.file_url ||
           i?.large_file_url ||
@@ -86,7 +133,7 @@ async function buscarImagenDelirius(tag) {
         .filter(
           u =>
             typeof u === 'string' &&
-            /\.(jpe?g|png)$/i.test(u)
+            /\.(jpe?g|png|webp)$/i.test(u)
         );
 
       if (valid.length) return valid;
@@ -206,11 +253,17 @@ export default {
         : 'desconocido';
 
       const caption =
-        `❀ Nombre » *${chatChar.name}*\n` +
-        `⚥ Género » *${selected.gender || 'Desconocido'}*\n` +
-        `✰ Valor » *${chatChar.value.toLocaleString()}*\n` +
-        `♡ Estado » *${claimedBy ? `Reclamado por ${owner}` : 'Libre'}*\n` +
-        `❖ Fuente » *${source}*\u206c`;
+        `⿻ ㅤ ✿ ㅤ *R𝗈𝗅𝗅 - W⍺ı𝖿𝗎* ㅤ 性
+
+> ₊·✿ N𝗈𝗆𝖻ꭇᧉ » *${chatChar.name}*
+> ₊·❀ F𝗎ᧉ𝗇ƚᧉ » *${source}*
+> ₊·ꕥ V⍺𝗅𝗈ꭇ » *${chatChar.value.toLocaleString()}*
+> ₊·✤ E𝗌ƚ⍺𝖽𝗈 » *${claimedBy ? `Rᧉ𝖼𝗅⍺𝗆⍺𝖽𝗈 𝗉𝗈𝗋 ${owner}` : 'Libre'}*
+
+> U𝗌⍺ *.𝖼𝗅⍺ı𝗆* 𝗉⍺ꭇ⍺ ꭇᧉ𝖼𝗅⍺𝗆⍺ꭇ𝗅⍺
+
+ㅤ
+> ₊·ꕥ H⍺𝗌𝗎𝗆ı*`;
 
       const imgRes = await axios.get(media, {
         responseType: 'arraybuffer',

@@ -75,7 +75,7 @@ export default {
         msg.sender,
         'image'
       ).catch(
-        () => 'https://cdn.yuki-wabot.my.id/files/2PVh.jpeg'
+        () => 'https://cdn.hasumi-wabot.my.id/files/2PVh.jpeg'
       );
 
       const userName = user?.name || 'Usuario';

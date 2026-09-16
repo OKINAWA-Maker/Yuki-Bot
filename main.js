@@ -94,6 +94,10 @@ export default async (sock, msg) => {
     }
   }
 
+  if (!msg.isGroup) {
+    console.log(chalk.bold.blue(`╭────────────────────────────···\n│ ${chalk.cyan('Bot')}: ${gradient('lime', 'green')(botJid)}\n│ ${chalk.bold.yellow('Fecha')}: ${gradient('orange', 'yellow')(moment().format('DD/MM/YY HH:mm:ss'))}\n│ ${chalk.bold.blueBright('Usuario')}: ${gradient('cyan', 'blue')(pushname)}\n│ ${chalk.bold.magentaBright('Remitente')}: ${gradient('deepskyblue', 'darkorchid')(sender)}\n│ ${chalk.bold.green('Privado')}: ${gradient('pink', 'magenta')('Chat Privado')}\n│ ${chalk.bold.cyan('Mensaje')}: ${chalk.gray(msg.text || '(sin texto)')}\n╰────────────────────────────···\n`));
+  }
+
   if (!match) return;
   if (msg.isCommands) return;
   let usedPrefix = (match[0] || [])[0] || '';
@@ -101,6 +105,16 @@ export default async (sock, msg) => {
   let command = customCmd ?? (args.shift() || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   let text = args.join(' ');
   if (!command) return;
+
+  if (global.mantenimiento) {
+    await sock.sendMessage(msg.chat, {
+      text: `《✧》 ${settings.botname || 'Yuki'} está en mantenimiento\n\nEstamos arreglando algunos errores y realizando mejoras para que todo vuelva a funcionar correctamente\n\nPor favor, espera un poco mientras terminamos\n\n> Adrian es gay`,
+    }, { quoted: msg }).catch(() => {});
+    return;
+  }
+
+
+  global.mantenimiento = global.mantenimiento ?? false;
 
   const chatData = db.getChat(from);
   const consolePrimary = chatData.primaryBot;
@@ -162,8 +176,44 @@ export default async (sock, msg) => {
     if (settings.prefix === 1) return;
     return;
   }
-  if (cmdData.isAdmin && !isAdmins) return sock.reply(msg.chat, '《✧》 Este comando solo puede ser ejecutado por los Administradores del Grupo.', msg);
-  if (cmdData.botAdmin && !isBotAdmins) return sock.reply(msg.chat, '《✧》 Este comando solo puede ser ejecutado si el Socket es Administrador del Grupo.', msg);
+  if (cmdData.isAdmin && !isAdmins) {
+    return sock.sendMessage(
+      msg.chat,
+      {
+        text: `✿ 𝚂o𝗅o 𝖺𝖽𝗆𝗂𝗇𝗌 𝗉𝗎𝖾𝖽𝖾𝗇 𝗎𝗌𝖺𝗋 *${command}*`,
+        contextInfo: {
+          isForwarded: true,
+          forwardedNewsletterMessageInfo: {
+            newsletterJid: '120363426952208607@newsletter',
+            serverMessageId: '0',
+            newsletterName: 'Lugar De Lynx'
+          }
+        }
+      },
+      {
+        quoted: msg
+      }
+    );
+  }
+  if (cmdData.botAdmin && !isBotAdmins) {
+    return sock.sendMessage(
+      msg.chat,
+      {
+        text: `✿ 𝖤𝗅 𝖻oƗ 𝗇𝖾𝖼𝖾𝗌𝗂Ɨ𝖺 𝗌𝖾𝗋 𝖺𝖽𝗆𝗂𝗇 𝗉𝖺𝗋𝖺 *${command}*`,
+        contextInfo: {
+          isForwarded: true,
+          forwardedNewsletterMessageInfo: {
+            newsletterJid: '120363426952208607@newsletter',
+            serverMessageId: '0',
+            newsletterName: 'Lugar De Lynx'
+          }
+        }
+      },
+      {
+        quoted: msg
+      }
+    );
+  }
   try {
     await sock.sendPresenceUpdate('composing', msg.chat);
     await sock.readMessages([msg.key]);
@@ -181,45 +231,20 @@ export default async (sock, msg) => {
     db.setChatUser(msg.chat, sender, 'stats', users.stats);
     settings.commandsejecut = (settings.commandsejecut || 0) + 1;
     db.setSettings(botJid, 'commandsejecut', settings.commandsejecut);
-    const __nonCoinEconomy = new Set([
-      'balance', 'bal', 'shop', 'tienda',
-      'buy', 'comprar', 'inventory', 'inv',
-      'inventario', 'einfo', 'economyboard',
-      'deposit', 'withdraw', 'givecoins',
-      'misesferas', 'esferas', 'shenron', 'invocar',
-      'steal', 'robar'
-    ]);
-    const __isCoinCommand =
-      cmdData.category === 'economy' &&
-      !__nonCoinEconomy.has(command);
-
-    const __lockKey = `${sender}:${command}`;
-    global.__runningCmds = global.__runningCmds || new Set();
-    global.__lastRun = global.__lastRun || new Map();
-    const __MIN_GAP_MS = __isCoinCommand ? 10000 : 2000;
-
-    const __now = Date.now();
-    const __lastTime = global.__lastRun.get(__lockKey) || 0;
-    const __sinceLast = __now - __lastTime;
-
-    if (global.__runningCmds.has(__lockKey)) {
-      // Ya hay una ejecución en curso de este comando para este usuario; se ignora el duplicado (anti-spam).
-    } else if (__sinceLast < __MIN_GAP_MS) {
-      // Está mandando el comando demasiado rápido; se avisa una sola vez y se ignora.
-      const __remaining = Math.ceil((__MIN_GAP_MS - __sinceLast) / 1000);
-      const __mins = Math.floor(__remaining / 60);
-      const __secs = __remaining % 60;
-      const __tiempoTexto = __mins > 0 ? `${__mins}m ${__secs}s` : `${__secs}s`;
-      sock.reply(msg.chat, `ꕥ Espera *${__tiempoTexto}* antes de repetir ese comando.`, msg).catch(() => {});
-    } else {
-      global.__runningCmds.add(__lockKey);
-      global.__lastRun.set(__lockKey, __now);
-      try {
-        await cmdData.run({ msg, sock, args, usedPrefix, command, text, groupMetadata, participants, isAdmins, isBotAdmins, isOwner, __dirname: global.plugins[cmdData.pluginKey]?.dirname });
-      } finally {
-        global.__runningCmds.delete(__lockKey);
-      }
-    }
+    await cmdData.run({
+      msg,
+      sock,
+      args,
+      usedPrefix,
+      command,
+      text,
+      groupMetadata,
+      participants,
+      isAdmins,
+      isBotAdmins,
+      isOwner,
+      __dirname: global.plugins[cmdData.pluginKey]?.dirname
+    });
   } catch (error) {
 
     const fecha = moment.tz('America/Managua').format('dddd, D [de] MMMM [de] YYYY');

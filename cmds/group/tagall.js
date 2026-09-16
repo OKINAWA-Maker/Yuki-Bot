@@ -14,17 +14,17 @@ export default {
       for (let l = Math.min(digits.length, 4); l >= 1; l--) { if (PAISES[digits.slice(0, l)]) { pais = PAISES[digits.slice(0, l)]; break; } }
       const memberJids = participants.map(p => p.id).filter(jid => jid && jid.split('@')[0].startsWith(digits));
       if (!memberJids.length) return msg.reply(`《✧》 No hay miembros con el prefijo *+${digits}* (${pais}) en este grupo.`);
-      let teks = `﹒⌗﹒🌱 .ৎ˚₊‧  ${pesan || 'Revivan 🪴'}\n\n𐚁 ֹ ִ \`GROUP TAG\` ! ୧ ֹ ִ🍃\n\n🍄 \`Miembros :\` ${memberJids.length}\n🌍 \`País :\` ${pais}\n🌿 \`Solicitado por :\` @${msg.sender.split('@')[0]}\n\n` +
+      let teks = `ㅤ    ꒰  ㅤ ✿ ㅤ *Gɾσυρ Tαɠ* ㅤ ⫏⫏  ꒱\nㅤ    ⿻ ㅤ 性 ㅤ MᎥembros ㅤ ✿\n\n> ₊· ⫏⫏ ㅤ ${pesan || 'Revivan 🪴'}\n> ₊· ⫏⫏ ㅤ Miembros › ${memberJids.length}\n> ₊· ⫏⫏ ㅤ País › ${pais}\n> ₊· ⫏⫏ ㅤ Solicitado por › @${msg.sender.split('@')[0]}\n\nㅤ    ꒰  ㅤ ✿ ㅤ *LᎥstα dᧉ υsυαɾᎥσs* ㅤ ⫏⫏  ꒱\nㅤ    ⿻ ㅤ 性 ㅤ Menciones ㅤ ✿\n\n> ₊· ⫏⫏ ㅤ ` +
         `╭┄ ꒰ \`Lista de usuarios:ׄ\` ꒱ ┄\n`;
-      for (const jid of memberJids) teks += `┊ꕥ @${jid.split('@')[0]}\n`;
-      teks += `╰⸼ ┄ ┄ ꒰ \`@latest\` ꒱ ┄ ┄⸼`;
+      for (const jid of memberJids) teks += `> ₊· ⫏⫏ ㅤ @${jid.split('@')[0]}\n`;
+      teks += `ㅤ    ⫏⫏ ㅤ \`@latest\` ㅤ ⫏⫏`;
       return sock.reply(msg.chat, teks, msg, { mentions: [msg.sender, ...memberJids] });
     }
     const memberJids = participants.map(p => p.id).filter(Boolean);
-    let teks = `﹒⌗﹒🌱 .ৎ˚₊‧  ${pesan || 'Revivan 🪴'}\n\n𐚁 ֹ ִ \`GROUP TAG\` ! ୧ ֹ ִ🍃\n\n🍄 \`Miembros :\` ${participants.length}\n🌿 \`Solicitado por :\` @${msg.sender.split('@')[0]}\n\n` +
+    let teks = `ㅤ    ꒰  ㅤ ✿ ㅤ *Gɾσυρ Tαɠ* ㅤ ⫏⫏  ꒱\nㅤ    ⿻ ㅤ 性 ㅤ MᎥembros ㅤ ✿\n\n> ₊· ⫏⫏ ㅤ ${pesan || 'Revivan 🪴'}\n> ₊· ⫏⫏ ㅤ Miembros › ${participants.length}\n> ₊· ⫏⫏ ㅤ Solicitado por › @${msg.sender.split('@')[0]}\n\nㅤ    ꒰  ㅤ ✿ ㅤ *LᎥstα dᧉ υsυαɾᎥσs* ㅤ ⫏⫏  ꒱\nㅤ    ⿻ ㅤ 性 ㅤ Menciones ㅤ ✿\n\n> ₊· ⫏⫏ ㅤ ` +
       `╭┄ ꒰ \`Lista de usuarios:ׄ\` ꒱ ┄\n`;
-    for (const jid of memberJids) teks += `┊ꕥ @${jid.split('@')[0]}\n`;
-    teks += `╰⸼ ┄ ┄ ꒰ \`@latest\` ꒱ ┄ ┄⸼`;
+    for (const jid of memberJids) teks += `> ₊· ⫏⫏ ㅤ @${jid.split('@')[0]}\n`;
+    teks += `ㅤ    ⫏⫏ ㅤ \`@latest\` ㅤ ⫏⫏`;
     return sock.reply(msg.chat, teks, msg, { mentions: [msg.sender, ...memberJids] });
   }
 };

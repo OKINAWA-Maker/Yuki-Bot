@@ -44,7 +44,7 @@ export default async (sock, msg) => {
         const jid = resolveEventParticipant(p, sock);
         if (!jid) continue;
         const phone = jid.split('@')[0];
-        const pp = await sock.profilePictureUrl(jid, 'image').catch(() => 'https://files.yuki-wabot.my.id/cdn/2PVh.jpeg');
+        const pp = await sock.profilePictureUrl(jid, 'image').catch(() => 'https://files.hasumi-wabot.my.id/cdn/2PVh.jpeg');
         if (anu.action === 'add' && chat?.welcome && (!primaryBotId || primaryBotId === botId)) {
           if (!metadata) continue;
           let caption;

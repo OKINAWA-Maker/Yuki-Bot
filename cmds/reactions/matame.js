@@ -184,7 +184,7 @@ async function generarMuerteIA(nombre) {
     if (parsed) return parsed
   } catch {}
 
-  // Intento 2: yuki
+  // Intento 2: hasumi
   try {
     const res = await fetch(
       `${global.APIs.yuki.url}/ai/gptprompt?text=${encodeURIComponent(prompt)}&prompt=${encodeURIComponent(instruccion)}&key=${global.APIs.yuki.key}`

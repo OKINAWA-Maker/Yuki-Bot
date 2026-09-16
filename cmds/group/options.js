@@ -68,8 +68,17 @@ export default {
     const titulo = featureTitles[normalizedKey] || normalizedKey;
     const types = messages[normalizedKey] || "";
     if (!stateArg) {
-      return sock.reply(msg.chat, `*✩ ${titulo} (✿❛◡❛)*\n\nꕥ Un administrador puede activar o desactivar ${nombreBonito} utilizando:\n\n● _Habilitar ›_ *${usedPrefix + normalizedKey} enable*\n● _Deshabilitar ›_ *${usedPrefix + normalizedKey} disable*\n\n❒ *Estado actual ›* ${estado}\n${types}`, msg);
+      return msg.reply(
+        `⿻ ㅤ ✿ ㅤ *F𝗎𝗇𝖼ı𝗈𝗇* ㅤ 性
+
+> ₊·✿ F𝗎𝗇𝖼ı𝗈𝗇 » *${normalizedKey}*
+> ₊·❀ E𝗌ƚ⍺𝖽𝗈 » *${current ? 'Actívado ✓' : 'Desactivado ✗'}*
+> ₊·✽ E𝗇 » *Chat Local*
+
+> Hasumi`
+      );
     }
+
     if (!validStates.includes(stateArg)) {
       return msg.reply(`✎ Estado no válido. Usa *on*, *off*, *enable* o *disable*\n\nEjemplo:\n${usedPrefix}${normalizedKey} enable`);
     }
@@ -79,6 +88,14 @@ export default {
       return msg.reply(`✎ *${titulo}* ya estaba *${enabled ? 'activado' : 'desactivado'}*.`);
     }
     chatData[normalizedKey] = newValue;
-    db.setChat(msg.chat, normalizedKey, newValue);    return msg.reply(`✎ Has *${enabled ? 'activado' : 'desactivado'}* ${nombreBonito}.`);
+    db.setChat(msg.chat, normalizedKey, newValue);    return msg.reply(
+      `⿻ ㅤ ✿ ㅤ *F𝗎𝗇𝖼ı𝗈𝗇* ㅤ 性
+
+> ₊·✿ F𝗎𝗇𝖼ı𝗈𝗇 » *${normalizedKey}*
+> ₊·❀ E𝗌ƚ⍺𝖽𝗈 » *${enabled ? 'Actívado ✓' : 'Desactivado ✗'}*
+> ₊·✽ E𝗇 » *Chat Local*
+
+> Hasumi`
+    );
   }
 };

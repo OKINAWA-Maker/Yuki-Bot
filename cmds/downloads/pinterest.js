@@ -20,7 +20,7 @@ const obtenerResultadosNuevos = async (query) => {
   disponibles.sort(() => Math.random() - 0.5);
 
   // Si no hay suficientes nuevas, usamos las restantes como respaldo
-  if (disponibles.length < 3) {
+  if (disponibles.length < 1) {
     const restantes = results
       .filter(img => img.image && !disponibles.some(x => x.image === img.image))
       .sort(() => Math.random() - 0.5);
@@ -28,7 +28,7 @@ const obtenerResultadosNuevos = async (query) => {
     disponibles.push(...restantes);
   }
 
-  const seleccionadas = disponibles.slice(0, 3);
+  const seleccionadas = disponibles.slice(0, 1);
 
   // Guardar las imágenes que realmente se utilizaron
   const nuevasUsadas = [
@@ -69,7 +69,7 @@ export default {
         return msg.reply("ㅤ꒰ ✿ No encontré resultados ✿ ꒱");
       }
 
-      const medias = results.slice(0, 3).map((img, i) => ({
+      const medias = results.slice(0, 1).map((img, i) => ({
         type: "image",
 
         data: {
@@ -77,29 +77,22 @@ export default {
         },
 
         caption: `
-🫗۫᷒ᰰ⃘ׅ᷒  ۟　\`𝗣𝗶𝗻𝘁𝗲𝗿𝗲𝘀𝘁\`　ׅ　ᩡ
+⿻ ㅤ ✿ ㅤ *Pı𝗇𝗌 - Sᧉ⍺ꭇ𝖼𝗁* ㅤ 性
 
-𖹭  ׄ  ְ ❖ *Resultado*
-> ${i + 1}/3
-
-𖹭  ׄ  ְ ❖ *Título*
-> ${img.title || "Sin título"}
-
-𖹭  ׄ  ְ ❖ *Autor*
-> ${img.author || "Desconocido"}
-
-𖹭  ׄ  ְ ❖ *Link*
-> ${img.url}
+> ₊·✿ Tıƚ𝗎𝗅𝗈 » *${img.title || "Sin título"}*
+> ₊·❀ U𝗌𝗎⍺ꭇ𝗂𝗈 » *${img.author || "Desconocido"}*
+> ₊·✿ T⍺𝖻𝗅ᧉꭇ𝗈 » *Pinterest*
+> ₊·❀ Lı𝗇k » ${img.url}
 `
-      }));
+}));
+
+      const media = medias[0];
 
       await sock.sendMessage(
         msg.chat,
         {
-          albumMessage: medias.map(m => ({
-            image: m.data,
-            caption: m.caption
-          }))
+          image: media.data,
+          caption: media.caption
         },
         { quoted: msg }
       );

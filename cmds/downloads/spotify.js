@@ -127,18 +127,18 @@ Ejemplo:
           : null
 
       const caption =
-`《✧》 *Spotify*
+`⿻ ㅤ ✿ ㅤ *S𝗉𝗈ƚı𝖿𝗒* ㅤ 性
 
-> Título › *${title}*
-> Artista › *${artist}*
-> Álbum › *${album}*
-> Duración › *${duration}*
+> ₊· ✿ Tıƚ𝗎𝗅𝗈 » *${title}*
+> ₊· ✤ Aꭇƚı𝗌ƚ⍺ » *${artist}*
+> ₊· ✽ Á𝗅𝖻𝗎𝗆 » *${album}*
+> ₊· ꕥ D𝗎ꭇ⍺𝖼ı𝗈́𝗇 » *${duration}*
 
-> YouTube › *${yt.title}*
+> ₊· ▷ Y𝗈𝗎𝖳𝗎𝖻𝖾 » *${yt.title}*
 
-━━━━━━━━━━━━━━
+⏤͟͞ ⏤͟͞ ⏤͟͞ ⏤͟͞ ⏤͟͞ ⏤͟͞ ⏤͟͞
 
-Selecciona una opción:`
+ㅤ₊· ꕥ S𝖾𝗅𝖾𝖼𝖼ı𝗈́𝗇⍺ 𝗎𝗇⍺ 𝗈𝗉𝖼ı𝗈́𝗇:`
 
       const buttons = [
         {

@@ -62,6 +62,29 @@ export default {
       const owner =
         botSettings.owner || ''
 
+      const ownerList = (global.owner || [])
+        .map(n => String(n).replace(/\D/g, ''))
+        .filter(Boolean)
+
+      let ownerMention = null
+
+      if (msg.isGroup && ownerList.length) {
+        try {
+          const metadata = await sock.groupMetadata(msg.chat)
+          const participants = metadata?.participants || []
+
+          ownerMention = ownerList
+            .map(number => participants.find(p =>
+              String(p.id || '').split('@')[0].replace(/\D/g, '') === number
+            )?.id)
+            .find(Boolean) || null
+        } catch {}
+      }
+
+      const ownerDisplay = ownerMention
+        ? `@${ownerMention.split('@')[0]}`
+        : 'No disponible'
+
       const canalId =
         botSettings.newsletter_id ||
         '120363426952208607@newsletter'
@@ -156,7 +179,7 @@ export default {
           : content
 
       const replacements = {
-        $owner: owner || 'Oculto por privacidad',
+        $owner: ownerDisplay,
         $botType: botType,
         $device: device,
         $tiempo: tiempo,
@@ -180,7 +203,7 @@ export default {
 
       const contextInfo = {
         mentionedJid: [
-          owner,
+          ownerMention,
           msg.sender
         ].filter(Boolean),
 
@@ -219,13 +242,9 @@ export default {
           contextInfo
         }
       } else {
-      const menuDir = './media/menu'
-      const imgs = fs.readdirSync(menuDir).filter(f => /\.(jpe?g|png|webp)$/i.test(f))
-      const chosen = imgs.length
-        ? path.join(menuDir, imgs[Math.floor(Math.random() * imgs.length)])
-        : './media/menu.jpg'
+      const menuImage = './menu.jpg'
       message = {
-        image: fs.readFileSync(chosen),
+        image: fs.readFileSync(menuImage),
         caption: menu.trim(),
         contextInfo
       }

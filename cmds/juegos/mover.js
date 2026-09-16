@@ -60,7 +60,7 @@ function buildImage(game, status) {
   }
 
   ctx.fillStyle=C.muted; ctx.font='15px sans-serif';
-  ctx.textAlign='left'; ctx.fillText('ZEV GAMES',48,748);
+  ctx.textAlign='left'; ctx.fillText('Hasumi Games',48,748);
   ctx.textAlign='right';
   ctx.fillText(status==='En curso'?'RESPONDE CON .m [1-9]':'PARTIDA FINALIZADA', W-48,748);
 

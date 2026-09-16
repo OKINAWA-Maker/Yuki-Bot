@@ -143,8 +143,9 @@ export async function before({
         msg.chat,
         {
           text:
-            `✩ @${msg.sender.split('@')[0]}\n` +
-            '✿ Expulsado por superar el límite.',
+            `[ ✰ ]  *𝚄s𝗎𝗮ꭇⲓ𝗈  𝖾𝗑𝗉𝗎𝗅𝗌𝖺𝖽𝗈  𝖼oꭇꭇ𝖾𝖼Ɨ𝖺𝗆𝖾𝗇Ɨ𝖾.*\\n\\n` +
+            `@${msg.sender.split('@')[0]}  𝖾𝗇𝗏ⲓó  ${count}  𝗆𝖾𝗇𝗌𝖺ȷ𝖾𝗌  𝗒𝖺  𝗊𝗎𝖾  𝖾𝗅  𝗅ⲓ𝗆ⲓƗ𝖾  𝖾𝗋𝖺  ${limit}.\\n\\n` +
+            `> Hasumi`,
           mentions: [
             msg.sender
           ]
@@ -306,9 +307,12 @@ export default {
       msg.chat,
       {
         text:
-          `✩ @${targetId.split('@')[0]}\n` +
-          `✿ Límite: ${infinite ? '∞' : finalLimit}\n` +
-          `➤ ${infinite ? 'Usa unmute para quitarlo.' : `Se expulsa al llegar a ${finalLimit}.`}`,
+          `[ ✰ ]  *𝚄s𝗎𝗮ꭇⲓ𝗈  𝗆𝗎Ɨ𝖾𝖺𝖽𝗈  𝖼oꭇꭇ𝖾𝖼Ɨ𝗮𝗆𝖾𝗇Ɨ𝖾.*\\n\\n` +
+          `@${targetId.split('@')[0]}  𝗒𝖺  𝗇𝗈  𝗉o𝖽ꭇɑ  𝖾𝗇𝗏ⲓɑꭇ  𝗆𝖾𝗇𝗌𝖺ȷ𝖾𝗌  𝖾𝗇  𝖾sƗ𝖾  𝗀ꭇ𝗎𝗉o.\\n\\n` +
+          `${infinite
+            ? `> ₊·✤ M𝗈𝖽𝗈 » *I𝗇𝖿𝗂𝗇ⲓƗo*\\n> ₊·❀ A𝖼𝖼ⲓó𝗇 » *Usa .unmute para quitarlo.*`
+            : `> ₊·✤ Lⲓ𝗆ⲓƗ𝖾 » *${finalLimit} 𝗆𝖾𝗇𝗌𝖺ȷ𝖾${finalLimit === 1 ? '' : 's'}*\\n> ₊·❀ A𝖼𝖼ⲓó𝗇 » *Al enviar ${finalLimit} 𝗆𝖾𝗇𝗌𝖺ȷ𝖾${finalLimit === 1 ? '' : 's'}, será expulsado.*`}\\n\\n` +
+          `> Hasumi`,
         mentions: [
           targetId
         ]

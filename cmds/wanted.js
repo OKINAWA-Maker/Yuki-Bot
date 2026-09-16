@@ -94,7 +94,7 @@ export default {
         photoInput = await quoted.download()
       } else {
         photoInput = await sock.profilePictureUrl(targetId, 'image')
-          .catch(() => 'https://cdn.yuki-wabot.my.id/files/2PVh.jpeg')
+          .catch(() => 'https://cdn.hasumi-wabot.my.id/files/2PVh.jpeg')
       }
 
       const user = db.getUser(targetId)

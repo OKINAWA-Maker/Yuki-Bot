@@ -30,7 +30,7 @@ export default {
       const name = user.name || msg.sender.split('@')[0];
       const meta1 = user.metadatos ? String(user.metadatos).trim() : '';
       const meta2 = user.metadatos2 ? String(user.metadatos2).trim() : '';
-      let texto1 = meta1 ? meta1 : 'ZEV BOT';
+      let texto1 = meta1 ? meta1 : 'Hasumi Bot';
       let texto2 = meta1 ? (meta2 ? meta2 : '') : `@${name}`;
 
       const frameDuration = getFrameDuration(text);

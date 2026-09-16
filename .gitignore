@@ -7,3 +7,4 @@ core/database.db-shm
 core/database.db-wal
 *.backup
 *.bak
+.tunelio-key

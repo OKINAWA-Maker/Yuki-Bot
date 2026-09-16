@@ -26,15 +26,19 @@ export default {
   run: async ({ msg, sock }) => {
     if (!msg.isGroup) {
       return msg.reply(
-        '✩ Solo funciona en grupos.'
+        `[ ✰ ]  *𝚄𝗇𝗆𝗎Ɨ𝖾*\\n\\n` +
+        `> ₊·✤ E𝗋ꭇoꭇ » *Este comando solo funciona en grupos.*\\n\\n` +
+        `> Hasumi`
       );
     }
 
     const targetId = getTarget(msg);
     if (!targetId) {
       return msg.reply(
-        '✩ Responde a un mensaje o menciona a alguien.\n' +
-        '✿ Ej: *.unmute @5xx...*'
+        `[ ✰ ]  *𝚄𝗇𝗆𝗎Ɨ𝖾*\\n\\n` +
+        `> ₊·✤ U𝗌𝗈 » *Responde a un mensaje o menciona a alguien.*\\n` +
+        `> ₊·❀ Eȷ𝖾𝗆𝗉𝗅𝗈 » *.unmute @5xx...*\\n\\n` +
+        `> Hasumi`
       );
     }
 
@@ -43,7 +47,9 @@ export default {
 
     if (!metadata) {
       return msg.reply(
-        '✩ No pude leer el grupo.'
+        `[ ✰ ]  *𝚄𝗇𝗆𝗎Ɨ𝖾*\\n\\n` +
+        `> ₊·✤ E𝗋ꭇoꭇ » *No pude leer la información del grupo.*\\n\\n` +
+        `> Hasumi`
       );
     }
 
@@ -56,8 +62,9 @@ export default {
 
     if (!target) {
       return msg.reply(
-        `✩ @${targetId.split('@')[0]}\n` +
-        '✿ No pertenece a este grupo.',
+        `[ ✰ ]  *𝚄s𝗎𝗮ꭇⲓ𝗈  𝗇𝗈  𝖾𝗇𝖼𝗈𝗇Ɨꭇɑ𝖽𝗈.*\\n\\n` +
+        `@${targetId.split('@')[0]}  𝗇𝗈  𝗉𝖾ꭇƗ𝖾𝗇𝖾𝖼𝖾  𝖺  𝖾sƗ𝖾  𝗀ꭇ𝗎𝗉o.\\n\\n` +
+        `> Hasumi`,
         { mentions: [targetId] }
       );
     }
@@ -69,8 +76,9 @@ export default {
 
     if (!user) {
       return msg.reply(
-        `✩ @${targetId.split('@')[0]}\n` +
-        '✿ No hay datos registrados.',
+        `[ ✰ ]  *𝚄s𝗎𝗮ꭇⲓ𝗈  𝗌𝗂𝗇  𝖽𝖺Ɨ𝗈𝗌.*\\n\\n` +
+        `@${targetId.split('@')[0]}  𝗇𝗈  Ɨⲓ𝖾𝗇𝖾  𝖽𝖺Ɨ𝗈𝗌  ꭇ𝖾𝗀𝗂sƗꭇ𝖺𝖽𝗈s  𝖾𝗇  𝖾𝗌Ɨ𝖾  𝗀ꭇ𝗎𝗉o.\\n\\n` +
+        `> Hasumi`,
         { mentions: [targetId] }
       );
     }
@@ -79,8 +87,9 @@ export default {
     if (stats.mute !== true) {
       return sock.reply(
         msg.chat,
-        `✩ @${targetId.split('@')[0]}\n` +
-        '✿ No está silenciado.',
+        `[ ✰ ]  *𝚄s𝗎𝗮ꭇⲓ𝗈  𝗇𝗈  𝗌𝖾  𝖾𝗇𝖼𝗎𝖾𝗇Ɨꭇɑ  𝗆𝗎Ɨ𝖾𝖺𝖽𝗈.*\\n\\n` +
+        `@${targetId.split('@')[0]}  𝗇𝗈  Ɨⲓ𝖾𝗇𝖾  𝗎𝗇  𝗆𝗎Ɨ𝖾  𝖺𝖼Ɨ𝗂𝗏𝗈.\\n\\n` +
+        `> Hasumi`,
         msg,
         { mentions: [targetId] }
       );
@@ -103,9 +112,11 @@ export default {
       msg.chat,
       {
         text:
-          `✩ @${targetId.split('@')[0]}\n` +
-          '✿ Silencio retirado.\n' +
-          '➤ Ya puede volver a enviar mensajes.',
+          `[ ✰ ]  *𝚄s𝗎𝗮ꭇⲓ𝗈  𝖽𝖾𝗌𝗆𝗎Ɨ𝖾𝖺𝖽𝗈  𝖼oꭇꭇ𝖾𝖼Ɨ𝖺𝗆𝖾𝗇Ɨ𝖾.*\\n\\n` +
+          `@${targetId.split('@')[0]}  𝗒𝖺  𝗉𝗎𝖾𝖽𝖾  𝖾𝗇𝗏ⲓɑꭇ  𝗆𝖾𝗇𝗌𝖺ȷ𝖾𝗌  𝗇𝗎𝖾𝗏ɑ𝗆𝖾𝗇Ɨ𝖾.\\n\\n` +
+          `> ₊·✤ EsƗ𝖺𝖽𝗈 » *M𝗎Ɨ𝖾 𝖾𝗅𝗂𝗆𝗂𝗇𝖺𝖽𝗈*\\n` +
+          `> ₊·❀ A𝖼𝖼𝗂ó𝗇 » *Puede volver a participar normalmente.*\\n\\n` +
+          `> Hasumi`,
         mentions: [targetId]
       },
       { quoted: msg }
