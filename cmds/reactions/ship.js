@@ -111,9 +111,20 @@ export default {
       canvas.composite(heartSmall, SIZE - 66, SIZE - 66) // esquina de la foto 1
       canvas.composite(heartSmall, SIZE * 2 - 66, SIZE - 66) // esquina de la foto 2
 
-      // Corazón grande en el centro, dividiendo ambas fotos
-      const heartBig = heart.clone().resize(90, 90)
-      canvas.composite(heartBig, SIZE - 45, SIZE / 2 - 45)
+      // Corazón grande superpuesto en el centro, cubriendo parte de ambas fotos
+      const HEART_BIG_SIZE = 260
+      const heartBig = heart.clone().resize(HEART_BIG_SIZE, HEART_BIG_SIZE)
+      heartBig.opacity(0.85)
+      canvas.composite(
+        heartBig,
+        SIZE - HEART_BIG_SIZE / 2,
+        SIZE / 2 - HEART_BIG_SIZE / 2,
+        {
+          mode: Jimp.BLEND_SOURCE_OVER,
+          opacitySource: 1,
+          opacityDest: 1
+        }
+      )
 
       const nombreShip = generarNombreShip(nombre1, nombre2)
 
