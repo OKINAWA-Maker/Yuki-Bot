@@ -235,7 +235,7 @@ export function getUser(id, opt = {}) {
   return user;
 }
 
-const MAX_SAFE_STORE = 999999999999;
+const MAX_SAFE_STORE = 9999999999999999;
 
 function clampNumeric(val) {
   if (typeof val === 'number') {

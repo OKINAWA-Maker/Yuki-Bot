@@ -13,7 +13,7 @@ export default {
     const monedas = settings.currency;
     db.setCreate('chat_users', [msg.chat, msg.sender], 'lastwork', 0);
     const user = db.getChatUser(msg.chat, msg.sender);
-    const cooldown = 10 * 1000;
+    const cooldown = 3 * 60 * 1000;
     if (Date.now() < user.lastwork) {
       const tiempoRestante = formatTime(user.lastwork - Date.now());
       return sock.reply(msg.chat, `ꕥ Debes esperar *${tiempoRestante}* para usar *${usedPrefix + command}* de nuevo.`, msg);

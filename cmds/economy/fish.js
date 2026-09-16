@@ -107,7 +107,7 @@ export default {
       ];
       message = pickRandom(neutralMessages);
     }    
-    db.setChatUser(msg.chat, msg.sender, 'lastfish', Date.now() + 10 * 1000);
+    db.setChatUser(msg.chat, msg.sender, 'lastfish', Date.now() + 8 * 60 * 1000);
     await sock.sendMessage(msg.chat, { text: `「✿」 ${message}` }, { quoted: msg });
   }
 };

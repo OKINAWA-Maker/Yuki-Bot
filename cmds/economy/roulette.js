@@ -15,7 +15,7 @@ export default {
     const currency = botSettings.currency || 'Monedas';    
     db.setCreate('chat_users', [chatId, senderId], 'lastroulette', 0);    
     const user = db.getChatUser(chatId, senderId);    
-    const cooldown = 10 * 1000;    
+    const cooldown = 30 * 1000;    
     if (Date.now() < user.lastroulette) {
       const restante = user.lastroulette - Date.now();
       return msg.reply(`ꕥ Debes esperar *${msToTime(restante)}* antes de volver a usar rt.`);
