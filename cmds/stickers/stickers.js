@@ -38,7 +38,7 @@ const filterRelevantPacks = (packs, query) => {
 };
 
 export default {
-  command: ['stickerpack', 'spack', 'stickers'],
+  command: ['stickerpack', 'stickers'],
   category: 'stickers',
   description: 'Buscar y descargar packs de stickers.',
   run: async ({ msg, sock, text }) => {

@@ -1,0 +1,204 @@
+import Jimp from 'jimp';
+import db from '#db';
+import { getPokemon, card, imageOf, norm, isEnabled, offText, MAX_ID } from '../../lib/pokemon.js';
+
+const WIN_FIRST = 200;
+const WIN_SECOND = 100;
+const LOSS = 300;
+const TIME_LIMIT = 60 * 1000;
+const START_COOLDOWN = 20 * 1000;
+
+const games = new Map();
+const starting = new Set();
+const lastStart = new Map();
+
+const COLORS = { black: 'Negro', blue: 'Azul', brown: 'Marrón', gray: 'Gris', green: 'Verde', pink: 'Rosa', purple: 'Morado', red: 'Rojo', white: 'Blanco', yellow: 'Amarillo' };
+const HABITATS = { cave: 'Cueva', forest: 'Bosque', grassland: 'Pradera', mountain: 'Montaña', rare: 'Raro', 'rough-terrain': 'Terreno difícil', sea: 'Mar', urban: 'Ciudad', 'waters-edge': 'Orilla del agua' };
+
+const textOf = (msg) => String(msg.text ?? msg.body ?? msg.message?.conversation ?? msg.message?.extendedTextMessage?.text ?? '').trim();
+const quotedId = (msg) => msg.quoted?.id || msg.quoted?.key?.id || msg.quoted?.stanzaId || null;
+const escapeRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+async function speciesInfo(p) {
+  const res = await fetch(`https://pokeapi.co/api/v2/pokemon-species/${p.id}`, { signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(`PokeAPI ${res.status}`);
+  const s = await res.json();
+  const entries = s.flavor_text_entries.filter((e) => e.language.name === 'es');
+  let flavor = entries.length ? entries[Math.floor(Math.random() * entries.length)].flavor_text : null;
+  if (flavor) {
+    flavor = flavor.replace(/[\n\f\r]+/g, ' ').replace(/[_*~`]/g, '');
+    for (const n of [p.name, p.enName]) flavor = flavor.replace(new RegExp(escapeRe(n), 'gi'), '???');
+  }
+  return {
+    genus: s.genera.find((g) => g.language.name === 'es')?.genus || null,
+    colorEs: COLORS[s.color?.name] || null,
+    habitat: HABITATS[s.habitat?.name] || null,
+    gen: s.generation?.name ? s.generation.name.split('-')[1].toUpperCase() : null,
+    flavor,
+  };
+}
+
+async function silhouette(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  if (!res.ok) throw new Error(`Imagen ${res.status}`);
+  const img = await Jimp.read(Buffer.from(await res.arrayBuffer()));
+  img.scan(0, 0, img.bitmap.width, img.bitmap.height, function (x, y, idx) {
+    this.bitmap.data[idx] = 0;
+    this.bitmap.data[idx + 1] = 0;
+    this.bitmap.data[idx + 2] = 0;
+  });
+  const bg = new Jimp(img.bitmap.width, img.bitmap.height, 0xf5f5f5ff);
+  bg.composite(img, 0, 0);
+  return bg.quality(85).getBufferAsync(Jimp.MIME_JPEG);
+}
+
+async function pickDistractors(correct) {
+  const used = new Set([norm(correct.name)]);
+  const out = [];
+  for (let tries = 0; out.length < 2 && tries < 12; tries++) {
+    const p = await getPokemon(Math.floor(Math.random() * MAX_ID) + 1);
+    if (used.has(norm(p.name))) continue;
+    used.add(norm(p.name));
+    out.push(p.name);
+  }
+  if (out.length < 2) throw new Error('No pude armar las opciones');
+  return out;
+}
+
+function questionText(game, extra = '') {
+  const c = game.clues;
+  let t = `❀ *Pistas:*\n> ₊·✿ Tipo » *${game.p.types.join(' / ')}*`;
+  if (c.genus) t += `\n> ₊·❀ Categoría » *${c.genus}*`;
+  if (c.colorEs) t += `\n> ₊·✤ Color » *${c.colorEs}*`;
+  if (c.gen) t += `\n> ₊·✽ Generación » *${c.gen}*`;
+  if (c.habitat) t += `\n> ₊·♡ Hábitat » *${c.habitat}*`;
+  if (c.flavor) t += `\n> ₊·ღ Descripción » _${c.flavor}_`;
+  t += `\n\n*¿Cuál es?*\n${game.options.map((n, i) => `> ${i + 1} » *${n}*`).join('\n')}`;
+  return t + extra;
+}
+
+async function editQuestion(game, text) {
+  try {
+    if (!game.textKey) throw new Error('sin clave');
+    await game.sock.sendMessage(game.chat, { text, edit: game.textKey });
+  } catch {
+    try { await game.sock.sendMessage(game.chat, { text }); } catch {}
+  }
+}
+
+async function handleAnswer({ msg, sock, choice }) {
+  const key = `${msg.chat}|${msg.sender}`;
+  const game = games.get(key);
+  if (!game) return false;
+  const picked = Number(choice);
+  game.attempts--;
+  const used = 2 - game.attempts;
+  const botId = sock.user.id.split(':')[0] + '@s.whatsapp.net';
+  const currency = db.getSettings(botId)?.currency || 'coins';
+  if (picked === game.correct) {
+    clearTimeout(game.timer);
+    games.delete(key);
+    const reward = used === 1 ? WIN_FIRST : WIN_SECOND;
+    const cu = db.getChatUser(msg.chat, msg.sender) || {};
+    db.setChatUser(msg.chat, msg.sender, 'coins', (cu.coins || 0) + reward);
+    await editQuestion(game, `✅ *¡Correcto!* Era *${game.p.name}*.\n⛁ Ganaste » *¥${reward.toLocaleString()} ${currency}*`);
+    const caption = card(game.p, { title: '¡Era ese Pokémon!' }) + `\n\n⛁ Premio » *¥${reward.toLocaleString()} ${currency}*`;
+    try {
+      await sock.sendMessage(msg.chat, { image: { url: imageOf(game.p, false) }, caption }, { quoted: msg });
+    } catch {
+      await sock.sendMessage(msg.chat, { text: caption }, { quoted: msg });
+    }
+    return true;
+  }
+  if (game.attempts > 0) {
+    await editQuestion(game, questionText(game, `\n\n❌ *Incorrecto.* Te queda *1 intento*. Responde citando este mensaje con *1*, *2* o *3*.`));
+    return true;
+  }
+  clearTimeout(game.timer);
+  games.delete(key);
+  const cu = db.getChatUser(msg.chat, msg.sender) || {};
+  const lost = Math.min(cu.coins || 0, LOSS);
+  db.setChatUser(msg.chat, msg.sender, 'coins', (cu.coins || 0) - lost);
+  await editQuestion(game, `❌ *¡Perdiste!* Era *${game.p.name}*.\n⛁ Perdiste » *¥${lost.toLocaleString()} ${currency}*`);
+  return true;
+}
+
+async function allHook({ msg, sock }) {
+  try {
+    if (!msg || !msg.isGroup || !msg.quoted) return;
+    const t = textOf(msg);
+    if (!/^[123]$/.test(t)) return;
+    const game = games.get(`${msg.chat}|${msg.sender}`);
+    if (!game) return;
+    const qid = quotedId(msg);
+    if (qid && !game.ids.includes(qid)) return;
+    await handleAnswer({ msg, sock, choice: t });
+  } catch (e) {
+    console.error('Error pkmadivina:', e.message);
+  }
+}
+export const all = allHook;
+
+export default {
+  command: ['pkmadivina', 'adivinapoke', 'quienespoke'],
+  category: 'pokemon',
+  description: 'Adivina qué Pokémon es por su silueta y sus pistas.',
+  all: allHook,
+  run: async ({ msg, sock, args, usedPrefix, command }) => {
+    const key = `${msg.chat}|${msg.sender}`;
+    try {
+      if (!msg.isGroup) return msg.reply('ꕥ Este comando solo funciona en grupos.');
+      if (!isEnabled(msg.chat)) return msg.reply(offText(usedPrefix));
+      const chat = db.getChat(msg.chat);
+      if (chat.adminonly || !chat.economy) {
+        return msg.reply(`ꕥ Los comandos de *Economía* están desactivados en este grupo.\n\nUn *administrador* puede activarlos con el comando:\n» *${usedPrefix}economy on*`);
+      }
+      if (/^[123]$/.test(args[0] || '')) {
+        if (!games.has(key)) return msg.reply(`ꕥ No tienes ninguna partida activa. Empieza una con *${usedPrefix + command}*.`);
+        await handleAnswer({ msg, sock, choice: args[0] });
+        return;
+      }
+      if (games.has(key) || starting.has(key)) {
+        return msg.reply('ꕥ Ya tienes una partida activa. Responde citando el mensaje del bot con *1*, *2* o *3*.');
+      }
+      const cdLeft = (lastStart.get(key) || 0) + START_COOLDOWN - Date.now();
+      if (cdLeft > 0) return msg.reply(`ꕥ Espera *${Math.ceil(cdLeft / 1000)}s* para jugar otra vez.`);
+      const botId = sock.user.id.split(':')[0] + '@s.whatsapp.net';
+      const currency = db.getSettings(botId)?.currency || 'coins';
+      const cu = db.getChatUser(msg.chat, msg.sender) || {};
+      if ((cu.coins || 0) < LOSS) {
+        return msg.reply(`ꕥ Necesitas al menos *¥${LOSS.toLocaleString()} ${currency}* para jugar, porque si fallas los dos intentos los pierdes.`);
+      }
+      starting.add(key);
+      let p = null;
+      for (let i = 0; i < 5 && !p; i++) {
+        const cand = await getPokemon(Math.floor(Math.random() * MAX_ID) + 1);
+        if (cand.image) p = cand;
+      }
+      if (!p) throw new Error('No encontré un Pokémon con imagen');
+      const [clues, buf, distractors] = await Promise.all([speciesInfo(p), silhouette(p.image), pickDistractors(p)]);
+      const options = [p.name, ...distractors];
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+      const game = { p, clues, options, correct: options.indexOf(p.name) + 1, attempts: 2, ids: [], textKey: null, sock, chat: msg.chat, sender: msg.sender, timer: null };
+      const sentImg = await sock.sendMessage(msg.chat, { image: buf, caption: '⿻ ㅤ ✿ ㅤ *¿Quién es ese Pokémon?* ㅤ 性' }, { quoted: msg });
+      const intro = `\n\n> Responde *citando este mensaje* con solo el número (*1*, *2* o *3*).\n> Tienes *2 intentos* y *${TIME_LIMIT / 1000} segundos*.`;
+      const sentTxt = await sock.sendMessage(msg.chat, { text: questionText(game, intro) });
+      game.ids = [sentImg?.key?.id, sentTxt?.key?.id].filter(Boolean);
+      game.textKey = sentTxt?.key || null;
+      lastStart.set(key, Date.now());
+      games.set(key, game);
+      game.timer = setTimeout(async () => {
+        if (games.get(key) !== game) return;
+        games.delete(key);
+        await editQuestion(game, `⏰ *Se acabó el tiempo.* Era *${p.name}*.`);
+      }, TIME_LIMIT);
+    } catch (e) {
+      await msg.reply(`> An unexpected error occurred while executing command *${usedPrefix + command}*. Please try again or contact support if the issue persists.\n> [Error: *${e.message}*]`);
+    } finally {
+      starting.delete(key);
+    }
+  },
+};

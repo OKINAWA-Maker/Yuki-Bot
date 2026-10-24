@@ -1,5 +1,5 @@
 export default {
-  command: ['delete'],
+  command: ['delete', 'del'],
   category: 'group',
   description: 'Eliminar un mensaje del grupo.',
   isAdmin: true,
@@ -8,26 +8,28 @@ export default {
   run: async ({ msg, sock }) => {
     if (!msg.isGroup) return;
 
-    /*
-     * Si el comando responde a un mensaje,
-     * eliminamos el mensaje respondido.
-     */
-    if (msg.quoted?.key) {
-      try {
-        await sock.sendMessage(msg.chat, {
-          delete: msg.quoted.key
-        });
-      } catch {}
+    if (!msg.quoted?.key) {
+      await sock.sendMessage(
+        msg.chat,
+        {
+          text: '*₊·✿* *Responde* al *mensaje* que deseas *eliminar.*',
+          contextInfo: {
+            isForwarded: true,
+            forwardedNewsletterMessageInfo: {
+              newsletterJid: '120363426952208607@newsletter',
+              serverMessageId: '0',
+              newsletterName: 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐'
+            }
+          }
+        },
+        { quoted: msg }
+      );
       return;
     }
 
-    /*
-     * Si no responde a ningún mensaje,
-     * eliminamos el propio mensaje del comando.
-     */
     try {
       await sock.sendMessage(msg.chat, {
-        delete: msg.key
+        delete: msg.quoted.key
       });
     } catch {}
   }

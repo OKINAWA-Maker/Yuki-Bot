@@ -1,0 +1,57 @@
+import fs from 'fs';
+import crypto from 'crypto';
+
+const FILE = 'storage/premium.json';
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+let store = null;
+function load() {
+  if (store) return store;
+  try { store = JSON.parse(fs.readFileSync(FILE, 'utf-8')); } catch { store = {}; }
+  if (!store.tokens) store.tokens = {};
+  if (!store.users) store.users = {};
+  return store;
+}
+function save() {
+  fs.mkdirSync('storage', { recursive: true });
+  fs.writeFileSync(FILE, JSON.stringify(store));
+}
+
+const normToken = (t) => String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function randomKey() {
+  let s = '';
+  for (const b of crypto.randomBytes(12)) s += ALPHABET[b % ALPHABET.length];
+  return s;
+}
+
+// days = 0 -> permanente
+export function createToken(days, by) {
+  const d = load();
+  let key;
+  do { key = randomKey(); } while (d.tokens[key]);
+  d.tokens[key] = { days, by, at: Date.now() };
+  save();
+  return key.match(/.{4}/g).join('-');
+}
+
+export function redeem(userId, rawToken) {
+  const d = load();
+  const key = normToken(rawToken);
+  const t = d.tokens[key];
+  if (!t) return { ok: false, reason: 'invalid' };
+  const now = Date.now();
+  const cur = d.users[userId];
+  const active = !!cur && (cur.until === null || cur.until > now);
+  if (active && cur.until === null) return { ok: false, reason: 'permanent' };
+  delete d.tokens[key];
+  d.users[userId] = t.days === 0 ? { until: null } : { until: (active ? cur.until : now) + t.days * 86400000 };
+  save();
+  return { ok: true, until: d.users[userId].until };
+}
+
+export function premiumInfo(userId) {
+  const u = load().users[userId];
+  const active = !!u && (u.until === null || u.until > Date.now());
+  return { active, until: active ? u.until : null };
+}
+export const isPremium = (userId) => premiumInfo(userId).active;

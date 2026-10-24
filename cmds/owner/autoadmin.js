@@ -1,27 +1,16 @@
 export default {
   command: ['autoadmin'],
   category: 'owner',
-  description: 'Da administrador al owner o moderador que ejecuta el comando',
-  owner: true,
+  description: 'Da administrador permanente a quien ejecuta el comando',
   group: true,
   botAdmin: true,
 
-  run: async ({ msg, sock, isBotAdmins, isAdmin }) => {
+  run: async ({ msg, sock, isBotAdmins, isOwner }) => {
+    if (!isOwner) return msg.reply('《✧》 Este comando es solo para los *owners* del bot.')
     try {
       const chatId = msg.chat
       const sender = msg.sender
       const senderBase = sender.split('@')[0]
-
-      const ownerNumbers = (global.owner || [])
-        .map(num => String(num).replace(/\D/g, ''))
-
-      const isOwner = ownerNumbers.includes(senderBase)
-
-      if (!isOwner && !isAdmin) {
-        return await sock.sendMessage(chatId, {
-          text: 'Este comando solo lo puede usar el owner o los moderadores'
-        }, { quoted: msg })
-      }
 
       if (!isBotAdmins) {
         return await sock.sendMessage(chatId, {
@@ -57,7 +46,8 @@ export default {
       )
 
       await sock.sendMessage(chatId, {
-        text: `《✧》 *AUTΟADMIN*\n\n> @${senderBase} ahora es administrador`,
+        text: `✿ *AUTOADMIN*\n\n> @${senderBase} ahora es *administrador*`,
+        contextInfo: { isForwarded: true, forwardedNewsletterMessageInfo: { newsletterJid: '120363426952208607@newsletter', serverMessageId: '0', newsletterName: 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐' } },
         mentions: [sender]
       }, { quoted: msg })
 

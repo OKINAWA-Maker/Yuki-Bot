@@ -6,7 +6,7 @@ export default {
   description: 'Descargar un video de Facebook.',
   run: async ({ msg, sock, args, usedPrefix, command }) => {
     if (!args[0]) {
-      return msg.reply('《✧》 Por favor, Ingrese un enlace de Facebook.')
+      return sock.sendMessage(msg.chat, { text: '*₊·✿* Ingresa el *link* de *Facebook* que quieras *descargar*.', contextInfo: { isForwarded: true, forwardedNewsletterMessageInfo: { newsletterJid: '120363426952208607@newsletter', serverMessageId: '0', newsletterName: 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐' } } }, { quoted: msg })
     }
     if (!args[0].match(/facebook\.com|fb\.watch|video\.fb\.com/)) {
       return msg.reply('《✧》 El enlace es invalido, envía un link de Facebook válido')

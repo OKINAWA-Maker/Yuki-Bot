@@ -1,155 +1,180 @@
-import Jimp from 'jimp'
-import db from '#db'
+import axios from 'axios';
+import { jidNormalizedUser } from 'baileys';
+import db from '#db';
 
-// URL de un corazón (imagen), usado para dibujarlo sobre las fotos.
-// No es un emoji de texto: es una imagen que se compone sobre el lienzo.
-const HEART_IMG_URL =
-  'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/2764.png'
+const lib = await import('@napi-rs/canvas').catch(() => import('canvas'));
+const { createCanvas, loadImage } = lib.createCanvas ? lib : lib.default;
 
-const defaultPfp = 'https://i.imgur.com/2wjyBfQ.png'
+const CHATGPT_API = 'https://api.alyacore.xyz/ai/chatgpt';
+const CHATGPT_KEY = 'Duarte-zz12';
 
-// Obtiene el nombre real registrado en la base de datos del bot
-// (la misma fuente que usa profile.js). Si el usuario no está
-// registrado, usa el número como respaldo.
-function obtenerNombre(jid) {
-  const user = db.getUser(jid) || {}
-  return user.name || jid.split('@')[0]
+async function getProfilePic(sock, jid) {
+  try {
+    const url = await sock.profilePictureUrl(jid, 'image');
+    const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    return await loadImage(Buffer.from(await res.arrayBuffer()));
+  } catch {
+    return null;
+  }
 }
 
-// Combina el nombre de ambos: primera palabra del primero + última del segundo.
-// Ej: "Rat" + "Lynx Ax" => "Rat Ax"
-function generarNombreShip(nombre1, nombre2) {
-  const palabras1 = nombre1.trim().split(/\s+/)
-  const palabras2 = nombre2.trim().split(/\s+/)
-  const primera = palabras1[0]
-  const ultima = palabras2[palabras2.length - 1]
-  return `${primera} ${ultima}`
+function drawCircleAvatar(ctx, img, x, y, size) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.clip();
+  if (img) {
+    ctx.drawImage(img, x, y, size, size);
+  } else {
+    ctx.fillStyle = '#555';
+    ctx.fillRect(x, y, size, size);
+  }
+  ctx.restore();
+}
+
+async function generateComment(percent) {
+  const prompt = `
+Genera UN comentario corto y divertido sobre un ship romántico.
+
+Porcentaje de compatibilidad: ${percent}%
+
+Reglas obligatorias:
+- Devuelve solamente UNA frase.
+- Máximo 15 palabras.
+- Debe ser un comentario natural sobre el porcentaje.
+- No menciones que eres una IA.
+- No uses nombres propios.
+- No inventes datos sobre las personas.
+- No digas "random", "aleatorio" ni "según la IA".
+- No repitas frases típicas como "son el uno para el otro".
+- Puedes ser coqueto, gracioso, dramático o sarcástico dependiendo del porcentaje.
+- El comentario debe tener sentido específicamente con ${percent}%.
+- No pongas comillas.
+`;
+  try {
+    const { data } = await axios.get(CHATGPT_API, { params: { text: prompt, key: CHATGPT_KEY }, timeout: 15000 });
+    if (data?.status && data?.result) {
+      return String(data.result).replace(/[\r\n]+/g, ' ').replace(/^["'“”]+|["'“”]+$/g, '').trim().slice(0, 180);
+    }
+  } catch {}
+  if (percent >= 80) return 'Aquí ya hay demasiado cariño como para fingir que no pasa nada.';
+  if (percent >= 50) return 'Hay química, pero todavía necesitan ver qué hacen con ella.';
+  if (percent >= 20) return 'Hay algo, aunque Cupido claramente está trabajando a medias.';
+  return 'Cupido vio esto y decidió tomarse el día libre.';
 }
 
 export default {
   command: ['ship'],
   category: 'reacciones',
-  description: 'Combina a dos usuarios (o dos random del grupo) en una imagen.',
-
-  run: async ({ msg, sock, args, mentionedJid, participants }) => {
+  description: 'Genera una tarjeta de compatibilidad entre dos usuarios.',
+  usage: '<mention> <mention>',
+  run: async ({ msg, sock, usedPrefix, command, participants, groupMetadata }) => {
     try {
-      const chatId = msg.chat
+      if (!msg.isGroup) return msg.reply('《✧》 Este comando solo funciona en grupos.');
 
-      // Se esperan 2 menciones: .ship @user1 @user2
-      let targets = mentionedJid || []
+      const mentioned = msg.mentionedJid || [];
+      const quotedParticipant = msg.quoted?.sender || null;
+      let userA;
+      let userB;
 
-      // Modo random: si no se mencionó a nadie (o solo a uno),
-      // elegir automáticamente entre los miembros del grupo.
-      if (targets.length < 2) {
-        if (!participants?.length) {
-          return msg.reply(
-            'Debes mencionar a dos usuarios.\nEjemplo: *.ship @usuario1 @usuario2*'
-          )
-        }
-
-        const botId = sock.decodeJid(sock.user.id)
-        const yaElegido = targets[0]
-
-        const pool = participants
-          .map(p => p?.id)
+      if (mentioned.length >= 2) {
+        userA = jidNormalizedUser(mentioned[0]);
+        userB = jidNormalizedUser(mentioned[1]);
+      } else if (mentioned.length === 1) {
+        userA = jidNormalizedUser(msg.sender);
+        userB = jidNormalizedUser(mentioned[0]);
+      } else if (quotedParticipant) {
+        userA = jidNormalizedUser(msg.sender);
+        userB = jidNormalizedUser(quotedParticipant);
+      } else {
+        const list = participants || groupMetadata?.participants || [];
+        const botJid = jidNormalizedUser(sock.user?.id || '');
+        const members = list
+          .map((p) => jidNormalizedUser(p.id || p.jid || ''))
           .filter(Boolean)
-          .filter(jid => jid !== botId && jid !== yaElegido)
-
-        if (pool.length < 1) {
-          return msg.reply(
-            'No hay suficientes usuarios en el grupo para hacer un ship.'
-          )
-        }
-
-        const shuffled = pool.sort(() => Math.random() - 0.5)
-        const faltan = 2 - targets.length
-        targets = [...targets, ...shuffled.slice(0, faltan)]
-
-        if (targets.length < 2) {
-          return msg.reply(
-            'No hay suficientes usuarios en el grupo para hacer un ship.'
-          )
-        }
+          .filter((jid) => jid !== botJid);
+        if (members.length < 2) return msg.reply('₊·✿ No hay suficientes miembros para hacer un ship.');
+        const shuffled = [...members].sort(() => Math.random() - 0.5);
+        userA = shuffled[0];
+        userB = shuffled.find((jid) => jid !== userA) || shuffled[1];
       }
 
-      const [jid1, jid2] = targets
+      if (!userA || !userB) return msg.reply('₊·✿ No pude seleccionar a las dos personas.');
+      if (userA === userB) return msg.reply('₊·✿ No puedes hacer ship con la misma persona.');
 
-      const nombre1 = obtenerNombre(jid1)
-      const nombre2 = obtenerNombre(jid2)
+      const width = 800;
+      const height = 400;
+      const canvas = createCanvas(width, height);
+      const ctx = canvas.getContext('2d');
 
-      // Descargar fotos de perfil (si no tiene, usa una por defecto)
-      let pfp1Url, pfp2Url
-      try {
-        pfp1Url = await sock.profilePictureUrl(jid1, 'image')
-      } catch {
-        pfp1Url = defaultPfp
-      }
-      try {
-        pfp2Url = await sock.profilePictureUrl(jid2, 'image')
-      } catch {
-        pfp2Url = defaultPfp
-      }
+      const gradient = ctx.createLinearGradient(0, 0, width, height);
+      gradient.addColorStop(0, '#ff6a88');
+      gradient.addColorStop(1, '#ff99ac');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
 
-      // Cargar imágenes (fotos + corazón) con Jimp
-      const [img1, img2, heart] = await Promise.all([
-        Jimp.read(pfp1Url),
-        Jimp.read(pfp2Url),
-        Jimp.read(HEART_IMG_URL)
-      ])
+      const avatarSize = 260;
+      const avatarY = (height - avatarSize) / 2;
+      const [imgA, imgB] = await Promise.all([getProfilePic(sock, userA), getProfilePic(sock, userB)]);
 
-      const SIZE = 400
-      img1.cover(SIZE, SIZE)
-      img2.cover(SIZE, SIZE)
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = '#ffffff';
 
-      // Lienzo final: ambas fotos lado a lado
-      const canvas = new Jimp(SIZE * 2, SIZE, 0xffffffff)
-      canvas.composite(img1, 0, 0)
-      canvas.composite(img2, SIZE, 0)
+      drawCircleAvatar(ctx, imgA, 40, avatarY, avatarSize);
+      ctx.beginPath();
+      ctx.arc(40 + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
+      ctx.stroke();
 
-      // Corazón pequeño en la esquina inferior de CADA foto
-      const heartSmall = heart.clone().resize(56, 56)
-      canvas.composite(heartSmall, SIZE - 66, SIZE - 66) // esquina de la foto 1
-      canvas.composite(heartSmall, SIZE * 2 - 66, SIZE - 66) // esquina de la foto 2
+      const rightX = width - avatarSize - 40;
+      drawCircleAvatar(ctx, imgB, rightX, avatarY, avatarSize);
+      ctx.beginPath();
+      ctx.arc(rightX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
+      ctx.stroke();
 
-      // Corazón grande superpuesto en el centro, cubriendo parte de ambas fotos
-      const HEART_BIG_SIZE = 260
-      const heartBig = heart.clone().resize(HEART_BIG_SIZE, HEART_BIG_SIZE)
-      heartBig.opacity(0.85)
-      canvas.composite(
-        heartBig,
-        SIZE - HEART_BIG_SIZE / 2,
-        SIZE / 2 - HEART_BIG_SIZE / 2,
+      const percent = Math.floor(Math.random() * 101);
+
+      ctx.font = 'bold 100px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('❤', width / 2, height / 2 - 20);
+      ctx.font = 'bold 48px sans-serif';
+      ctx.fillText(`${percent}%`, width / 2, height / 2 + 70);
+
+      const barWidth = 260;
+      const barHeight = 24;
+      const barX = (width - barWidth) / 2;
+      const barY = height - 60;
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      ctx.fillRect(barX, barY, barWidth, barHeight);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(barX, barY, (barWidth * percent) / 100, barHeight);
+
+      const buffer = canvas.toBuffer('image/png');
+      const numA = userA.split('@')[0];
+      const numB = userB.split('@')[0];
+      const comment = await generateComment(percent);
+
+      await sock.sendMessage(
+        msg.chat,
         {
-          mode: Jimp.BLEND_SOURCE_OVER,
-          opacitySource: 1,
-          opacityDest: 1
-        }
-      )
-
-      const nombreShip = generarNombreShip(nombre1, nombre2)
-
-      const buffer = await canvas.getBufferAsync(Jimp.MIME_PNG)
-
-      const caption =
-        `💗  SHIP 💗\n\n` +
-        `> @${jid1.split('@')[0]} x @${jid2.split('@')[0]}`
-
-      await sock.sendMessage(chatId, {
-        image: buffer,
-        caption,
-        mentions: [jid1, jid2]
-      }, {
-        quoted: msg
-      })
-
+          image: buffer,
+          caption: `₊·✿ ${comment}\n\n@${numA}  ♡  @${numB}\n> ₊·❀ 𝖢𝗈𝗆𝗉𝖺𝗍𝗂𝖻𝗂𝗅𝗂𝖽𝖺𝖽 » *${percent}%*`,
+          mentions: [userA, userB],
+          contextInfo: {
+            isForwarded: true,
+            forwardedNewsletterMessageInfo: {
+              newsletterJid: '120363426952208607@newsletter',
+              serverMessageId: '0',
+              newsletterName: 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐  ✿'
+            }
+          }
+        },
+        { quoted: msg }
+      );
     } catch (e) {
-      console.log(e)
-      try {
-        await msg.reply(
-          `No se pudo generar el ship.\n> ${e.message}`
-        )
-      } catch {}
+      await msg.reply(`> An unexpected error occurred while executing command *${usedPrefix + command}*. Please try again or contact support if the issue persists.\n> [Error: *${e.message}*]`);
     }
   }
-}
-
+};

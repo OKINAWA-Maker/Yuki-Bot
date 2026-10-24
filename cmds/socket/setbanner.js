@@ -78,7 +78,7 @@ export default {
         db.setSettings(idBot, 'banner', value);
 
         return msg.reply(
-          `✿ Se ha actualizado el banner de *${config.namebot || 'Hasumi Bot'}*.`
+          `✿ Se ha actualizado el banner de *${config.namebot || 'ZeroTwo'}*.`
         );
       }
 
@@ -111,7 +111,7 @@ export default {
 
       return msg.reply(
         `❀ *BANNER ACTUALIZADO*\n\n` +
-        `✿ *Bot ›* ${config.namebot || 'Hasumi Bot'}\n` +
+        `✿ *Bot ›* ${config.namebot || 'ZeroTwo'}\n` +
         `✿ *Enlace ›* ${link}\n\n` +
         `➤ El nuevo banner se utilizará en el menú.`
       );

@@ -6,7 +6,7 @@ export default {
   category: 'downloads',
   description: 'Buscar y descargar aplicaciones de Aptoide.',
   run: async ({ msg, sock, args, usedPrefix, command }) => {    if (!args || !args.length) {
-      return msg.reply('《✧》 Por favor, ingresa el nombre de la aplicación.')
+      return sock.sendMessage(msg.chat, { text: '*₊·✿* Ingresa el *nombre* de la *aplicación* que quieras *descargar*.', contextInfo: { isForwarded: true, forwardedNewsletterMessageInfo: { newsletterJid: '120363426952208607@newsletter', serverMessageId: '0', newsletterName: 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐' } } }, { quoted: msg })
     }
     const query = args.join(' ').trim()
     try {

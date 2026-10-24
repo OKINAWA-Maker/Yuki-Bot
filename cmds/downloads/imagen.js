@@ -10,7 +10,7 @@ export default {
     const text = args.join(' ');
 
     if (!text) {
-      return msg.reply('《✧》 Ingresa un término de búsqueda.');
+      return sock.sendMessage(msg.chat, { text: '*₊·✿* Ingresa el *término* que quieras *buscar*.', contextInfo: { isForwarded: true, forwardedNewsletterMessageInfo: { newsletterJid: '120363426952208607@newsletter', serverMessageId: '0', newsletterName: 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐' } } }, { quoted: msg });
     }
 
     const bannedWords = [

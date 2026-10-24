@@ -5,6 +5,7 @@ import fetch from 'node-fetch';
 import exif from '#core/exif';
 import { canalContextInfo } from '../../core/system/canalContext.js';
 import db from '#db';
+import { getStickerMetadata } from './stickerMetadata.js';
 const { writeExif } = exif;
 
 export default {
@@ -17,14 +18,12 @@ export default {
         let helpText = `ꕥ Lista de Formas y Efectos Disponibles para *imagen*:\n\n✦ *Formas:*\n- -c : Crea un sticker circular\n- -t : Crea un sticker triangular\n- -s : Crea un sticker con forma de estrella\n- -r : Crea un sticker con esquinas redondeadas\n- -h : Crea un sticker hexagonal\n- -d : Crea un sticker con forma de diamante\n- -f : Crea un sticker con un marco\n- -b : Crea un sticker con un borde\n- -w : Crea un sticker con forma de onda\n- -m : Crea un sticker espejado\n- -o : Crea un sticker octogonal\n- -y : Crea un sticker pentagonal\n- -e : Crea un sticker elíptico\n- -z : Crea un sticker en forma de cruz\n- -v : Crea un sticker con forma de corazón\n- -x : Crea un sticker expandido (cover)\n- -i : Crea un sticker expandido (contain)\n\n✧ *Efectos:*\n- -blur : Aplica un efecto de desenfoque\n- -sepia : Aplica un efecto sepia\n- -sharpen : Aplica un efecto de nitidez\n- -brighten : Aumenta el brillo\n- -darken : Disminuye el brillo\n- -invert : Invierte los colores\n- -grayscale : Aplica escala de grises\n- -rotate90 : Rota la imagen 90 grados\n- -rotate180 : Rota la imagen 180 grados\n- -flip : Invierte la imagen horizontalmente\n- -flop : Invierte la imagen verticalmente\n- -normalice : Normaliza la imagen\n- -negate : Negatiza la imagen\n- -tint : Aplica un tinte de color a la imagen (rojo por defecto)\n\n> Ejemplo: *${usedPrefix + command} -c -blur Pack | Autor*`;
         return sock.reply(msg.chat, helpText, msg);
       }      
-      const quoted = msg.quoted || msg;
+      // Si tu mensaje trae la imagen/video (aunque respondas a otro mensaje), se usa ese; si no, el mensaje citado
+      const hasMedia = (m) => /image|video|webp/.test(((m && (m.msg || m)).mimetype) || '');
+      const quoted = hasMedia(msg) ? msg : (msg.quoted || msg);
       const mime = (quoted.msg || quoted).mimetype || '';
-      let user = db.getUser(msg.sender);
-      const name = user.name;
-      const meta1 = user.metadatos ? String(user.metadatos).trim() : '';
-      const meta2 = user.metadatos2 ? String(user.metadatos2).trim() : '';
-      let texto1 = meta1 ? meta1 : `Z3V BOT`;
-      let texto2 = meta1 ? (meta2 ? meta2 : '') : `@${name}`;
+      const botId = sock.user.id.split(':')[0] + '@s.whatsapp.net';
+      const { packname: texto1, author: texto2 } = await getStickerMetadata(msg, sock, botId);
       let urlArg = null;
       let argsWithoutUrl = [];
       for (let arg of args) {
@@ -35,9 +34,11 @@ export default {
         }
       }
       let filteredText = argsWithoutUrl.join(' ').replace(/-\w+/g, '').trim();
-      let marca = filteredText.split(/[\u2022|]/).map(part => part.trim());
-      let pack = marca[0] || texto1;
-      let author = marca.length > 1 ? marca[1] : (filteredText ? (meta1 ? texto2 : '') : texto2);
+      let marca = filteredText
+        ? filteredText.split(/[\u2022|]/).map(part => part.trim()).filter(Boolean)
+        : [];
+      let pack = marca.length ? marca[0] : texto1;
+      let author = marca.length > 1 ? marca[1] : texto2;
       const shapeArgs = { '-c': 'circle', '-t': 'triangle', '-s': 'star', '-r': 'roundrect', '-h': 'hexagon', '-d': 'diamond', '-f': 'frame', '-b': 'border', '-w': 'wave', '-m': 'mirror', '-o': 'octagon', '-y': 'pentagon', '-e': 'ellipse', '-z': 'cross', '-v': 'heart', '-x': 'cover', '-i': 'contain' };
       const effectArgs = { '-blur': 'blur', '-sepia': 'sepia', '-sharpen': 'sharpen', '-brighten': 'brighten', '-darken': 'darken', '-invert': 'invert', '-grayscale': 'grayscale', '-rotate90': 'rotate90', '-rotate180': 'rotate180', '-flip': 'flip', '-flop': 'flop', '-normalice': 'normalise', '-negate': 'negate', '-tint': 'tint' };
       const effects = [];

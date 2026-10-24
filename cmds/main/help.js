@@ -4,7 +4,8 @@ import fs from 'fs'
 import path from 'path'
 import axios from 'axios'
 import moment from 'moment-timezone'
-import { bodyMenu, menuObject } from '#system/commands'
+import { bodyMenu, menuObject as baseMenu } from '#system/commands'
+import { buildMenuSections, menuKeyFor, autoCategories } from '#system/menuAuto'
 import db from '#db'
 
 function normalize(text = '') {
@@ -51,10 +52,10 @@ export default {
         db.getSettings(botId) || {}
 
       const botname =
-        botSettings.botname || 'Hasumi Bot'
+        botSettings.botname || 'ᥫ᭡ 𝒁𝒆𝒓𝒐 𝑻𝒘𝒐 ᥫ᭡'
 
       const namebot =
-        botSettings.namebot || 'Hasumi'
+        botSettings.namebot || 'ZeroTwo'
 
       const banner =
         botSettings.banner || ''
@@ -91,7 +92,7 @@ export default {
 
       const canalName =
         botSettings.nameid ||
-        'Lugar De Lynx'
+        'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐'
 
       const link =
         botSettings.link ||
@@ -127,6 +128,19 @@ export default {
         msg.pushName ||
         'Usuario'
 
+      const genero =
+        (userGlobal?.genre || '').toLowerCase()
+
+      const welcome =
+        genero === 'hombre'
+          ? 'Bienvenido'
+          : genero === 'mujer'
+            ? 'Bienvenida'
+            : 'Bienvenid@'
+
+      const senderMention =
+        `@${msg.sender.split('@')[0]}`
+
       const time =
         sock.uptime
           ? formatearMs(Date.now() - sock.uptime)
@@ -148,6 +162,7 @@ export default {
       const input =
         normalize(args[0] || '')
 
+      for (const k of autoCategories(baseMenu)) if (!alias[k]) alias[k] = [k]
       const cat =
         Object.keys(alias).find(k =>
           alias[k]
@@ -166,9 +181,10 @@ export default {
         )
       }
 
+      const menuObject = buildMenuSections(baseMenu)
       const content =
         cat
-          ? String(menuObject[cat] || '')
+          ? String(menuObject[menuKeyFor(cat)] || '')
           : Object.values(menuObject)
               .map(s => String(s || ''))
               .join('\n\n')
@@ -188,10 +204,16 @@ export default {
         $link: link,
         $cat: category,
         $sender: sender,
+        $senderMention: senderMention,
+        $welcome: welcome,
         $botname: botname,
         $namebot: namebot,
         $prefix: usedPrefix,
-        $uptime: time
+        $uptime: time,
+        $totalcmds: global.comandos?.size ?? 0,
+        $saludo: (() => { const hr = Number(new Date().toLocaleString('en-US', { timeZone: 'America/Caracas', hour: 'numeric', hour12: false })) % 24; return hr < 12 ? 'Buenos días' : hr < 19 ? 'Buenas tardes' : 'Buenas noches' })(),
+        $totalcmds: global.comandos?.size ?? 0,
+        $saludo: (() => { const hr = Number(new Date().toLocaleString('en-US', { timeZone: 'America/Caracas', hour: 'numeric', hour12: false })) % 24; return hr < 12 ? 'Buenos días' : hr < 19 ? 'Buenas tardes' : 'Buenas noches' })()
       }
 
       for (const [key, value] of Object.entries(replacements)) {
@@ -217,38 +239,13 @@ export default {
       }
 
       let message
-
-      if (
-        banner &&
-        (
-          banner.includes('.mp4') ||
-          banner.includes('.webm')
-        )
-      ) {
-        message = {
-          video: {
-            url: banner
-          },
-          gifPlayback: true,
-          caption: menu.trim(),
-          contextInfo
-        }
-      } else if (banner) {
-        message = {
-          image: {
-            url: banner
-          },
-          caption: menu.trim(),
-          contextInfo
-        }
-      } else {
-      const menuImage = './menu.jpg'
+      const menuVideo = './zero-two-pinterest.mp4'
       message = {
-        image: fs.readFileSync(menuImage),
+        video: fs.readFileSync(menuVideo),
+        gifPlayback: true,
         caption: menu.trim(),
         contextInfo
       }
-    }
 
       await sock.sendMessage(
         msg.chat,
@@ -257,7 +254,6 @@ export default {
           quoted: msg
         }
       )
-
     } catch (e) {
       console.error(
         '[ HELP ERROR ]',

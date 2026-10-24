@@ -1,0 +1,103 @@
+// Mapea la categoría del comando (campo `category`) a la sección del menú
+const CAT_TO_MENU = {
+  group: 'grupo', grupo: 'grupo',
+  downloads: 'descargas', descargas: 'descargas',
+  profile: 'perfiles', perfil: 'perfiles', perfiles: 'perfiles',
+  stickers: 'stickers', sticker: 'stickers',
+  utils: 'utilidades', util: 'utilidades', utilidades: 'utilidades', tools: 'utilidades', search: 'utilidades',
+  economy: 'economia', economia: 'economia',
+  gacha: 'gacha',
+  anime: 'anime', reactions: 'anime',
+  nsfw: 'nsfw',
+  owner: 'owner'
+}
+
+// Categorías que NUNCA se crean solas como sección nueva del menú
+const HIDDEN = new Set(['general', 'main', 'sockets', 'socket', 'system', 'sistema', 'owner', 'test', 'juegos', 'games'])
+
+// Títulos para secciones automáticas (opcional)
+const TITLES = { pokemon: 'Pokémon' }
+
+// Orden y uso de los comandos en secciones automáticas (opcional).
+// 'comando': '+ [argumento]'  (cadena vacía si no lleva argumentos)
+const USAGE = {
+  pokemon: {
+    pokemon: '',
+    mispokemon: '',
+    pokeinfo: '+ [pokemon]',
+    alimentar: '+ [pokemon] + [veces]',
+    evolucionar: '+ [pokemon]',
+    soltar: '+ [pokemon]',
+    darpokemon: '+ [pokemon]',
+    pkmtrade: '+ [pokemon1] + [pokemon2]',
+    pkmaceptar: '',
+    pkmrechazar: '',
+    pkmbattle: '+ [pokemon]',
+    toppokemon: '+ [página]',
+    pkmvender: '+ [precio] + [pokemon]',
+    pkmmercado: '+ [página]',
+    pkmcomprar: '+ [número]'
+  }
+}
+
+// Claves que usa `.menu <categoría>` -> claves reales de menuObject
+export function menuKeyFor(cat) {
+  return { downloads: 'descargas', profile: 'perfiles', utils: 'utilidades', sockets: 'sistema' }[cat] || cat
+}
+
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+function groupByPlugin() {
+  const byPlugin = new Map()
+  for (const [name, data] of global.comandos || []) {
+    const key = data.pluginKey
+    if (!byPlugin.has(key)) byPlugin.set(key, { names: [], category: data.category, isOwner: data.isOwner })
+    byPlugin.get(key).names.push(name)
+  }
+  return byPlugin
+}
+
+function computeAuto(base) {
+  const allText = Object.values(base).map((s) => String(s || '')).join('\n')
+  const extra = {}
+  const auto = {}
+  for (const { names, category, isOwner } of groupByPlugin().values()) {
+    const cat = String(category || '').toLowerCase()
+    const listed = names.some((n) => new RegExp('\\$prefix' + esc(n) + '(?![a-z0-9_])', 'i').test(allText))
+    if (listed) continue
+    const menuKey = CAT_TO_MENU[cat]
+    if (menuKey) {
+      if (menuKey in base) (extra[menuKey] ||= []).push(names[0])
+      continue
+    }
+    if (!cat || HIDDEN.has(cat) || isOwner) continue
+    ;(auto[cat] ||= []).push(names[0])
+  }
+  return { extra, auto }
+}
+
+export function buildMenuSections(base) {
+  const sections = { ...base }
+  const { extra, auto } = computeAuto(base)
+  for (const [key, list] of Object.entries(extra)) {
+    const lines = list.sort().map((c) => '> ₊· ⫏⫏ ㅤ $prefix' + c).join('\n')
+    sections[key] = String(sections[key]).replace(/\s*$/, '') + '\n' + lines + '\n'
+  }
+  for (const [cat, list] of Object.entries(auto)) {
+    const title = TITLES[cat] || cat.charAt(0).toUpperCase() + cat.slice(1)
+    const usage = USAGE[cat] || {}
+    const order = Object.keys(usage)
+    const rank = (n) => { const i = order.indexOf(n); return i === -1 ? order.length : i }
+    const lines = list
+      .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+      .map((name) => '> ₊· ⫏⫏ ㅤ $prefix' + name + (usage[name] ? ' ' + usage[name] : ''))
+      .join('\n')
+    sections[cat] = `ㅤ    ꒰  ㅤ ✿ ㅤ *${title}* ㅤ ⫏⫏  ꒱\nㅤ    ⿻ ㅤ 性 ㅤ Seccion ㅤ ✿\n${lines}\n`
+  }
+  return sections
+}
+
+// Categorías nuevas que se crearon solas (para que `.menu <categoría>` las reconozca)
+export function autoCategories(base) {
+  return Object.keys(computeAuto(base).auto)
+}

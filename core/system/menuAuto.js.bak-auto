@@ -1,0 +1,50 @@
+// Mapea la categoría del comando (campo `category`) a la sección del menú
+const CAT_TO_MENU = {
+  group: 'grupo', grupo: 'grupo',
+  downloads: 'descargas', descargas: 'descargas',
+  profile: 'perfiles', perfil: 'perfiles', perfiles: 'perfiles',
+  stickers: 'stickers', sticker: 'stickers',
+  utils: 'utilidades', util: 'utilidades', utilidades: 'utilidades', tools: 'utilidades', search: 'utilidades',
+  economy: 'economia', economia: 'economia',
+  gacha: 'gacha',
+  anime: 'anime', reactions: 'anime',
+  nsfw: 'nsfw',
+  owner: 'owner'
+}
+
+// Claves que usa `.menu <categoría>` -> claves reales de menuObject
+export function menuKeyFor(cat) {
+  return { downloads: 'descargas', profile: 'perfiles', utils: 'utilidades', sockets: 'sistema' }[cat] || cat
+}
+
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+export function buildMenuSections(base) {
+  const sections = { ...base }
+  const allText = Object.values(base).map(s => String(s || '')).join('\n')
+
+  // Agrupa los alias de cada comando por plugin
+  const byPlugin = new Map()
+  for (const [name, data] of global.comandos || []) {
+    const key = data.pluginKey
+    if (!byPlugin.has(key)) byPlugin.set(key, { names: [], category: data.category })
+    byPlugin.get(key).names.push(name)
+  }
+
+  const extra = {}
+  for (const { names, category } of byPlugin.values()) {
+    const menuKey = CAT_TO_MENU[String(category || '').toLowerCase()]
+    if (!menuKey || !(menuKey in base)) continue
+    const listed = names.some(n =>
+      new RegExp('\\$prefix' + esc(n) + '(?![a-z0-9_])', 'i').test(allText)
+    )
+    if (listed) continue
+    ;(extra[menuKey] ||= []).push(names[0])
+  }
+
+  for (const [key, list] of Object.entries(extra)) {
+    const lines = list.sort().map(c => '> ₊· ⫏⫏ ㅤ $prefix' + c).join('\n')
+    sections[key] = String(sections[key]).replace(/\s*$/, '') + '\n' + lines + '\n'
+  }
+  return sections
+}

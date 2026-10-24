@@ -51,7 +51,16 @@ export default async (sock, msg) => {
           if (chat.sWelcome && chat.sWelcome.trim() !== '') {
             caption = chat.sWelcome.replace(/@user/g, `@${phone}`).replace(/@group/g, metadata.subject).replace(/@desc/g, metadata.desc || 'Sin descripción').replace(/@members/g, memberCount).replace(/@time/g, `${tiempo} ${tiempo2}`);
           } else {
-            caption = `╭┈──̇─̇─̇────̇─̇─̇──◯◝\n┊「 *Bienvenido (⁠ ⁠ꈍ⁠ᴗ⁠ꈍ⁠)* 」\n┊︶︶︶︶︶︶︶︶︶︶︶\n┊  *Nombre ›* @${phone}\n┊  *Grupo ›* ${metadata.subject}\n┊┈─────̇─̇─̇─────◯◝\n┊➤ *Usa /menu para ver los comandos.*\n┊➤ *Ahora somos ${memberCount} miembros.*\n┊ ︿︿︿︿︿︿︿︿︿︿︿\n╰─────────────────╯`;
+            caption = `ㅤ    ꒰  ㅤ ✿ ㅤ \`W𝖾𝗅𝖼𝗈𝗆𝖾\` ㅤ ⫏⫏  ꒱
+ㅤ    ⿻ ㅤ 性 ㅤ \`B𝗂𝖾𝗇𝗏𝖾𝗇𝗂𝖽𝗈\` ㅤ ✿
+
+> ₊· ⫏⫏ ㅤ N𝗈𝗆𝖻𝗋𝖾 › @${phone}
+> ₊· ⫏⫏ ㅤ G𝗋𝗎𝗉𝗈 › ${metadata.subject}
+
+ㅤ    ꒰  ㅤ ✿ ㅤ \`I𝗇𝖿𝗈\` ㅤ ⫏⫏  ꒱
+ㅤ    ⿻ ㅤ 性 ㅤ Usa /menu para ver los comandos ㅤ ✿
+
+> ₊· ⫏⫏ ㅤ A𝗁𝗈𝗋𝖺 𝗌𝗈𝗆𝗈𝗌 › ${memberCount} miembros`;
           }
           await sock.sendMessage(anu.id, { image: { url: pp }, caption, mentions: [jid] });
         }
@@ -61,7 +70,14 @@ export default async (sock, msg) => {
           if (chat.sGoodbye && chat.sGoodbye.trim() !== '') {
             caption = chat.sGoodbye.replace(/@user/g, `@${phone}`).replace(/@group/g, metadata.subject).replace(/@desc/g, metadata.desc || 'Sin descripción').replace(/@members/g, memberCount).replace(/@time/g, `${tiempo} ${tiempo2}`);
           } else {
-            caption = `╭┈──̇─̇─̇────̇─̇─̇──◯◝\n┊「 *Hasta pronto (⁠╥⁠﹏⁠╥⁠)* 」\n┊︶︶︶︶︶︶︶︶︶︶︶\n┊  *Nombre ›* @${phone}\n┊  *Grupo ›* ${metadata.subject}\n┊┈─────̇─̇─̇─────◯◝\n┊➤ *Ojalá que vuelva pronto.*\n┊➤ *Ahora somos ${memberCount} miembros.*\n┊ ︿︿︿︿︿︿︿︿︿︿︿\n╰─────────────────╯`;
+            caption = `ㅤ    ꒰  ㅤ ✿ ㅤ \`G𝗈𝗈𝖽𝖻𝗒𝖾\` ㅤ ⫏⫏  ꒱
+ㅤ    ⿻ ㅤ 性 ㅤ \`H𝖺𝗌𝗍𝖺 𝗉𝗋𝗈𝗇𝗍𝗈\` ㅤ ✿
+
+> ₊· ⫏⫏ ㅤ N𝗈𝗆𝖻𝗋𝖾 › @${phone}
+> ₊· ⫏⫏ ㅤ G𝗋𝗎𝗉𝗈 › ${metadata.subject}
+
+> ₊· ⫏⫏ ㅤ Ojalá que vuelva pronto
+> ₊· ⫏⫏ ㅤ A𝗁𝗈𝗋𝖺 𝗌𝗈𝗆𝗈𝗌 › ${memberCount} miembros`;
           }
           await sock.sendMessage(anu.id, { image: { url: pp }, caption, mentions: [jid] });
         }
@@ -74,11 +90,11 @@ export default async (sock, msg) => {
         }
         if (anu.action === 'promote' && chat?.alerts && (!primaryBotId || primaryBotId === botId)) {
           const authorJid = normalizeJid(anu.author) || anu.author;
-          await sock.sendMessage(anu.id, { text: `「✎」 *@${phone}* ha sido promovido a Administrador por *@${authorJid.split('@')[0]}.*`, mentions: [jid, authorJid, ...groupAdmins] });
+//          await sock.sendMessage(anu.id, { text: `「✎」 *@${phone}* ha sido promovido a Administrador por *@${authorJid.split('@')[0]}.*`, mentions: [jid, authorJid, ...groupAdmins] });
         }
         if (anu.action === 'demote' && chat?.alerts && (!primaryBotId || primaryBotId === botId)) {
           const authorJid = normalizeJid(anu.author) || anu.author;
-          await sock.sendMessage(anu.id, { text: `「✎」 *@${phone}* ha sido degradado de Administrador por *@${authorJid.split('@')[0]}.*`, mentions: [jid, authorJid, ...groupAdmins] });
+          false && await sock.sendMessage(anu.id, { text: `「✎」 *@${phone}* ha sido degradado de Administrador por *@${authorJid.split('@')[0]}.*`, mentions: [jid, authorJid, ...groupAdmins] });
         }
       }
     } catch (err) {

@@ -1,7 +1,7 @@
 import axios from 'axios';
 // --- CONFIGURACIÓN ---
 const newsletterJid = '120363426952208607@newsletter';
-const newsletterName = 'Lugar De Lynx';
+const newsletterName = 'hasumı - bot - Channel  ✿';
 
 // --- FUNCIONES AUXILIARES ---
 function shuffleArray(array) {
@@ -54,7 +54,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
  *Proxy:* ${name}
  *Búsqueda:* ${text}
 ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
-                footer: "Lugar De Lynx",
+                footer: "hasumı - bot - Channel  ✿",
                 cards,
                 contextInfo
             }, { quoted: m });

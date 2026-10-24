@@ -90,6 +90,12 @@ export default {
         }
       }
       try {
+        if (!isImage) {
+          const { data } = await axios.get('https://api.alyacore.xyz/ai/chatgpt', { params: { text, key: 'Duarte-zz12' }, timeout: 60000 });
+          if (data?.status && !isBadResponse(data.result)) responseText = data.result;
+        }
+      } catch (e) { }
+      if (!responseText) try {
         const requestBody = { content: text, user: msg.sender, prompt: basePrompt, model: 'gemini' };
         if (isImage && imageBuffer) requestBody.imageBuffer = imageBuffer;
         const res = await axios.post('https://ai.siputzx.my.id', requestBody);

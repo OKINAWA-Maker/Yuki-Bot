@@ -1,6 +1,7 @@
 import { bratVid } from 'brat-canvas/video';
 import fs from 'fs';
 import db from '#db';
+import { getStickerMetadata } from './stickerMetadata.js';
 
 // Duración máxima segura para un sticker-video en WhatsApp.
 const MAX_DURATION = 5.5;
@@ -26,12 +27,8 @@ export default {
         return sock.reply(msg.chat, '《✧》 Por favor, responde a un mensaje o ingresa un texto para crear el Sticker.', msg);
       }
       await msg.react('🕒');
-      let user = db.getUser(msg.sender);
-      const name = user.name || msg.sender.split('@')[0];
-      const meta1 = user.metadatos ? String(user.metadatos).trim() : '';
-      const meta2 = user.metadatos2 ? String(user.metadatos2).trim() : '';
-      let texto1 = meta1 ? meta1 : 'Hasumi Bot';
-      let texto2 = meta1 ? (meta2 ? meta2 : '') : `@${name}`;
+      const botId = sock.user.id.split(':')[0] + '@s.whatsapp.net';
+      const { packname: texto1, author: texto2 } = await getStickerMetadata(msg, sock, botId);
 
       const frameDuration = getFrameDuration(text);
 

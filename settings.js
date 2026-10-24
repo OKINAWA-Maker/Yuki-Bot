@@ -2,7 +2,7 @@ import { watchFile, unwatchFile } from "fs";
 import chalk from "chalk";
 import { fileURLToPath } from "url";
 
-global.owner = ["50581463272", "79270936479", "22374807053"];
+global.owner = ["50581463272", "79270936479", "22374807053", "584163654025"];
 
 global.dev = "© Powered by Zev";
 

@@ -6,7 +6,7 @@ export default {
   description: 'Descargar un video/imagen de Twitter/X.',
   run: async ({ msg, sock, args, usedPrefix, command }) => {
     if (!args[0]) {
-      return msg.reply('《✧》 Por favor, ingrese un enlace de Twitter/X.')
+      return sock.sendMessage(msg.chat, { text: '*₊·✿* Ingresa el *link* de *Twitter/X* que quieras *descargar*.', contextInfo: { isForwarded: true, forwardedNewsletterMessageInfo: { newsletterJid: '120363426952208607@newsletter', serverMessageId: '0', newsletterName: 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐' } } }, { quoted: msg })
     }
     if (!args[0].match(/(twitter|x)\.com\/\w+\/status\//)) {
       return msg.reply('《✧》 El enlace no parece válido. Asegúrate de que sea de Twitter/X.')

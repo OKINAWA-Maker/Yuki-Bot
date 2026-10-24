@@ -1,3 +1,5 @@
+import { leer, esOwner, puedeAdministrar, ALIASES, OFF, avisar } from './lib/mantenimiento.js';
+import { canonicalCommand } from '#system/cmdName';
 import ws from 'ws';
 import moment from 'moment-timezone';
 import chalk from 'chalk';
@@ -40,7 +42,8 @@ export default async (sock, msg) => {
   const participants = groupMetadata?.participants || [];
   const adminSet = new Set(participants.filter(p => p.admin === 'admin' || p.admin === 'superadmin').flatMap(p => [p.id?.split('@')[0], p.lid?.split('@')[0], p.phoneNumber?.split('@')[0]].filter(Boolean)));
   const botBase = botJid.split('@')[0];
-  const isBotAdmins = msg.isGroup ? adminSet.has(botBase) : false;
+  const botLidBase = (sock.user?.lid || '').split(':')[0].split('@')[0];
+  const isBotAdmins = msg.isGroup ? (adminSet.has(botBase) || (!!botLidBase && adminSet.has(botLidBase))) : false;
   const isAdmins = msg.isGroup ? adminSet.has(senderBase) : false;
 
   Promise.allSettled((global.cmdsExecute ?? []).filter(p => p.type === 'all').map(p => p.fn({ msg, sock, groupMetadata, participants, isAdmins, isBotAdmins, isOwner, __dirname: p.dirname }).catch(e => console.error(chalk.gray(`[ ✿ ] Error all-plugin ${p.key}: ${e.message}`)))));
@@ -51,10 +54,10 @@ export default async (sock, msg) => {
   users.stats[today].msgs++;
   db.setChatUser(from, sender, 'stats', users.stats);
 
-  const rawBotname = settings.namebot || 'Hasumi';
+  const rawBotname = settings.namebot || 'ZeroTwo';
   const tipo = settings.type || 'Sub';
   const cleanBotname = rawBotname.replace(/[^a-zA-Z0-9\s]/g, '');
-  const namebot = cleanBotname || 'Hasumi';
+  const namebot = cleanBotname || 'ZeroTwo';
   const shortForms = [namebot.charAt(0), namebot.split(" ")[0], tipo.split(" ")[0], namebot.split(" ")[0].slice(0, 2), namebot.split(" ")[0].slice(0, 3)];
   const prefixes = shortForms.map(name => `${name}`);
   prefixes.unshift(namebot);
@@ -155,7 +158,7 @@ export default async (sock, msg) => {
 
   if (!isROwner && settings.self) return;
   if (msg.chat && !msg.chat.endsWith('g.us')) {
-    const cmds = ['allmenu', 'help', 'menu', 'infobot', 'botinfo', 'invite', 'invitar', 'ping', 'speed', 'p', 'status', 'estado', 'report', 'reporte', 'sug', 'suggest', 'token', 'join', 'unir', 'logout', 'reload', 'self', 'setbanner', 'setbotbanner', 'setchannel', 'setbotchannel', 'setbotcurrency', 'setcurrency', 'seticon', 'setboticon', 'setlink', 'setbotlink', 'setbotname', 'setname', 'setbotowner', 'setowner', 'setimage', 'setpfp', 'setprefix', 'setbotprefix', 'setstatus', 'setusername', 'code', 'qr', 'codepremium', 'qrpremium', 'codemod', 'qrmod'];
+    const cmds = ['allmenu', 'help', 'menu', 'infobot', 'botinfo', 'invite', 'invitar', 'ping', 'speed', 'p', 'status', 'estado', 'report', 'reporte', 'sug', 'suggest', 'token', 'join', 'unir', 'logout', 'reload', 'self', 'setbanner', 'setbotbanner', 'setchannel', 'setbotchannel', 'setbotcurrency', 'setcurrency', 'seticon', 'setboticon', 'setlink', 'setbotlink', 'setbotname', 'setname', 'setbotowner', 'setowner', 'setimage', 'setpfp', 'setprefix', 'setbotprefix', 'setstatus', 'setusername', 'code', 'qr', 'codepremium', 'qrpremium', 'codemod', 'qrmod', 'facto', 'dashboard', 'canjepremium', 'conjepremium', 'tokenow', 'premium'];
     if (!isOwner && !cmds.includes(command)) return;
   }
   if (chat?.isBanned && !(command === 'bot' && text === 'on') && !isOwner) {
@@ -170,11 +173,12 @@ export default async (sock, msg) => {
   if (!cmdData) {
     if (settings.prefix === 1) return;
     await sock.readMessages([msg.key]);
+    // (los comandos que no existen ya no se cuentan)
     return;
   }
   if (cmdData.isOwner && !isOwner) {
     if (settings.prefix === 1) return;
-    return;
+    return msg.reply('《✧》 Este comando es solo para los *owners* del bot.');
   }
   if (cmdData.isAdmin && !isAdmins) {
     return sock.sendMessage(
@@ -186,7 +190,7 @@ export default async (sock, msg) => {
           forwardedNewsletterMessageInfo: {
             newsletterJid: '120363426952208607@newsletter',
             serverMessageId: '0',
-            newsletterName: 'Lugar De Lynx'
+            newsletterName: 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐'
           }
         }
       },
@@ -205,7 +209,7 @@ export default async (sock, msg) => {
           forwardedNewsletterMessageInfo: {
             newsletterJid: '120363426952208607@newsletter',
             serverMessageId: '0',
-            newsletterName: 'Lugar De Lynx'
+            newsletterName: 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐'
           }
         }
       },
@@ -213,6 +217,14 @@ export default async (sock, msg) => {
         quoted: msg
       }
     );
+  }
+  {
+    const __mt = leer();
+    const __cmd = String(command).toLowerCase();
+    if (__mt.activo && !(isOwner || esOwner(msg.sender)) && !(puedeAdministrar(msg.sender) && [...ALIASES, ...OFF].includes(__cmd))) {
+      await avisar(sock, msg, __mt.texto);
+      return;
+    }
   }
   try {
     await sock.sendPresenceUpdate('composing', msg.chat);
@@ -231,6 +243,18 @@ export default async (sock, msg) => {
     db.setChatUser(msg.chat, sender, 'stats', users.stats);
     settings.commandsejecut = (settings.commandsejecut || 0) + 1;
     db.setSettings(botJid, 'commandsejecut', settings.commandsejecut);
+    let __fallo = false;
+    try {
+      const __reply = msg.reply?.bind(msg);
+      if (__reply) Object.defineProperty(msg, 'reply', {
+        value: (...args) => {
+          if (typeof args[0] === 'string' && /An unexpected error occurred|\[Error:/i.test(args[0])) __fallo = true;
+          return __reply(...args);
+        },
+        writable: true,
+        configurable: true
+      });
+    } catch {}
     await cmdData.run({
       msg,
       sock,
@@ -245,7 +269,9 @@ export default async (sock, msg) => {
       isOwner,
       __dirname: global.plugins[cmdData.pluginKey]?.dirname
     });
+    db.recordCommandResult(canonicalCommand(command, cmdData), !__fallo);
   } catch (error) {
+    db.recordCommandResult(canonicalCommand(command, cmdData), false);
 
     const fecha = moment.tz('America/Managua').format('dddd, D [de] MMMM [de] YYYY');
 

@@ -7,7 +7,7 @@ const execAsync = promisify(exec);
 const agent = new https.Agent({ rejectUnauthorized: false });
 
 const newsletterJid = '120363426952208607@newsletter';
-const newsletterName = 'Lugar De Lynx';
+const newsletterName = 'hasumı - bot - Channel  ✿';
 
 const contextInfo = {
     isForwarded: true,

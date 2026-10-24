@@ -13,17 +13,20 @@ export default {
     const botSettings = db.getSettings(botId);
     const monedas = botSettings.currency;
     try {
-      const chatUsers = db.getChatUser(chatId, null, { limit: 1000 });
+      const chatUsers = db.getChatUser(null);
+      const totals = new Map();
+      for (const u of chatUsers || []) {
+        totals.set(u.user_id, (totals.get(u.user_id) || 0) + (u.coins || 0) + (u.bank || 0));
+      }
       const users = [];
-      for (const userData of chatUsers || []) {
-        const total = (userData.coins || 0) + (userData.bank || 0);
+      for (const [jid, total] of totals) {
         if (total >= 1000) {
-          const userInfo = db.getUser(userData.user_id);
-          users.push({ ...userData, jid: userData.user_id, name: userInfo?.name || 'Usuario' });
+          const userInfo = db.getUser(jid);
+          users.push({ jid, name: userInfo?.name || 'Usuario', coins: total, bank: 0 });
         }
-      }      
+      }
       if (users.length === 0) {
-        return msg.reply(`ꕥ No hay usuarios en el grupo con más de 1,000 ${monedas}.`);
+        return msg.reply(`ꕥ No hay usuarios con más de 1,000 ${monedas}.`);
       }      
       const sorted = users.sort((a, b) => ((b.coins || 0) + (b.bank || 0)) - ((a.coins || 0) + (a.bank || 0)));
       const page = parseInt(args[0]) || 1;

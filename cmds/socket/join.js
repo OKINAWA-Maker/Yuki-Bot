@@ -62,7 +62,7 @@ export default {
         }
 
         return msg.reply(
-`❀ ${config.botname || 'Hasumi Bot'}
+`❀ ${config.botname || 'ᥫ᭡ 𝒁𝒆𝒓𝒐 𝑻𝒘𝒐 ᥫ᭡'}
 
 《✧》 Se unió correctamente al grupo:
 ${groupName}`

@@ -27,7 +27,7 @@ export default {
 
     const canalName =
       botSettings.nameid ||
-      'Lugar De Lynx';
+      'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐';
 
 
     const link =
@@ -111,6 +111,11 @@ export default {
       isOficialBot
       ? 'Principal/Owner'
       : 'Sub Bot';
+    const todosUsuarios = db.getUser();
+    const usuarios = Array.isArray(todosUsuarios) ? todosUsuarios.length : 0;
+    const comandos = global.comandos?.size || 0;
+    const subbots = contarSubBots();
+
 
 
 
@@ -140,14 +145,14 @@ export default {
 ㅤ
 ㅤ    ⿻ ㅤ ✿ I𝗇𝖿𝗈 D⍺ƚ⍺𝖻⍺𝗌ᧉ ㅤ 性
 
-> ₊· ✿ U𝗌𝗎⍺ꭇı𝗈𝗌 » *No disponible*
-> ₊· ✤ C𝗈𝗆⍺𝗇𝖽𝗈𝗌 » *No disponible*
-> ₊· ꕥ S𝗎𝖻 木 𝖻𝗈ƚ𝗌 » *No disponible*
+> ₊· ✿ U𝗌𝗎⍺ꭇı𝗈𝗌 » *${usuarios.toLocaleString()}*
+> ₊· ✤ C𝗈𝗆⍺𝗇𝖽𝗈𝗌 » *${comandos.toLocaleString()}*
+> ₊· ꕥ S𝗎𝖻 木 𝖻𝗈ƚ𝗌 » *${subbots === null ? "No disponible" : subbots}*
 > ₊· ✥ C⍺𝗇⍺𝗅 » *${canalName}*
 
 > ₊· ✽ Lı𝗇𝗄 » ${link}
 
-> Hasumi`.trim();
+> ᥫ᭡ 𝒁𝒆𝒓𝒐 𝑻𝒘𝒐 ᥫ᭡`.trim();
 
 
 
@@ -288,4 +293,10 @@ function rTime(seconds) {
     (s ? `${s} segundo(s)` : '')
   );
 
+}
+
+
+function contarSubBots() {
+  if (!Array.isArray(global.conns)) return 0;
+  return global.conns.filter((x) => x && x !== global.sock && x.user).length;
 }

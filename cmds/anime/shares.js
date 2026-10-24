@@ -29,7 +29,6 @@ const captions = {
   seduce: (from, to) => from === to ? 'lanzó una mirada seductora al vacío.' : 'está intentando seducir a',
   shy: (from, to, genero) => from === to ? 'se sonrojó tímidamente y desvió la mirada.' : `se siente demasiado ${genero === 'Hombre' ? 'tímido' : genero === 'Mujer' ? 'tímida' : 'tímide'} para mirar a`,
   slap: (from, to, genero) => from === to ? `se dio una bofetada a sí ${genero === 'Hombre' ? 'mismo' : genero === 'Mujer' ? 'misma' : 'mismx'}.` : 'le dio una bofetada a',
-  bath: (from, to) => from === to ? 'se está bañando.' : 'está bañando a',
   angry: (from, to, genero) => from === to ? `está muy ${genero === 'Hombre' ? 'enojado' : genero === 'Mujer' ? 'enojada' : 'enojadx'}.` : `está super ${genero === 'Hombre' ? 'enojado' : genero === 'Mujer' ? 'enojada' : 'enojadx'} con`,
   bored: (from, to, genero) => from === to ? `está muy ${genero === 'Hombre' ? 'aburrido' : genero === 'Mujer' ? 'aburrida' : 'aburridx'}.` : `está ${genero === 'Hombre' ? 'aburrido' : genero === 'Mujer' ? 'aburrida' : 'aburridx'} de`,
   bite: (from, to, genero) => from === to ? `se mordió ${genero === 'Hombre' ? 'solito' : genero === 'Mujer' ? 'solita' : 'solitx'}.` : 'mordió a',
@@ -111,7 +110,6 @@ const alias = {
   bite: ['bite','morder'],
   blush: ['blush','sonrojarse'],
   wave: ['wave','saludar'],
-  bath: ['bath','bañarse'],
   smug: ['smug','presumir'],
   smile: ['smile','sonreir'],
   highfive: ['highfive','chocar'],
@@ -145,7 +143,7 @@ const alias = {
 };
 
 export default {
-  command: ['angry','enojado','enojada','bleh','meh','bored','aburrido','aburrida','clap','aplaudir','coffee','cafe','dramatic','drama','drunk','ebria','ebrio','cold','impregnate','preg','preñar','embarazar','kisscheek','beso','besar','laugh','reír','love','amor','pout','mueca','punch','golpear','run','correr','sad','triste','scared','asustado','asustada','seduce','seducir','shy','timido','timida','sleep','dormir','smoke','fumar','spit','escupir','step','pisar','think','pensar','walk','caminar','hug','abrazar','kill','matar','eat','nom','comer','kiss','muak','besar','wink','guiñar','pat','acariciar','happy','feliz','bully','molestar','bite','morder','blush','sonrojarse','wave','saludar','bath','bañarse','smug','presumir','smile','sonreir','highfive','chocar','handhold','tomar','cringe','avergonzarse','asco','bonk','golpe','cry','llorar','lick','lamer','slap','bofetada','dance','bailar','cuddle','acurrucar','sing','cantar','tickle','cosquillas','scream','gritar','push','empujar','nope','nop','jump','saltar','heat','calor','gaming','jugar','draw','dibujar','call','llamar','snuggle','acurrucarse','blowkiss','besito','trip','tropezar','stare','mirar','sniff','oler','curious','curioso','curiosa','thinkhard','pensar','comfort','consolar','peek','mirar'],
+  command: ['angry','enojado','enojada','bleh','meh','bored','aburrido','aburrida','clap','aplaudir','coffee','cafe','dramatic','drama','drunk','ebria','ebrio','cold','impregnate','preg','preñar','embarazar','kisscheek','beso','besar','laugh','reír','love','amor','pout','mueca','punch','golpear','run','correr','sad','triste','scared','asustado','asustada','seduce','seducir','shy','timido','timida','sleep','dormir','smoke','fumar','spit','escupir','step','pisar','think','pensar','walk','caminar','hug','abrazar','kill','matar','eat','nom','comer','kiss','muak','besar','wink','guiñar','pat','acariciar','happy','feliz','bully','molestar','bite','morder','blush','sonrojarse','wave','saludar','smug','presumir','smile','sonreir','highfive','chocar','handhold','tomar','cringe','avergonzarse','asco','bonk','golpe','cry','llorar','lick','lamer','slap','bofetada','dance','bailar','cuddle','acurrucar','sing','cantar','tickle','cosquillas','scream','gritar','push','empujar','nope','nop','jump','saltar','heat','calor','gaming','jugar','draw','dibujar','call','llamar','snuggle','acurrucarse','blowkiss','besito','trip','tropezar','stare','mirar','sniff','oler','curious','curioso','curiosa','thinkhard','pensar','comfort','consolar','peek','mirar'],
   category: 'anime',
   description: 'Comandos de reacciones de anime.',
   run: async ({ msg, sock, usedPrefix, command }) => {
@@ -162,9 +160,50 @@ export default {
       const json = await response.json();
       const result = json?.result || json?.url || json?.data;
       if (!result) throw new Error('Sin resultado de la API.');
-      await sock.sendMessage(msg.chat, { video: { url: result }, gifPlayback: true, caption, mentions: [who, msg.sender] }, { quoted: msg });
+      await enviarVideo(sock, msg, result, caption, [who, msg.sender], async () => {
+        const r = await fetch(`${global.APIs.yuki.url}/sfw/interaction?inter=${currentCommand}&key=${global.APIs.yuki.key}`);
+        const j = await r.json();
+        return j?.result || j?.url || j?.data;
+      });
     } catch (e) {
       await msg.reply(`> An unexpected error occurred while executing command *${usedPrefix + command}*. Please try again or contact support if the issue persists.\n> [Error: *${e.message}*]`);
     }
   },
 };
+
+const DESC = {
+  angry: 'Estar enojado', bath: 'Bañarse', bite: 'Morder', bleh: 'Sacar la lengua', blowkiss: 'Lanzar un beso',
+  blush: 'Sonrojarse', bonk: 'Golpear', bored: 'Estar aburrido', bully: 'Hacer bullying', call: 'Llamar a alguien',
+  clap: 'Aplaudir', coffee: 'Tomar café', cold: 'Sentir mucho frío', comfort: 'Consolar a alguien', cringe: 'Sentir cringe',
+  cry: 'Llorar', cuddle: 'Acurrucarse', curious: 'Sentir curiosidad', dance: 'Bailar', dramatic: 'Hacer un drama',
+  draw: 'Hacer un dibujo', drunk: 'Estar borracho', eat: 'Comer', gaming: 'Jugar videojuegos', handhold: 'Tomar de la mano',
+  happy: 'Saltos de felicidad', heat: 'Sentir calor', highfive: 'Chocar los cinco', hug: 'Dar un abrazo', impregnate: 'Embarazar',
+  jump: 'Saltar de felicidad', kill: 'Asesinar', kiss: 'Dar un beso', kisscheek: 'Besar en la mejilla', laugh: 'Reírse',
+  lick: 'Lamer', love: 'Sentir atracción', nope: 'Expresar desacuerdo', pat: 'Dar una caricia', peek: 'Espiar a alguien',
+  pout: 'Hacer pucheros', punch: 'Dar un puñetazo', push: 'Empujar a alguien', run: 'Correr', sad: 'Sentir tristeza',
+  scared: 'Estar asustado', scream: 'Gritar fuerte', seduce: 'Seducir', shy: 'Sentir timidez', sing: 'Cantarle a alguien',
+  slap: 'Dar una bofetada', sleep: 'Dormir', smile: 'Sonreír', smoke: 'Fumar', smug: 'Presumir', sniff: 'Olfatear a alguien',
+  snuggle: 'Acurrucarse con alguien', spit: 'Escupir', stare: 'Mirar fijamente', step: 'Pisar', think: 'Pensar',
+  thinkhard: 'Pensar intensamente', tickle: 'Hacer cosquillas', trip: 'Tropezar accidentalmente', walk: 'Caminar',
+  wave: 'Saludar', wink: 'Guiñar'
+};
+
+export const menuEntries = Object.keys(captions).map((k) => ({
+  command: (alias[k] || [k]).slice(0, 3),
+  description: DESC[k] || 'Reacción de anime',
+  usage: '<mention>',
+}));
+
+async function enviarVideo(sock, msg, firstUrl, caption, mentions, nuevaUrl) {
+  let url = firstUrl;
+  let lastError;
+  for (let i = 0; i < 4; i++) {
+    try {
+      return await sock.sendMessage(msg.chat, { video: { url }, gifPlayback: true, caption, mentions }, { quoted: msg });
+    } catch (e) {
+      lastError = e;
+      try { url = (await nuevaUrl()) || url; } catch {}
+    }
+  }
+  throw lastError;
+}

@@ -143,9 +143,11 @@ export async function before({
         msg.chat,
         {
           text:
-            `[ ✰ ]  *𝚄s𝗎𝗮ꭇⲓ𝗈  𝖾𝗑𝗉𝗎𝗅𝗌𝖺𝖽𝗈  𝖼oꭇꭇ𝖾𝖼Ɨ𝖺𝗆𝖾𝗇Ɨ𝖾.*\\n\\n` +
-            `@${msg.sender.split('@')[0]}  𝖾𝗇𝗏ⲓó  ${count}  𝗆𝖾𝗇𝗌𝖺ȷ𝖾𝗌  𝗒𝖺  𝗊𝗎𝖾  𝖾𝗅  𝗅ⲓ𝗆ⲓƗ𝖾  𝖾𝗋𝖺  ${limit}.\\n\\n` +
-            `> Hasumi`,
+            `[ ✰ ]  𝚄s𝗎𝗮ꭇⲓ𝗈  𝗆𝗎Ɨ𝖾𝖺𝗱𝗈  𝖼oꭇꭇ𝖾𝖼Ɨ𝗮𝗆𝖾𝗇Ɨ𝖾.\n\n` +
+          `@${targetId.split('@')[0]}  𝗒𝖺  𝗇𝗈  𝗉o𝖽ꭇɑ  𝖾𝗇𝗏ⲓɑꭇ  𝗆𝖾𝗇𝗌𝖺ȷ𝖾𝗌  𝖾𝗇  𝖾sƗ𝖾  𝗀ꭇ𝗎𝗉o.\n\n` +
+          `${infinite
+            ? `> ₊·✤ M𝗈𝖽𝗈 » I𝗇𝖿𝗂𝗇ⲓƗo\n> ₊·❀ A𝖼𝖼ⲓó𝗇 » Usa .unmute para quitarlo.`
+            : `> ₊·✤ Lⲓ𝗆ⲓƗ𝖾 » ${finalLimit} 𝗆𝖾𝗇𝗌𝖺ȷ𝖾${finalLimit === 1 ? '' : 's'}\n> ₊·❀ A𝖼𝖼ⲓó𝗇 » Al enviar ${finalLimit} 𝗆𝖾𝗇𝗌𝖺ȷ𝖾${finalLimit === 1 ? '' : 's'}, será expulsado.`}` ,
           mentions: [
             msg.sender
           ]
@@ -285,8 +287,29 @@ export default {
         targetId
       );
 
-    const stats =
+    const currentStats =
       getStats(user);
+
+    if (currentStats.mute) {
+      return sock.sendMessage(
+        msg.chat,
+        {
+          text:
+            `[ ✰ ]  𝚄s𝗎𝗮ꭇⲓ𝗈  𝗒𝖺  𝖾𝗌Ɨɑ  𝗆𝗎Ɨ𝖾𝖺𝖽𝗈.\\n\\n` +
+            `@${targetId.split('@')[0]}  𝗒𝖺  𝗇𝗈  𝗉𝗎𝖾𝖽𝖾  𝖾𝗇𝗏ⲓɑꭇ  𝗆𝖾𝗇𝗌𝖺ȷ𝖾𝗌  𝖾𝗇  𝖾𝗌Ɨ𝖾  𝗀ꭇ𝗎𝗉𝗈.`
+          ,
+          mentions: [
+            targetId
+          ]
+        },
+        {
+          quoted: msg
+        }
+      );
+    }
+
+    const stats =
+      currentStats;
     stats.mute =
       true;
     stats.muteLimit =
@@ -307,12 +330,8 @@ export default {
       msg.chat,
       {
         text:
-          `[ ✰ ]  *𝚄s𝗎𝗮ꭇⲓ𝗈  𝗆𝗎Ɨ𝖾𝖺𝖽𝗈  𝖼oꭇꭇ𝖾𝖼Ɨ𝗮𝗆𝖾𝗇Ɨ𝖾.*\\n\\n` +
-          `@${targetId.split('@')[0]}  𝗒𝖺  𝗇𝗈  𝗉o𝖽ꭇɑ  𝖾𝗇𝗏ⲓɑꭇ  𝗆𝖾𝗇𝗌𝖺ȷ𝖾𝗌  𝖾𝗇  𝖾sƗ𝖾  𝗀ꭇ𝗎𝗉o.\\n\\n` +
-          `${infinite
-            ? `> ₊·✤ M𝗈𝖽𝗈 » *I𝗇𝖿𝗂𝗇ⲓƗo*\\n> ₊·❀ A𝖼𝖼ⲓó𝗇 » *Usa .unmute para quitarlo.*`
-            : `> ₊·✤ Lⲓ𝗆ⲓƗ𝖾 » *${finalLimit} 𝗆𝖾𝗇𝗌𝖺ȷ𝖾${finalLimit === 1 ? '' : 's'}*\\n> ₊·❀ A𝖼𝖼ⲓó𝗇 » *Al enviar ${finalLimit} 𝗆𝖾𝗇𝗌𝖺ȷ𝖾${finalLimit === 1 ? '' : 's'}, será expulsado.*`}\\n\\n` +
-          `> Hasumi`,
+          `[ ✰ ]  *𝚄s𝗎𝗮ꭇⲓ𝗈  𝗆𝗎Ɨ𝖾𝖺𝖽𝗈  𝖼oꭇꭇ𝖾𝖼Ɨ𝗮𝗆𝖾𝗇Ɨ𝖾.*\n\n` +
+          `@${targetId.split('@')[0]}  𝗒ɑ  𝗇𝗈  𝗉𝗈𝖽ꭇɑ  𝖾𝗇𝗏ⲓɑꭇ  𝗆𝖾𝗇𝗌ɑȷ𝖾𝗌  𝖾𝗇  𝖾sƗ𝖾  𝗀ꭇ𝗎𝗉𝗈.`,
         mentions: [
           targetId
         ]

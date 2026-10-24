@@ -1,0 +1,74 @@
+import db from '#db';
+
+export default {
+  command: ['dash', 'dashboard'],
+  category: 'general',
+  description: 'Muestra las estadísticas reales del bot',
+
+  async run({ msg, sock }) {
+    const stats = db.getCommandStats();
+    const totalCommands = global.comandos?.size || 0;
+
+    const totalUses = stats.reduce(
+      (sum, item) => sum + Number(item.uses || 0),
+      0
+    );
+
+    const totalSuccesses = stats.reduce(
+      (sum, item) => sum + Number(item.successes || 0),
+      0
+    );
+
+    const successRate = totalUses > 0
+      ? ((totalSuccesses / totalUses) * 100).toFixed(1)
+      : '0.0';
+
+    const top = stats.slice(0, 10);
+
+    const tiempo = (timestamp) => {
+      if (!timestamp) return 'sin registros';
+
+      const seconds = Math.max(
+        0,
+        Math.floor((Date.now() - Number(timestamp)) / 1000)
+      );
+
+      if (seconds < 60) return 'hace unos segundos';
+      if (seconds < 3600) return `hace ${Math.floor(seconds / 60)} min`;
+      if (seconds < 86400) return `hace ${Math.floor(seconds / 3600)} h`;
+
+      return `hace ${Math.floor(seconds / 86400)} días`;
+    };
+
+    const topText = top.length
+      ? top.map((item, index) => {
+          const uses = Number(item.uses || 0);
+          const successes = Number(item.successes || 0);
+
+          const rate = uses > 0
+            ? ((successes / uses) * 100).toFixed(1)
+            : '0.0';
+
+          return (
+            `*( #${String(index + 1).padStart(2, '0')} )* ${item.command}\n` +
+            `> ₊·✿ U𝗌𝗈𝗌 » ${uses}\n` +
+            `> ₊·✽ T⍺𝗌ⲁ E𝗑ıƚ𝗈 » ${rate}%\n` +
+            `> ₊·ꕥ U𝗌ⲁ𝖽𝗈 » ${tiempo(item.last_used)}`
+          );
+        }).join('\n\n')
+      : '> ₊·✿ Todavía no hay comandos registrados';
+
+    const text =
+      `⿻ ㅤ ✿ ㅤ *D⍺𝗌𝗁𝖻𝗈⍺ꭇ𝖽 B𝗈ƚ* ㅤ 性\n\n` +
+      `> ₊·✿ T𝗈ƚ⍺𝗅 C𝗈𝗆⍺𝗇𝖽𝗈𝗌 » *${totalCommands}*\n` +
+      `> ₊·❀ T𝗈ƚ⍺𝗅 U𝗌𝗈𝗌 » *${totalUses}*\n` +
+      `> ₊·✽ T⍺𝗌ⲁ E𝗑ıƚ𝗈 » *${successRate}%*\n` +
+      `> ₊·ꕥ C𝗈𝗆⍺𝗇𝖽𝗈𝗌 T𝗈𝗉 » *Top ${Math.min(10, top.length)}*\n\n` +
+      topText;
+
+    await sock.sendMessage(msg.chat, {
+      text,
+      mentions: []
+    });
+  }
+};

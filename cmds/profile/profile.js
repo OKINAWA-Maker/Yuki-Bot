@@ -63,7 +63,7 @@ export default {
       }
     }
     const haremCount = ownedIDs.length;
-    const perfil = await sock.profilePictureUrl(userId, 'image').catch((_) => 'https://cdn.hasumi-wabot.my.id/files/2PVh.jpeg');
+    const perfil = await sock.profilePictureUrl(userId, 'image').catch((_) => 'menu.jpg');
     const allUsers = db.getUser() || [];
     const users = Array.isArray(allUsers) ? allUsers.map(u => ({ ...u, jid: u.id })) : [];
     const sortedLevel = users.sort((a, b) => (b.level || 0) - (a.level || 0));
@@ -76,7 +76,7 @@ export default {
 
 > ₊·✿ U𝗌𝗎⍺ꭇı𝗈 » @${userId.split('@')[0]}
 > ₊·✤ Dᧉ𝗌𝖼ꭇı𝗉𝖼ı𝗈𝗇 » *${user2.description || 'Sin descripción'}*
-> ₊·✽ E𝖽⍺𝖽 » *${birth || 'Desconocida'}*
+> ₊·✽ E𝖽⍺𝖽 » *${user2.age ? Math.floor(Number(user2.age)) + ' años' : 'Desconocida'}*
 > ₊·ꕥ C𝗎𝗆𝗉𝗅ᧉ⍺ñ𝗈𝗌 » *${birth || 'No especificado'}*
 > ₊·♡ Gᧉ𝗇ᧉꭇ𝗈 » *${genero || 'No especificado'}*
 > ₊·ღ C⍺𝗌⍺𝖽𝗈 𝖼𝗈𝗇 » *${pareja}*

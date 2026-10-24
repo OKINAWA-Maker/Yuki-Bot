@@ -76,6 +76,7 @@ export const defUser = {
   marry: '',
   genre: '',
   birth: '',
+  age: null,
   metadatos: null,
   metadatos2: null
 };
@@ -121,14 +122,14 @@ export const defSets = {
   prefix: '[\"/\",\"!\",\".\",\"#\"]',
   commandsejecut: 0,
   newsletter_id: '',
-  nameid: 'ೃ࿔ ZevBot - oficial canal.ೃ࿐',
+  nameid: 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐',
   type: 'Owner',
   link: '',
   banner: 'https://cdn.yuki-wabot.my.id/files/tCVD.jpeg',
   icon: 'https://cdn.yuki-wabot.my.id/files/4U5V.jpeg',
   currency: 'Coins',
-  namebot: 'Hasumi',
-  botname: 'Hasumi Bot',
+  namebot: 'ZeroTwo',
+  botname: 'ᥫ᭡ 𝒁𝒆𝒓𝒐 𝑻𝒘𝒐 ᥫ᭡',
   owner: ''
 };
 
@@ -149,6 +150,7 @@ export function initDB() {
       marry TEXT DEFAULT '',
       genre TEXT DEFAULT '',
       birth TEXT DEFAULT '',
+      age INTEGER,
       metadatos TEXT,
       metadatos2 TEXT
     )`);
@@ -194,14 +196,14 @@ export function initDB() {
       prefix TEXT DEFAULT '[\"/\",\"!\",\".\",\"#\"]',
       commandsejecut INTEGER DEFAULT 0,
       newsletter_id TEXT DEFAULT '120363401404146384@newsletter',
-      nameid TEXT DEFAULT 'ೃ࿔ ყµҡเ ωαɓσƭร - σƒƒเ૮เαℓ ૮ɦαɳɳεℓ .ೃ࿐',
+      nameid TEXT DEFAULT 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐',
       type TEXT DEFAULT 'Owner',
       link TEXT DEFAULT '',
       banner TEXT DEFAULT 'https://cdn.yuki-wabot.my.id/files/tCVD.jpeg',
       icon TEXT DEFAULT 'https://cdn.yuki-wabot.my.id/files/4U5V.jpeg',
       currency TEXT DEFAULT 'Yenes',
-      namebot TEXT DEFAULT 'Hasumi',
-      botname TEXT DEFAULT 'Hasumi Bot',
+      namebot TEXT DEFAULT 'ZeroTwo',
+      botname TEXT DEFAULT 'ᥫ᭡ 𝒁𝒆𝒓𝒐 𝑻𝒘𝒐 ᥫ᭡',
       owner TEXT DEFAULT ''
     )`);
   db.exec(`CREATE TABLE IF NOT EXISTS characters (id TEXT PRIMARY KEY, data TEXT)`);
@@ -512,6 +514,54 @@ export function setCreate(table, identifier, field, value) {
   return value;
 }
 
+let commandStatsReady = false;
+export function initCommandStats() {
+  if (commandStatsReady) return;
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS command_stats (
+      command TEXT PRIMARY KEY,
+      uses INTEGER DEFAULT 0,
+      successes INTEGER DEFAULT 0,
+      failures INTEGER DEFAULT 0,
+      last_used INTEGER DEFAULT 0
+    )
+  `);
+  // Limpieza: los usos reales son éxitos + fallos, y se borra lo que nunca se ejecutó
+  db.exec(`UPDATE command_stats SET uses = successes + failures`);
+  db.exec(`DELETE FROM command_stats WHERE successes + failures = 0`);
+  commandStatsReady = true;
+}
+
+// Ya no se usa: los usos se cuentan cuando el comando termina
+export function recordCommandStart() {}
+
+export function recordCommandResult(command, success = true) {
+  if (!command) return;
+  initCommandStats();
+
+  const field = success ? 'successes' : 'failures';
+
+  stmt(`
+    INSERT INTO command_stats
+      (command, uses, successes, failures, last_used)
+    VALUES (?, 1, ${success ? 1 : 0}, ${success ? 0 : 1}, ?)
+    ON CONFLICT(command) DO UPDATE SET
+      uses = uses + 1,
+      ${field} = ${field} + 1,
+      last_used = excluded.last_used
+  `).run(String(command).toLowerCase(), Date.now());
+}
+
+export function getCommandStats() {
+  initCommandStats();
+
+  return stmt(`
+    SELECT command, uses, successes, failures, last_used
+    FROM command_stats
+    ORDER BY uses DESC, successes DESC, command ASC
+  `).all();
+}
+
 export function clearCache(type, id) {
   if (type === undefined && id === undefined) { memCache.clear(); return true; }
   if (id) {
@@ -568,7 +618,7 @@ export function clearDB() {
 }
 
 
-export default { initDB, getUser, setUser, getChat, setChat, getChatUser, setChatUser, getSettings, setSettings, getCharacter, setCharacter, getStickersPack, setStickersPack, deletedb, setCreate, clearCache, clearDB, db, getDisplayName };
+export default { initDB, initCommandStats, recordCommandStart, recordCommandResult, getCommandStats, getUser, setUser, getChat, setChat, getChatUser, setChatUser, getSettings, setSettings, getCharacter, setCharacter, getStickersPack, setStickersPack, deletedb, setCreate, clearCache, clearDB, db, getDisplayName };
 
 export function getDisplayName(id, pushName = '') {
   const user = getUser(id);

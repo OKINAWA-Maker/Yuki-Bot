@@ -1,4 +1,5 @@
 import db from '#db';
+import { canalContextInfo } from '../../core/system/canalContext.js';
 export default {
   command: ['warn'],
   category: 'group',
@@ -6,13 +7,13 @@ export default {
   isAdmin: true,
   run: async ({ msg, sock, args, usedPrefix, command }) => {
     db.setCreate('chats', msg.chat, 'warnLimit', 3);
-    db.setCreate('chats', msg.chat, 'expulsar', 0);
+    db.setCreate('chats', msg.chat, 'expulsar', 1);
     let chat = db.getChat(msg.chat);
     const targetId = msg.mentionedJid?.[0] || msg.quoted?.sender || null;
     const reason = msg.mentionedJid?.length > 0 ? args.slice(1).join(' ') || 'Sin razón.' : args.slice(0).join(' ') || 'Sin razón.';
     try {
       if (!targetId) {
-        return msg.reply('《✧》 Debes mencionar o responder al usuario que deseas advertir.');
+        return msg.reply('*₊·✿* Debes *mencionar o responder* al *usuario* que deseas *advertir.*', { contextInfo: canalContextInfo });
       }
       db.setCreate('chat_users', [msg.chat, targetId], 'warnings', []);
       let user = db.getChatUser(msg.chat, targetId);
@@ -33,7 +34,7 @@ export default {
       }).join('\n');
       let message = `✐ Se ha añadido una advertencia a @${targetId.split('@')[0]}.\n✿ Advertencias totales \`(${total})\`:\n\n${warningList}`;
       const warnLimit = chat.warnLimit || 3;
-      const expulsar = chat.expulsar === 1;
+      const expulsar = chat.expulsar === 1 || chat.expulsar === true;
       if (total >= warnLimit && expulsar) {
         try {
           await sock.groupParticipantsUpdate(msg.chat, [targetId], 'remove');
@@ -45,9 +46,9 @@ export default {
       } else if (total >= warnLimit && !expulsar) {
         message += `\n\n> ❖ El usuario ha alcanzado el límite de advertencias.`;
       }
-      await sock.reply(msg.chat, message, msg, { mentions: [targetId] });
+      await sock.reply(msg.chat, message, msg, { mentions: [targetId], contextInfo: canalContextInfo });
     } catch (e) {
-      return msg.reply(`> An unexpected error occurred while executing command *${usedPrefix + command}*. Please try again or contact support if the issue persists.\n> [Error: *${e.message}*]`);
+      return msg.reply(`> An unexpected error occurred while executing command *${usedPrefix + command}*. Please try again or contact support if the issue persists.\n> [Error: *${e.message}*]`, { contextInfo: canalContextInfo });
     }
   },
 };

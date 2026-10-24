@@ -2,6 +2,7 @@ import "./settings.js";
 import main from '#main';
 import events from '#events';
 import makeWASocket, { Browsers, makeCacheableSignalKeyStore, useMultiFileAuthState, fetchLatestBaileysVersion, jidDecode, DisconnectReason } from 'baileys';
+import { handleCall } from './core/system/anticall.js';
 import pino from "pino";
 import qrcode from "qrcode-terminal";
 import chalk from "chalk";
@@ -37,15 +38,16 @@ function normalizePhone(input) {
 }
 
 const { say } = cfonts
-console.log(chalk.magentaBright('\n❀ Iniciando...'))
-  say('Yuki Suou', {
-  align: 'center',           
-  gradient: ['red', 'blue'] 
+console.log(chalk.gray('\n❀ Iniciando...'))
+say('ᥫ᭡ 𝒁𝒆𝒓𝒐 𝑻𝒘𝒐 ᥫ᭡', {
+  font: 'block',
+  align: 'center',
+  colors: ['gray', 'black']
 })
-  say('Made with love by Destroy', {
+say('Creado con cariño by Zev', {
   font: 'console',
   align: 'center',
-  gradient: ['blue', 'magenta']
+  colors: ['gray']
 })
 
 const botTypes = [
@@ -189,6 +191,18 @@ export async function startBot() {
   });
 
   global.sock = sock;
+  sock.ev.on('call', (calls) => handleCall(sock, calls).catch(() => {}));
+  const _origSend = sock.sendMessage.bind(sock);
+  sock.sendMessage = async (jid, content, opts) => {
+    const sent = await _origSend(jid, content, opts);
+    try {
+      if (sent?.key?.id && sent.message) {
+        msgStore.set(jid + ':' + sent.key.id, sent.message);
+        if (msgStore.size > 5000) msgStore.delete(msgStore.keys().next().value);
+      }
+    } catch {}
+    return sent;
+  };
   sock.ev.on("creds.update", saveCreds);
   sock.sendText = (jid, text, quoted = "", options) => sock.sendMessage(jid, { text, ...options }, { quoted });
   sock.decodeJid = (jid) => {

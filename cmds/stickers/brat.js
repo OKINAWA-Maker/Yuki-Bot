@@ -1,6 +1,7 @@
 import axios from 'axios';
 import fs from 'fs';
 import db from '#db';
+import { getStickerMetadata } from './stickerMetadata.js';
 
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -29,12 +30,8 @@ export default {
         return sock.reply(msg.chat, `《✧》 Por favor, responde a un mensaje o ingresa un texto para crear el Sticker.`, msg);
       }      
       await msg.react('🕒');      
-      let user = db.getUser(msg.sender);
-      const name = user.name || msg.sender.split('@')[0];
-      const hasMeta1 = user.metadatos ? String(user.metadatos).trim() : '';
-      const hasMeta2 = user.metadatos2 ? String(user.metadatos2).trim() : '';
-      let texto1 = hasMeta1 ? user.metadatos : 'Z3V BOT';
-      let texto2 = hasMeta1 ? (hasMeta2 ? user.metadatos2 : '') : `@${name}`;      
+      const botId = sock.user.id.split(':')[0] + '@s.whatsapp.net';
+      const { packname: texto1, author: texto2 } = await getStickerMetadata(msg, sock, botId);      
       const buffer = await fetchSticker(text);
       const tmpFile = `./tmp/brat-${Date.now()}.webp`;
       fs.writeFileSync(tmpFile, buffer);      

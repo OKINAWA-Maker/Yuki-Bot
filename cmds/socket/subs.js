@@ -367,8 +367,11 @@ export async function startSubBot(
             chatId,
             {
               text:
-                `✎ Has conectado un nuevo Sub-Bot de *Hasumi Bot*.\n\n` +
-                `《✧》 Tu sesión quedó guardada correctamente.`
+                `⿻ ㅤ ✿ ㅤ S𝗎𝖻 B𝗈ƚ ㅤ 性\n\n` +
+                `«₊· ✿ E𝗌ƚ⍺𝖽𝗈 » Conectado correctamente\n` +
+                `₊· ✤ Tı𝗉𝗈 » Sub Bot\n` +
+                `₊· ꕥ B𝗈ƚ » Hasumi Bot»\n\n` +
+                `«₊· ✥ Sᧉ𝗌ı𝗈́𝗇 » Tu sesión quedó guardada correctamente»`
             },
             {
               quoted: msg
@@ -521,16 +524,40 @@ export async function startSubBot(
               ?.join('-') ||
             codeGen;
 
-          const sentMsg =
-            await socks.client.sendMessage(
-              chatId,
-              {
-                text: caption
-              },
-              {
-                quoted: msg
-              }
-            );
+          let sentMsg;
+
+          try {
+            const profilePic =
+              await client.profilePictureUrl(
+                senderId,
+                'image'
+              );
+
+            sentMsg =
+              await socks.client.sendMessage(
+                chatId,
+                {
+                  image: {
+                    url: profilePic
+                  },
+                  caption
+                },
+                {
+                  quoted: msg
+                }
+              );
+          } catch {
+            sentMsg =
+              await socks.client.sendMessage(
+                chatId,
+                {
+                  text: caption
+                },
+                {
+                  quoted: msg
+                }
+              );
+          }
 
           const msgCode =
             await socks.client.sendMessage(
@@ -651,9 +678,10 @@ export default {
 
         return sock.reply(
           msg.chat,
-          `ꕥ Debes esperar *${msToTime(
+          `⿻ ㅤ ✿ ㅤ S𝗎𝖻 B𝗈ƚ ㅤ 性\n\n` +
+          `«₊· ꕥ C𝗈𝗈𝗅𝖽𝗈𝗐𝗇 » Debes esperar *${msToTime(
             remainingTime
-          )}* para volver a intentar vincular un Sub-Bot.`,
+          )}* para volver a intentar vincular un Sub-Bot»`,
           msg
         );
       }
@@ -715,7 +743,8 @@ export default {
       ) {
         return sock.reply(
           msg.chat,
-          '✐ No se han encontrado espacios disponibles para registrar un `Sub-Bot`.',
+          `⿻ ㅤ ✿ ㅤ S𝗎𝖻 B𝗈ƚ ㅤ 性\n\n` +
+          `«₊· ✐ E𝗌𝗉⍺𝖼ı𝗈𝗌 » No se han encontrado espacios disponibles para registrar un Sub-Bot»`,
           msg
         );
       }
@@ -729,7 +758,8 @@ export default {
       if (!phone) {
         return sock.reply(
           msg.chat,
-          '《✧》 No pude obtener tu número de WhatsApp.',
+          `⿻ ㅤ ✿ ㅤ S𝗎𝖻 B𝗈ƚ ㅤ 性\n\n` +
+          `«₊· ✥ N𝗎́𝗆ᧉꭇ𝗈 » No pude obtener tu número de WhatsApp»`,
           msg
         );
       }
@@ -750,7 +780,8 @@ export default {
       ) {
         return sock.reply(
           msg.chat,
-          '《✧》 Ya existe una sesión de Sub-Bot para tu número.',
+          `⿻ ㅤ ✿ ㅤ S𝗎𝖻 B𝗈ƚ ㅤ 性\n\n` +
+          `«₊· ✤ Sᧉ𝗌ı𝗈́𝗇 » Ya existe una sesión de Sub-Bot para tu número»`,
           msg
         );
       }
@@ -760,15 +791,22 @@ export default {
       ] = true;
 
       const caption =
-        `✿ *Hasumi Bot — Sub-Bot*\n\n` +
-        `《✧》 Vincula tu cuenta de WhatsApp usando el código.\n\n` +
-        `> ✥ Abre WhatsApp\n` +
-        `> ✥ Ve a *Dispositivos vinculados*\n` +
-        `> ✥ Pulsa *Vincular un dispositivo*\n` +
-        `> ✥ Selecciona *Vincular con el número de teléfono*\n\n` +
-        `ꕤ *Importante*\n` +
-        `> El código solo funciona en el número que solicitó la vinculación.\n\n` +
-        `> Esta cuenta será conectada como *Sub-Bot de Hasumi Bot*.`;
+        `⿻ ㅤ ✿ ㅤ S𝗎𝖻 B𝗈ƚ ㅤ 性\n\n` +
+        `«₊· ✿ E𝗌ƚ⍺𝖽𝗈 » Esperando vinculación\n` +
+        `₊· ✤ Tı𝗉𝗈 » Sub Bot\n` +
+        `₊· ꕥ B𝗈ƚ » Hasumi Bot»\n\n` +
+        `«₊· ✥ C𝗈́𝖽ı𝗀𝗈 » Aquí aparecerá tu código\n` +
+        `₊· ✿ N𝗎́𝗆ᧉꭇ𝗈 » ${phone}»\n\n` +
+        `ㅤ\n` +
+        `ㅤ    ⿻ ㅤ ✿ I𝗇𝗌ƚꭇ𝗎𝖼𝖼ı𝗈𝗇ᧉ𝗌 ㅤ 性\n\n` +
+        `«₊· ✿ A𝖻ꭇᧉ W𝗁⍺ƚ𝗌A𝗉𝗉\n` +
+        `₊· ✤ Vᧉ 𝗌𝗈 a Dispositivos vinculados\n` +
+        `₊· ꕥ P𝗎𝗅𝗌⍺ Vincular un dispositivo\n` +
+        `₊· ✥ E𝗅ı𝗀ᧉ Vincular con el número de teléfono»\n\n` +
+        `ㅤ\n` +
+        `ㅤ    ⿻ ㅤ ꕥ I𝗆𝗉𝗈ꭇƚ⍺𝗇ƚᧉ ㅤ 性\n\n` +
+        `«₊· ✽ El código solo funciona en el\n` +
+        `número que solicitó la vinculación»`;
 
       await startSubBot(
         msg,
@@ -797,7 +835,9 @@ export default {
 
       return sock.reply(
         msg.chat,
-        `《✧》 No se pudo iniciar la vinculación.\n\n${e?.message || e}`,
+        `⿻ ㅤ ✿ ㅤ S𝗎𝖻 B𝗈ƚ ㅤ 性\n\n` +
+        `«₊· ✥ Eꭇꭇ𝗈ꭇ » No se pudo iniciar la vinculación\n\n` +
+        `₊· ✿ Detalle » ${e?.message || e}»`,
         msg
       );
     }

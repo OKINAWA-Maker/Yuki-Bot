@@ -99,9 +99,26 @@ export default {
       const sharesData = JSON.parse(fs.readFileSync(shares))
       const videos = sharesData.nsfw[currentCommand]
       const randomVideo = videos[Math.floor(Math.random() * videos.length)];
-      await sock.sendMessage(msg.chat, { video: { url: randomVideo }, gifPlayback: true, caption, mentions: [who, msg.sender] }, { quoted: msg });
+      let enviado = false;
+      let ultimoError;
+      for (const url of [randomVideo, ...[...videos].sort(() => Math.random() - 0.5).slice(0, 3)]) {
+        try {
+          await sock.sendMessage(msg.chat, { video: { url }, gifPlayback: true, caption, mentions: [who, msg.sender] }, { quoted: msg });
+          enviado = true;
+          break;
+        } catch (e) {
+          ultimoError = e;
+        }
+      }
+      if (!enviado) throw ultimoError;
     } catch (e) {
       await msg.reply(`> An unexpected error occurred while executing command *${usedPrefix + command}*. Please try again or contact support if the issue persists.\n> [Error: *${e.message}*]`);
     }
   }
 };
+
+export const menuEntries = Object.keys(captions).map((k) => ({
+  command: (alias[k] || [k]).slice(0, 3),
+  description: 'Reacción NSFW (+18) con otro usuario',
+  usage: '<mention>',
+}));

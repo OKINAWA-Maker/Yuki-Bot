@@ -8,7 +8,7 @@ export default {
   category: 'downloads',
   description: 'Descargar un archivo de MediaFire.',
   run: async ({ msg, sock, args, usedPrefix, command, text }) => {
-    if (!text) return msg.reply('《✧》 Por favor, ingresa el enlace de Mediafire.')
+    if (!text) return sock.sendMessage(msg.chat, { text: '*₊·✿* Ingresa el *link* de *Mediafire* que quieras *descargar*.', contextInfo: { isForwarded: true, forwardedNewsletterMessageInfo: { newsletterJid: '120363426952208607@newsletter', serverMessageId: '0', newsletterName: 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐' } } }, { quoted: msg })
     try {
       if (!/^https?:\/\/(www\.)?mediafire\.com\/.+/i.test(text)) {
         return msg.reply('《✧》 Por favor, ingresa un enlace válido de Mediafire.')
