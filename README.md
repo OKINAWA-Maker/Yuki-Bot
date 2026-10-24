@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://iili.io/qpPn1K7.gif" alt="YukiBot-MD" width="75%">
+  <img src="https://iili.io/qpPn1K7.gif" alt="Zero" width="75%">
 </p>
 
 <p align="center">
@@ -34,11 +34,11 @@ apt update && apt upgrade && pkg install -y git nodejs ffmpeg imagemagick
 ```
 
 ```bash
-git clone https://github.com/OKINAWA-Maker/Yuki-Bot.git YukiBot-MD
+git clone https://github.com/OKINAWA-Maker/Yuki-Bot.git Zero
 ```
 
 ```bash
-cd YukiBot-MD
+cd Zero
 ```
 
 ```bash
@@ -56,7 +56,7 @@ npm start
 Si cerraste Termux o reiniciaste tu dispositivo:
 
 ```bash
-cd ~/YukiBot-MD
+cd ~/Zero
 npm start
 ```
 
@@ -67,7 +67,7 @@ npm start
 Si necesitas vincular el bot nuevamente, detén la ejecución y ejecuta:
 
 ```bash
-cd ~/YukiBot-MD
+cd ~/Zero
 rm -rf Sessions/Owner
 npm start
 ```
