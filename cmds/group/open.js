@@ -1,23 +1,24 @@
+import { estaCerrado, marcar } from '../../lib/grupoEstado.js';
+
 export default {
   command: ['open', 'abrir'],
   category: 'group',
   description: 'Abrir el grupo para que todos puedan enviar mensajes.',
   isAdmin: true,
   botAdmin: true,
-  run: async ({ msg, sock, args, usedPrefix, command }) => {
+  run: async ({ msg, sock, args, usedPrefix, command, groupMetadata }) => {
     try {
       const timeout = args[0] ? msParser(args[0]) : 0;
       if (args[0] && !timeout) {
         return sock.reply(msg.chat, 'Formato inválido. Usa por ejemplo: 10s, 5m, 2h, 1d', msg);
       }
-
-      // 🔧 FIX: ya no pre-chequeamos groupMetadata().announce para decidir si
-      // avisar "ya está abierto". Ese valor puede venir de un caché que no se
-      // actualiza justo después de un groupSettingUpdate anterior, y terminaba
-      // mostrando el estado viejo. Aplicar la acción directamente es seguro:
-      // WhatsApp no da error si ya estaba en ese estado.
       const applyAction = async () => {
+        const cerrado = await estaCerrado(sock, msg.chat, groupMetadata);
+        if (cerrado === false) {
+          return sock.reply(msg.chat, `ꕥ El grupo ya estaba abierto.`, msg);
+        }
         await sock.groupSettingUpdate(msg.chat, 'not_announcement');
+        marcar(msg.chat, false);
         return sock.reply(msg.chat, `✿ El grupo ha sido abierto correctamente.`, msg);
       };
 

@@ -1,20 +1,24 @@
+import { estaCerrado, marcar } from '../../lib/grupoEstado.js';
+
 export default {
   command: ['close', 'cerrar'],
   category: 'group',
   description: 'Cerrar el grupo para que solo admins puedan enviar mensajes.',
   isAdmin: true,
   botAdmin: true,
-  run: async ({ msg, sock, args, usedPrefix, command }) => {
+  run: async ({ msg, sock, args, usedPrefix, command, groupMetadata }) => {
     try {
       const timeout = args[0] ? msParser(args[0]) : 0;
       if (args[0] && !timeout) {
         return sock.reply(msg.chat, 'Formato inválido. Usa por ejemplo: 10s, 5m, 2h, 1d', msg);
       }
-
-      // 🔧 FIX: mismo cambio que en open.js — no confiamos en el caché de
-      // groupMetadata().announce para el aviso, solo aplicamos la acción.
       const applyAction = async () => {
+        const cerrado = await estaCerrado(sock, msg.chat, groupMetadata);
+        if (cerrado === true) {
+          return sock.reply(msg.chat, `ꕥ El grupo ya estaba cerrado.`, msg);
+        }
         await sock.groupSettingUpdate(msg.chat, 'announcement');
+        marcar(msg.chat, true);
         return sock.reply(msg.chat, `✿ El grupo ha sido cerrado correctamente.`, msg);
       };
 
