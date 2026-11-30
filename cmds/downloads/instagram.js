@@ -1,73 +1,62 @@
-import fetch from 'node-fetch'
+import axios from "axios"
 
-export default {
-  command: ['instagram', 'ig', 'reel'],
-  category: 'downloads',
-  description: 'Descargar un reel de Instagram.',
-  run: async ({ msg, sock, args, usedPrefix, command }) => {
-    if (!args[0]) {
-      return sock.sendMessage(msg.chat, { text: '*₊·✿* Ingresa el *link* de *Instagram* que quieras *descargar*.', contextInfo: { isForwarded: true, forwardedNewsletterMessageInfo: { newsletterJid: '120363426952208607@newsletter', serverMessageId: '0', newsletterName: 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐' } } }, { quoted: msg })
-    }
-    if (!args[0].match(/instagram\.com\/(p|reel|share|tv|stories)\//)) {
-      return msg.reply('《✧》 El enlace no parece *válido*. Asegúrate de que sea de *Instagram*.')
-    }
-    try {
-      const data = await getInstagramMedia(args[0])
-      if (!data) return msg.reply('《✧》 No se pudo obtener el contenido.')
-      const caption = `ㅤ۟∩　ׅ　★ ໌　ׅ　🅘𝖦 🅓ownload　ׄᰙ\n\n${data.title ? `𖣣ֶㅤ֯⌗ ❀  ⬭ *Usuario* › ${data.title}\n` : ''}${data.caption ? `𖣣ֶㅤ֯⌗ ❀  ⬭ *Descripción* › ${data.caption}\n` : ''}${data.like ? `𖣣ֶㅤ֯⌗ ❀  ⬭ *Likes* › ${data.like}\n` : ''}${data.views ? `𖣣ֶㅤ֯⌗ ❀  ⬭ *Vistas* › ${data.views}\n` : ''}${data.duration ? `𖣣ֶㅤ֯⌗ ❀  ⬭ *Duración* › ${data.duration}\n` : ''}${data.format ? `𖣣ֶㅤ֯⌗ ❀  ⬭ *Formato* › ${data.format}\n` : ''}𖣣ֶㅤ֯⌗ ❀  ⬭ *Enlace* › ${args[0]}`
-      if (data.type === 'video') {
-        await sock.sendMessage(msg.chat, { video: { url: data.url }, caption, mimetype: 'video/mp4', fileName: 'ig.mp4' }, { quoted: msg })
-      } else if (data.type === 'image') {
-        await sock.sendMessage(msg.chat, { image: { url: data.url }, caption }, { quoted: msg })
-      } else {
-        throw new Error('Contenido no soportado.')
-      }
-    } catch (e) {
-      await msg.reply(`> An unexpected error occurred while executing command *${usedPrefix + command}*. Please try again or contact support if the issue persists.\n> [Error: *${e.message}*]`)
-    }
-  }
+const H = 'http://127.0.0.1:3100'
+const K = 'hasumibot'
+
+async function hasumiMedia(url) {
+  try {
+    const r = await axios.get(`${H}/media`, { params: { query: url, key: K }, responseType: 'arraybuffer', timeout: 150000, maxContentLength: Infinity, maxBodyLength: Infinity })
+    const b = Buffer.from(r.data)
+    return b.length > 10000 ? b : null
+  } catch (e) { console.error('[ig hasumi]', e.message); return null }
+}
+async function hasumiInfo(url) {
+  try {
+    const r = await axios.get(`${H}/info`, { params: { query: url, key: K }, timeout: 40000 })
+    return r.data?.status ? r.data.result : null
+  } catch { return null }
 }
 
-async function getInstagramMedia(url) {
-  const apis = [
-    { endpoint: `${global.APIs.yuki.url}/dl/instagram?url=${encodeURIComponent(url)}&key=${global.APIs.yuki.key}`, extractor: (res) => {
-        if (!res.status || !res.data || !res.data.length) return null
-        const media = res.data[0]
-        if (!media?.url) return null
-        return { type: 'video', title: null, caption: null, resolution: null, format: 'mp4', url: media.url, thumbnail: media.thumbnail || null }
-      }
-    },
-    { endpoint: `${global.APIs.ootaizumi.url}/downloader/instagram/v1?url=${encodeURIComponent(url)}`, extractor: (res) => {
-        if (!res.status || !res.result?.media?.length) return null
-        const media = res.result.media[0]
-        if (!media?.url) return null
-        return { type: media.isVideo ? 'video' : 'image', title: res.result.metadata?.author || null, caption: null, like: res.result.metadata?.like === -1 ? null : res.result.metadata?.like, views: res.result.metadata?.views || null, duration: res.result.metadata?.duration ? `${Math.round(res.result.metadata.duration)}s` : null, resolution: null, format: media.isVideo ? 'mp4' : 'jpg', url: media.url, thumbnail: res.result.ppc || null }
-      }
-    },
-    { endpoint: `${global.APIs.delirius.url}/download/instagram?url=${encodeURIComponent(url)}`, extractor: (res) => {
-        if (!res.status || !res.data || !res.data.length) return null
-        const media = res.data[0]
-        if (!media?.url) return null
-        return { type: media.type || (media.url.includes('.mp4') ? 'video' : 'image'), title: null, caption: null, resolution: null, format: media.type === 'video' ? 'mp4' : 'jpg', url: media.url }
-      }
-    },
-    { endpoint: `${global.APIs.zenzxz.url}/download/instagram?url=${encodeURIComponent(url)}`, extractor: (res) => {
-        if (!res.status || !res.result) return null
-        if (!res.result.url) return null
-        return { type: res.result.is_video ? 'video' : 'image', title: res.result.username || null, caption: res.result.caption || null, resolution: null, format: res.result.is_video ? 'mp4' : 'jpg', url: res.result.url, thumbnail: res.result.thumbnail || null }
-      }
-    }
-  ]
+const deco = (url, info) =>
+  `ㅤ۟∩　ׅ　★ ໌　ׅ　🅘𝗇𝗌𝗍𝖺𝗀𝗋𝖺𝗆 🅓ownload　ᰙ\n\n` +
+  `𖣣ֶㅤ֯⌗ ✿ ⬭ Título: ${String(info?.title || 'Instagram').slice(0, 100)}\n` +
+  `𖣣ֶㅤ֯⌗ ★ ⬭ Autor: ${info?.uploader || info?.uploader_id || 'Desconocido'}\n` +
+  `𖣣ֶㅤ֯⌗ ♡ ⬭ Likes: ${(info?.likes || 0).toLocaleString()}\n` +
+  `𖣣ֶㅤ֯⌗ ꕥ ⬭ Comentarios: ${(info?.comments || 0).toLocaleString()}\n` +
+  `𖣣ֶㅤ֯⌗ ❍ ⬭ Enlace: ${url}`
 
-  for (const { endpoint, extractor } of apis) {
-    try {
-      const res = await fetch(endpoint).then(r => r.json())
-      const result = extractor(res)
-      if (result) return result
-    } catch (error) {
-      continue
+export default {
+  command: ["instagram", "ig", "reel"],
+  description: "Descarga videos y fotos de Instagram.",
+  category: "downloader",
+
+  run: async ({ msg, sock, args }) => {
+    if (!args.length) return msg.reply("✎ Ingrese uno o varios enlaces de *Instagram*.")
+    const urls = args.filter(arg => arg.match(/instagram\.com\/(p|reel|share|tv)\//))
+    if (!urls.length) return msg.reply("✿ El enlace no parece *válido*.")
+
+    for (const url of urls.slice(0, 10)) {
+      try {
+        // 1) Hasumi
+        const [buf, info] = await Promise.all([hasumiMedia(url), hasumiInfo(url)])
+        if (buf) {
+          await sock.sendMessage(msg.chat, { video: buf, mimetype: "video/mp4", fileName: "instagram.mp4", caption: deco(url, info) }, { quoted: msg })
+          continue
+        }
+
+        // 2) Respaldo: alya
+        const { data } = await axios.get(`${api.url}/dl/instagram?url=${encodeURIComponent(url)}&key=${api.key}`)
+        if (!data.status || !data.data?.dl) {
+          console.log("IG: API sin datos ->", JSON.stringify(data))
+          await sock.reply(msg.chat, "✿ No se pudo obtener el contenido.", msg)
+          continue
+        }
+        const archivo = await axios.get(data.data.dl, { responseType: "arraybuffer" })
+        await sock.sendMessage(msg.chat, { video: archivo.data, mimetype: "video/mp4", fileName: "instagram.mp4", caption: deco(url, null) }, { quoted: msg })
+      } catch (e) {
+        console.log("IG-ERROR:", e?.response?.data || e?.message || e)
+        await sock.reply(msg.chat, "✿ Ocurrió un problema al procesar el enlace.", msg)
+      }
     }
-    await new Promise(r => setTimeout(r, 500))
   }
-  return null
 }

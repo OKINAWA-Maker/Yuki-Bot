@@ -13,7 +13,7 @@ export default {
       const rows = db.getChatUser(null) || [];
       const owned = new Map();
       for (const r of rows) {
-        const list = Array.isArray(r.characters) ? r.characters : [];
+        let list = r.characters; if (typeof list === 'string') { try { list = JSON.parse(list); } catch { list = []; } } if (Array.isArray(list) === false) list = [];
         if (!owned.has(r.user_id)) owned.set(r.user_id, new Set());
         const set = owned.get(r.user_id);
         for (const c of list) set.add(typeof c === 'object' && c !== null ? c.id : c);

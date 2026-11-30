@@ -1,6 +1,6 @@
 import db from '#db';
 export default {
-  command: ['rt', 'roulette', 'ruleta'],
+  command: ['rt', 'roulette'],
   category: 'economy',
   description: 'Apostar coins en una ruleta.',
   run: async ({ msg, sock, args, usedPrefix, text }) => {

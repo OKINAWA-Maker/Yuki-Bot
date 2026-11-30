@@ -1,5 +1,6 @@
 export default {
   command: ['ping', 'p'],
+  description: "Muestra la velocidad de respuesta del bot.",
   category: 'main',
 
   run: async ({ msg, sock }) => {

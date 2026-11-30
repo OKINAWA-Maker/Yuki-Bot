@@ -35,17 +35,18 @@ async function gifToMp4(buffer) {
 // Descarga el archivo aquí mismo; si el link está roto, prueba con otro
 async function getMedia(id) {
   const [, , src, key] = I[id];
-  for (let i = 0; i < 3; i++) {
+  let last = 'sin respuesta';
+  for (let i = 0; i < 4; i++) {
     try {
-      const url = await getUrl(src, key);
+      const url = await getUrl(src === 'danbooru' && i % 2 === 0 ? 'r34img' : src, key);
       const file = await fetch(url, { headers: { 'User-Agent': 'YukiBot/1.0' }, signal: AbortSignal.timeout(25000) });
-      if (!file.ok) continue;
+      if (!file.ok) { last = 'descarga HTTP ' + file.status; continue; }
       const type = file.headers.get('content-type') || '';
       if (!type.startsWith('image/') && !type.startsWith('video/')) continue;
       return { buffer: Buffer.from(await file.arrayBuffer()), type };
-    } catch {}
+    } catch (e) { last = e.message; }
   }
-  throw new Error('No pude conseguir un archivo que cargue, intenta de nuevo');
+  throw new Error('No pude conseguir un archivo que cargue (' + last + ')');
 }
 
 export default {

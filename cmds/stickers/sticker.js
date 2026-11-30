@@ -71,7 +71,7 @@ export default {
         const vf = buildFFmpegFilters(effects);
         let args = [];
         if (isVideo) {
-          args = ['-y', '-i', inputPath, '-vf', vf, '-an', '-fps_mode', 'passthrough', '-c:v', 'libwebp_anim', '-preset', 'picture', '-compression_level', '6', '-q:v', '70', '-loop', '0', outputPath];
+          args = ['-y', '-i', inputPath, '-t', '7', '-vf', `fps=15,${vf}`, '-an', '-c:v', 'libwebp_anim', '-preset', 'picture', '-compression_level', '6', '-q:v', '55', '-loop', '0', outputPath];
         } else {
           args = ['-y', '-i', inputPath, '-vf', vf, '-an', '-fps_mode', 'passthrough', '-c:v', 'libwebp_anim', '-preset', 'picture', '-compression_level', '6', '-q:v', '70', '-loop', '0', outputPath];
         }
@@ -123,8 +123,9 @@ export default {
           fs.unlinkSync(inputPath);
         }
       } else if (/video/.test(mime)) {
-        if ((quoted.msg || quoted).seconds > 20) {
-          return msg.reply('《✧》 El video no puede ser muy largo');
+        const duration = Number((quoted.msg || quoted).seconds || 0);
+        if (duration > 7) {
+          return msg.reply('《✧》 El video no puede durar más de 7 segundos');
         }        
         let buffer = await quoted.download();
         const inputPath = `./tmp/video-${Date.now()}.mp4`;

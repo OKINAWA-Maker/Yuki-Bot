@@ -1,7 +1,7 @@
 export default {
   command: ['delete', 'del'],
   category: 'group',
-  description: 'Eliminar un mensaje del grupo.',
+  description: 'Eliminar un mensaje y el comando de borrado.',
   isAdmin: true,
   botAdmin: true,
 
@@ -12,15 +12,7 @@ export default {
       await sock.sendMessage(
         msg.chat,
         {
-          text: '*₊·✿* *Responde* al *mensaje* que deseas *eliminar.*',
-          contextInfo: {
-            isForwarded: true,
-            forwardedNewsletterMessageInfo: {
-              newsletterJid: '120363426952208607@newsletter',
-              serverMessageId: '0',
-              newsletterName: 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐'
-            }
-          }
+          text: '*₊·✿* Responde al mensaje que deseas eliminar.'
         },
         { quoted: msg }
       );
@@ -28,9 +20,20 @@ export default {
     }
 
     try {
+      // Eliminar el mensaje citado
       await sock.sendMessage(msg.chat, {
         delete: msg.quoted.key
       });
-    } catch {}
+
+      // Eliminar el mensaje .del o .delete
+      if (msg.key) {
+        await sock.sendMessage(msg.chat, {
+          delete: msg.key
+        });
+      }
+
+    } catch (error) {
+      console.error('Error al eliminar mensajes:', error);
+    }
   }
 };

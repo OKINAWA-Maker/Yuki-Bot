@@ -97,10 +97,6 @@ export default async (sock, msg) => {
     }
   }
 
-  if (!msg.isGroup) {
-    console.log(chalk.bold.blue(`╭────────────────────────────···\n│ ${chalk.cyan('Bot')}: ${gradient('lime', 'green')(botJid)}\n│ ${chalk.bold.yellow('Fecha')}: ${gradient('orange', 'yellow')(moment().format('DD/MM/YY HH:mm:ss'))}\n│ ${chalk.bold.blueBright('Usuario')}: ${gradient('cyan', 'blue')(pushname)}\n│ ${chalk.bold.magentaBright('Remitente')}: ${gradient('deepskyblue', 'darkorchid')(sender)}\n│ ${chalk.bold.green('Privado')}: ${gradient('pink', 'magenta')('Chat Privado')}\n│ ${chalk.bold.cyan('Mensaje')}: ${chalk.gray(msg.text || '(sin texto)')}\n╰────────────────────────────···\n`));
-  }
-
   if (!match) return;
   if (msg.isCommands) return;
   let usedPrefix = (match[0] || [])[0] || '';
@@ -219,6 +215,18 @@ export default async (sock, msg) => {
     );
   }
   {
+    // __ruletaBlock: muteados de la ruleta, sin excepciones
+    {
+      const __r = global.__ruletaMute?.[msg.chat]?.[String(msg.sender || '').split('@')[0].split(':')[0]];
+      if (msg.isGroup && __r && Date.now() < __r) return;
+    }
+    // __muteBlock: ignora en silencio a los muteados (hasta unmute)
+    {
+      let __datos = global.__muteados;
+      if (!__datos) { try { __datos = JSON.parse(fs.readFileSync('./core/system/muteados.json', 'utf8')); } catch { __datos = {}; } }
+      const __n = String(msg.sender || '').split('@')[0].split(':')[0];
+      if (msg.isGroup && __datos[msg.chat]?.[__n] && !isOwner && !isROwner && !isAdmins) return;
+    }
     const __mt = leer();
     const __cmd = String(command).toLowerCase();
     if (__mt.activo && !(isOwner || esOwner(msg.sender)) && !(puedeAdministrar(msg.sender) && [...ALIASES, ...OFF].includes(__cmd))) {

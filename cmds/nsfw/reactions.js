@@ -1,6 +1,7 @@
 import fetch from 'node-fetch';
 import fs from 'fs';
 import db from '#db';
+import { esOwner, MSG_OWNER } from '../../lib/nsfwOwner.js';
 
 const captions = {      
   anal: (from, to) => from === to ? 'se la metió en el ano.' : 'se la metió en el ano a',
@@ -88,6 +89,7 @@ export default {
     const currentCommand = Object.keys(alias).find(key => alias[key].includes(command)) || command;
     if (!captions[currentCommand]) return;
     const who = msg.mentionedJid?.[0] || msg.quoted?.sender || msg.sender;
+    if (who !== msg.sender && await esOwner(sock, msg.chat, who)) return msg.reply(MSG_OWNER);
     const from = db.getUser(msg.sender);
     const fromName = from?.name || '@'+msg.sender.split('@')[0];    
     const to = db.getUser(who);

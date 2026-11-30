@@ -238,11 +238,8 @@ export default {
         }
       }
 
-      let message
-      const menuVideo = './zero-two-pinterest.mp4'
-      message = {
-        video: fs.readFileSync(menuVideo),
-        gifPlayback: true,
+      let message = {
+        image: fs.readFileSync('./hasumi.jpg'),
         caption: menu.trim(),
         contextInfo
       }

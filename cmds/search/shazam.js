@@ -1,142 +1,115 @@
-import axios from 'axios'
+import fetch from 'node-fetch'
 import FormData from 'form-data'
-import fs from 'fs/promises'
-import path from 'path'
-import os from 'os'
-
-const API_TOKEN = '9bc3a6f6deec6191242d26aa43c7f955'
 
 export default {
   command: ['shazam', 'whatmusic', 'identificar'],
   category: 'search',
   description: 'Identificar una canción desde audio o video.',
 
-  run: async ({ msg, sock, usedPrefix, command }) => {
-    let file = null
-
+  run: async ({ msg, sock }) => {
     try {
-      const quoted = msg.quoted
+      const q = msg.quoted ? msg.quoted : msg
+      const mime = q.mimetype || q.msg?.mimetype || ''
 
-      if (!quoted) {
+      if (!mime) {
         return msg.reply(
-          '《✧》Responde a un audio o video para identificar la canción.'
+          '✐ Responde a un audio o video usando el comando.'
         )
       }
 
-      const type = quoted.type
-
-      if (
-        ![
-          'audioMessage',
-          'videoMessage',
-          'documentMessage'
-        ].includes(type)
-      ) {
-        return msg.reply(
-          '《✧》El mensaje citado debe contener un audio o video.'
-        )
+      if (!/audio|video/.test(mime)) {
+        return msg.reply('✎ Solo se admiten audios o videos')
       }
 
-      const buffer = await quoted.download()
+      const media = await q.download()
 
-      if (!buffer) {
-        throw new Error('No se pudo descargar el archivo.')
+      if (!media) {
+        return msg.reply('✎ No se pudo descargar el archivo')
       }
 
-      file = path.join(
-        os.tmpdir(),
-        `music-${Date.now()}.mp3`
-      )
+      const url = await uploadToUguu(media, mime)
 
-      await fs.writeFile(file, buffer)
-
-      const form = new FormData()
-
-      form.append('api_token', API_TOKEN)
-      form.append('return', 'apple_music,spotify')
-
-      form.append(
-        'file',
-        await fs.readFile(file),
-        {
-          filename: 'audio.mp3'
-        }
-      )
-
-      const { data } = await axios.post(
-        'https://api.audd.io/',
-        form,
-        {
-          headers: form.getHeaders()
-        }
-      )
-
-      if (
-        !data ||
-        data.status !== 'success' ||
-        !data.result
-      ) {
-        return msg.reply(
-          '《✧》No pude identificar la canción.'
-        )
+      if (!url) {
+        return msg.reply('✎ Error al subir el archivo')
       }
 
-      const song = data.result
+      const apiUrl = `${api.url}/tools/whatmusic?url=${encodeURIComponent(url)}&key=${api.key}`
 
-      const title = song.title || 'Desconocido'
-      const artist = song.artist || 'Desconocido'
-      const album = song.album || 'Desconocido'
+      const res = await fetch(apiUrl)
+      const json = await res.json()
 
-      const image =
-        song.spotify?.album?.images?.[0]?.url ||
-        song.apple_music?.artwork?.url
-          ?.replace('{w}', '500')
-          ?.replace('{h}', '500') ||
-        null
+      if (!json || json.status === false || !json.data?.length) {
+        return msg.reply('✎ No se pudo reconocer la canción')
+      }
 
-      const url =
-        song.song_link ||
-        song.spotify?.external_urls?.spotify ||
-        'No disponible'
+      const data = json.data[0]
 
-      const text = `*「✿」Shazam*
+      const title = data.title || 'Desconocido'
+      const artist = data.artist || 'Desconocido'
+      const album = data.album || 'No disponible'
+      const genre = data.genres || 'No disponible'
+      const duration = data.duration || 'No disponible'
+      const release = data.release_date || 'No disponible'
 
-❖ Canción › *${title}*
-✦ Artista › *${artist}*
-✿ Álbum › *${album}*
-➜ Fuente › *AudD*
-➜ Enlace › ${url}`
+      const links = Array.isArray(data.url)
+        ? data.url.map(u => `- ${u}`).join('\n')
+        : ''
 
-      if (image) {
+      const caption =
+`ㅤ۟∩　ׅ　★ ໌　ׅ　🅢𝗁𝖺𝗓𝖺𝗆　ׄᰙ
+
+𖣣ֶㅤ֯⌗ ☄︎ ⬭ *Título ::* ${title}
+𖣣ֶㅤ֯⌗ ❖ ⬭ *Artista ::* ${artist}
+𖣣ֶㅤ֯⌗ ★ ⬭ *Álbum ::* ${album}
+𖣣ֶㅤ֯⌗ ♡ ⬭ *Género ::* ${genre}
+𖣣ֶㅤ֯⌗ ❀ ⬭ *Duración ::* ${duration}
+𖣣ֶㅤ֯⌗ ❑ ⬭ *Lanzamiento ::* ${release}
+
+> ➥ *Links*
+${links}`
+
+      if (data.image) {
         await sock.sendMessage(
           msg.chat,
           {
-            image: {
-              url: image
-            },
-            caption: text
+            image: { url: data.image },
+            caption
           },
-          {
-            quoted: msg
-          }
+          { quoted: msg }
         )
       } else {
-        await msg.reply(text)
+        await msg.reply(caption)
       }
 
     } catch (e) {
       console.error(e)
-
-      await msg.reply(
-        `> Error ejecutando *${usedPrefix + command}*.\n> ${e.message}`
-      )
-
-    } finally {
-      if (file) {
-        try {
-          await fs.unlink(file)
-        } catch {}
-      }
+      await msg.reply(msgglobal)
     }
+  }
+}
+
+async function uploadToUguu(buffer, mime) {
+  try {
+    const ext = mime.includes('video')
+      ? 'mp4'
+      : mime.includes('audio')
+        ? 'mp3'
+        : 'bin'
+
+    const body = new FormData()
+    body.append('files[]', buffer, `file.${ext}`)
+
+    const res = await fetch('https://uguu.se/upload.php', {
+      method: 'POST',
+      body,
+      headers: body.getHeaders()
+    })
+
+    const json = await res.json()
+    return json.files?.[0]?.url || null
+
+  } catch (e) {
+    console.error(e)
+    return null
   }
 }

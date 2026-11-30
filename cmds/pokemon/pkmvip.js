@@ -21,7 +21,13 @@ export default {
   description: 'Captura premium de un tipo a elegir (cada hora).',
   run: async ({ msg, sock, args, usedPrefix, command, isOwner }) => {
     if (msg.isGroup && !isEnabled(msg.chat)) return msg.reply(offText(usedPrefix));
-    if (!isOwner && !isPremium(msg.sender)) {
+    const user = getUserData(msg.sender);
+    // 🎄 Pase navideño de 4 minutos (se gana con un Pokémon navideño en .pokemon)
+    const pass = !!(user.vipPass && user.vipPass.until > Date.now());
+    const caducado = !!user.vipPass && !pass;
+    if (caducado) { delete user.vipPass; save(); }
+    if (!isOwner && !isPremium(msg.sender) && !pass) {
+      if (caducado) return msg.reply(`ꕥ Tu pase navideño de *${usedPrefix}pkmvip* ya caducó. 🎄`);
       return noPremium(sock, msg, usedPrefix);
     }
     const t = norm(args[0]);
@@ -29,11 +35,10 @@ export default {
     if (!en) {
       return msg.reply(`❀ Elige un tipo.\n> Ejemplo » *${usedPrefix + command} fuego*\n> Tipos » ${Object.keys(TYPES).join(', ')}`);
     }
-    const user = getUserData(msg.sender);
-    const left = (user.lastVip || 0) + COOLDOWN - Date.now();
+    const left = pass ? 0 : (user.lastVip || 0) + COOLDOWN - Date.now();
     if (left > 0) return msg.reply(`ꕥ Debes esperar *${Math.ceil(left / 60000)} min* para otra captura premium.`);
     const prev = user.lastVip || 0;
-    user.lastVip = Date.now();
+    if (!pass) user.lastVip = Date.now();
     try {
       const owned = new Set(user.pokemon.map((x) => x.id));
       const ids = (await idsOfType(en)).filter((id) => !owned.has(id));
@@ -49,9 +54,10 @@ export default {
       }
       if (!p) p = await getPokemon(pick());
       const shiny = p.shinyImage ? Math.random() < 0.05 : false;
-      const caption = card(p, { title: '¡Captura premium!', shiny, level: 1 }) + `\n\n> ⌦ Ya tienes *${user.pokemon.length + 1}* Pokémon.`;
+      const caption = card(p, { title: pass ? '🎄 ¡Captura premium navideña!' : '¡Captura premium!', shiny, level: 1 }) + `\n\n> ⌦ Ya tienes *${user.pokemon.length + 1}* Pokémon.`;
       await sock.sendMessage(msg.chat, { image: { url: imageOf(p, shiny) }, caption }, { quoted: msg });
       user.pokemon.push({ uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), id: p.id, name: p.name, level: 1, xp: 0, shiny, at: Date.now() });
+      if (pass) delete user.vipPass; // el pase se gasta al usarlo
       save();
     } catch (e) {
       user.lastVip = prev;

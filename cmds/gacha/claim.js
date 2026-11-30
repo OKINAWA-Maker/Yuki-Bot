@@ -26,7 +26,7 @@ export default {
       let user = db.getChatUser(msg.chat, msg.sender);
       const me = user;
       const now = Date.now();
-      const claimCooldown = 30 * 60 * 1000;
+      const claimCooldown = 0;
       if (me.lastClaim && now < me.lastClaim) {
         const remaining = Math.ceil((me.lastClaim - now) / 1000);
         const minutes = Math.floor(remaining / 60);

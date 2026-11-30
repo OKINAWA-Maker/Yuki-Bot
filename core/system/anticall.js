@@ -3,6 +3,7 @@ import path from 'path'
 
 const FILE = path.join(process.cwd(), 'storage', 'anticall.json')
 const seen = new Set()
+const seenAll = new Set()
 const base = (j) => String(j || '').split(':')[0].split('@')[0]
 
 function load() {
@@ -20,7 +21,22 @@ export function setAnticall(chat, value) {
 export async function handleCall(sock, calls) {
   console.log('[anticall] evento:', JSON.stringify(calls))
   for (const call of calls || []) {
-    if (call.status !== 'offer' || !call.isGroup || !call.groupJid) continue
+    if (call.status !== 'offer') continue
+
+    // MODO GLOBAL (.anticall on por privado): rechaza CUALQUIER llamada al bot
+    if (!seenAll.has(call.id)) {
+      seenAll.add(call.id)
+      if (seenAll.size > 200) seenAll.delete(seenAll.values().next().value)
+      if (isAnticall('priv:' + base(sock.user?.id))) {
+        await sock.rejectCall(call.id, call.from).catch(() => {})
+        console.log('[anticall] llamada rechazada de', call.from, call.isGroup ? '(grupo)' : '(privada)')
+        if (!call.isGroup && !call.groupJid) {
+        }
+      }
+    }
+
+    // MODO GRUPO (.anticall on en el grupo): expulsa a quien llame
+    if (!call.isGroup || !call.groupJid) continue
     if (seen.has(call.id)) continue
     seen.add(call.id)
     if (seen.size > 200) seen.delete(seen.values().next().value)

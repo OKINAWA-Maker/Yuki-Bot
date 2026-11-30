@@ -5,6 +5,7 @@ import { execFile } from 'child_process';
 import { promisify } from 'util';
 import fetch from 'node-fetch';
 import db from '#db';
+import { esOwner, MSG_OWNER } from '../../lib/nsfwOwner.js';
 
 const run = promisify(execFile);
 const symbols = ['(⁠◠⁠‿⁠◕⁠)', '˃͈◡˂͈', '૮(˶ᵔᵕᵔ˶)ა', '(づ｡◕‿‿◕｡)づ', '(✿◡‿◡)', '(*≧ω≦)', '(✧ω✧)', '✿(◕ ‿◕)✿', '(✪ω✪)', '(•̀ᴗ•́)و ̑̑'];
@@ -49,6 +50,7 @@ export default {
     const key = Object.keys(R).find((k) => R[k][0].includes(command));
     if (!key) return;
     const who = msg.mentionedJid?.[0] || msg.quoted?.sender || msg.sender;
+    if (who !== msg.sender && await esOwner(sock, msg.chat, who)) return msg.reply(MSG_OWNER);
     const fromName = db.getUser(msg.sender)?.name || '@' + msg.sender.split('@')[0];
     const toName = db.getUser(who)?.name || '@' + who.split('@')[0];
     const [, , solo, con, apis] = R[key];

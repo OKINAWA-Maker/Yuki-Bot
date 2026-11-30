@@ -29,6 +29,50 @@ function getSeriesNameByCharacter(db, id) {
   )?.[1]?.name || 'Desconocido'
 }
 
+function normalizeName(text) {
+  return String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .replace(/\s+/g, ' ')
+}
+
+function findCharacter(allCharacters, rawQuery) {
+  const nameQuery = normalizeName(rawQuery)
+  if (!nameQuery) return null
+
+  // 1) Coincidencia EXACTA del nombre completo (prioridad absoluta)
+  let character = allCharacters.find(
+    c => normalizeName(c.name) === nameQuery
+  )
+  if (character) return character
+
+  // 2) Coincidencia exacta de un tag
+  character = allCharacters.find(
+    c =>
+      Array.isArray(c.tags) &&
+      c.tags.some(tag => normalizeName(tag) === nameQuery)
+  )
+  if (character) return character
+
+  // 3) El nombre dado está contenido en el nombre del personaje
+  character = allCharacters.find(c =>
+    normalizeName(c.name).includes(nameQuery)
+  )
+  if (character) return character
+
+  // 4) Última opción: TODAS las palabras dadas deben estar en el nombre
+  const words = nameQuery.split(' ').filter(Boolean)
+  character = allCharacters.find(c => {
+    const nameWords = normalizeName(c.name).split(' ').filter(Boolean)
+    return words.every(w => nameWords.includes(w))
+  })
+
+  return character || null
+}
+
 function formatElapsed(ms) {
   if (!ms || ms <= 0) return '—'
 
@@ -56,7 +100,7 @@ function formatTag(tag) {
 
 function getRefererForUrl(url) {
   if (url.includes('safebooru.org')) return 'https://safebooru.org/'
-  if (url.includes('danbooru.donmai.us')) return 'https://danbooru.donmai.us/'
+  if (url.includes('danbooru.donmai.us') || url.includes('cdn.donmai.us')) return 'https://danbooru.donmai.us/'
   return ''
 }
 
@@ -178,34 +222,13 @@ export default {
 
       const structure = await loadCharacters()
       const allCharacters = flattenCharacters(structure)
-      const nameQuery = args.join(' ').toLowerCase().trim()
+      const rawQuery = args.join(' ')
 
-      const character =
-        allCharacters.find(
-          c => String(c.name).toLowerCase() === nameQuery
-        ) ||
-        allCharacters.find(
-          c =>
-            String(c.name).toLowerCase().includes(nameQuery) ||
-            (Array.isArray(c.tags) &&
-              c.tags.some(tag =>
-                tag.toLowerCase().includes(nameQuery)
-              ))
-        ) ||
-        allCharacters.find(
-          c =>
-            nameQuery.split(' ').some(q =>
-              String(c.name).toLowerCase().includes(q) ||
-              (Array.isArray(c.tags) &&
-                c.tags.some(tag =>
-                  tag.toLowerCase().includes(q)
-                ))
-            )
-        )
+      const character = findCharacter(allCharacters, rawQuery)
 
       if (!character) {
         return msg.reply(
-          `ꕥ No se encontró el personaje *${nameQuery}*.`
+          `ꕥ No se encontró el personaje *${rawQuery}*.`
         )
       }
 
@@ -316,20 +339,23 @@ export default {
 
 > ₊·✤ Ú𝗅ƚıɱσ 𝗏σƚσ » ${lastVoteAgo}`
 
-      const baseTag = formatTag(
-        character.tags?.[0] || ''
-      )
+      let media = character.image || null
+      if (!media) {
+        const baseTag = formatTag(
+          character.tags?.[0] || ''
+        )
 
-      const mediaList =
-        await buscarImagenDelirius(baseTag)
+        const mediaList =
+          await buscarImagenDelirius(baseTag)
 
-      const media = mediaList.length
-        ? mediaList[
-            Math.floor(
-              Math.random() * mediaList.length
-            )
-          ]
-        : null
+        media = mediaList.length
+          ? mediaList[
+              Math.floor(
+                Math.random() * mediaList.length
+              )
+            ]
+          : null
+      }
 
       if (media) {
         const imgRes = await axios.get(media, {

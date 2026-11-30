@@ -5,6 +5,7 @@ import { execFile } from 'child_process';
 import { promisify } from 'util';
 import db from '#db';
 import { getUrl } from '../../lib/nsfwSources.js';
+import { esOwner, MSG_OWNER } from '../../lib/nsfwOwner.js';
 
 const run = promisify(execFile);
 const symbols = ['(⁠◠⁠‿⁠◕⁠)', '˃͈◡˂͈', '૮(˶ᵔᵕᵔ˶)ა', '(づ｡◕‿‿◕｡)づ', '(✿◡‿◡)', '(*≧ω≦)', '(✧ω✧)', '✿(◕ ‿◕)✿', '(✪ω✪)', '(•̀ᴗ•́)و ̑̑'];
@@ -25,7 +26,7 @@ async function gifToMp4(buffer) {
   const output = path.join(os.tmpdir(), `ac_${id}.mp4`);
   fs.writeFileSync(input, buffer);
   try {
-    await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', input, '-an', '-movflags', 'faststart', '-pix_fmt', 'yuv420p', '-vf', "scale='min(480,iw)':-2", '-crf', '26', output], { timeout: 60000 });
+    await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', input, '-an', '-movflags', 'faststart', '-pix_fmt', 'yuv420p', '-vf', "scale='min(400,iw)':-2", '-crf', '30', '-preset', 'ultrafast', '-r', '15', output], { timeout: 60000 });
     return fs.readFileSync(output);
   } finally {
     fs.rmSync(input, { force: true });
@@ -33,18 +34,25 @@ async function gifToMp4(buffer) {
   }
 }
 
-// Descarga el gif aquí mismo; si el link está roto, prueba con otro
+let dangifCaido = 0;
+// Prueba rule34 primero; Danbooru solo si no falló hace poco
 async function getGif(tag) {
   let last = 'sin respuesta';
-  for (let i = 0; i < 3; i++) {
+  const fuentes = ['r34gif', 'r34gif', 'r34gif', ...(Date.now() > dangifCaido ? ['dangif'] : []), 'r34gif', 'r34gif', 'r34gif'];
+  for (const src of fuentes) {
     try {
-      const url = await getUrl('dangif', tag);
-      const file = await fetch(url, { headers: { 'User-Agent': 'YukiBot/1.0' }, signal: AbortSignal.timeout(45000) });
+      const url = await getUrl(src, tag);
+      const file = await fetch(url, { headers: { 'User-Agent': 'YukiBot/1.0' }, signal: AbortSignal.timeout(25000) });
       if (!file.ok) { last = 'descarga HTTP ' + file.status; continue; }
-      if (!(file.headers.get('content-type') || '').includes('gif')) { last = 'el archivo no era un gif'; continue; }
-      return Buffer.from(await file.arrayBuffer());
+      const tipo = file.headers.get('content-type') || '';
+      const len = Number(file.headers.get('content-length') || 0);
+      if (len > 5000000) { last = 'archivo muy pesado'; try { await file.body?.cancel(); } catch {} continue; }
+      const esMp4 = tipo.includes('mp4') || /\.mp4(\?|$)/i.test(url);
+      if (!esMp4 && !tipo.includes('gif')) { last = 'formato no soportado'; continue; }
+      return { buf: Buffer.from(await file.arrayBuffer()), mp4: esMp4 };
     } catch (e) {
       last = e.message;
+      if (src === 'dangif') dangifCaido = Date.now() + 10 * 60 * 1000;
     }
   }
   throw new Error('No pude conseguir un gif (' + last + ')');
@@ -61,15 +69,17 @@ export default {
     const id = Object.keys(I).find((k) => I[k][0].includes(command));
     if (!id) return;
     const who = msg.mentionedJid?.[0] || msg.quoted?.sender || msg.sender;
+    if (who !== msg.sender && await esOwner(sock, msg.chat, who)) return msg.reply(MSG_OWNER);
     const fromName = db.getUser(msg.sender)?.name || '@' + msg.sender.split('@')[0];
     const toName = db.getUser(who)?.name || '@' + who.split('@')[0];
     const [, , solo, con, tag] = I[id];
+    const invertir = ['cowgirl'].includes(id);
     const caption = who !== msg.sender
-      ? `\`${fromName}\` ${con} \`${toName}.\` ${pick(symbols)}.`
+      ? (invertir ? `\`${toName}\` ${con} \`${fromName}.\`` : `\`${fromName}\` ${con} \`${toName}.\``) + ` ${pick(symbols)}.`
       : `\`${fromName}\` ${solo} ${pick(symbols)}.`;
     try {
-      const gif = await getGif(tag);
-      const video = await gifToMp4(gif);
+      const r = await getGif(tag);
+      const video = r.mp4 ? r.buf : await gifToMp4(r.buf);
       await sock.sendMessage(msg.chat, { video, gifPlayback: true, caption, mentions: [who, msg.sender] }, { quoted: msg });
     } catch (e) {
       await msg.reply(`> An unexpected error occurred while executing command *${usedPrefix + command}*. Please try again or contact support if the issue persists.\n> [Error: *${e.message}*]`);

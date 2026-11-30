@@ -2,7 +2,7 @@ import { watchFile, unwatchFile } from "fs";
 import chalk from "chalk";
 import { fileURLToPath } from "url";
 
-global.owner = ["50581463272", "79270936479", "22374807053", "584163654025"];
+global.owner = ["50581463272", "79270936479"];
 
 global.dev = "© Powered by Zev";
 
@@ -56,3 +56,10 @@ watchFile(file, () => {
   unwatchFile(file);
   console.log(chalk.green("✓ settings.js actualizado."));
 });
+
+global.api = {
+  url: 'https://api.alyacore.xyz',
+  key: 'LUFFY-FIX67'
+}
+
+global.msgglobal = '✿ Ocurrió un problema, intenta de nuevo en un momento.'

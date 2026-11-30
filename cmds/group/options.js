@@ -1,4 +1,29 @@
 import db from '#db';
+import database from '../../core/system/database.js';
+
+const NEWSLETTER_CONTEXT = {
+  isForwarded: true,
+  forwardedNewsletterMessageInfo: {
+    newsletterJid: '120363426952208607@newsletter',
+    serverMessageId: '0',
+    newsletterName: 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐'
+  }
+};
+
+function esOwner(sender) {
+  const owners = global.owner || [];
+  const num = String(sender || '').split('@')[0].replace(/\D/g, '');
+  return owners.map(n => String(n).replace(/\D/g, '')).includes(num);
+}
+
+function getGlobalLocks(botSettings) {
+  try {
+    return JSON.parse(botSettings.globalLocks || '{}');
+  } catch {
+    return {};
+  }
+}
+
 export default {
   command: ['welcome', 'bienvenida', 'goodbye', 'despedida', 'alerts', 'alertas', 'nsfw', 'antilink', 'antienlaces', 'antilinks', 'antistatus', 'antiestados', 'rpg', 'economy', 'economia', 'gacha', 'adminonly', 'onlyadmin', 'antitoxic', 'antitoxico', 'antispam', 'expulsar'],
   category: 'group',
@@ -7,6 +32,7 @@ export default {
   run: async ({ msg, sock, args, usedPrefix, command }) => {
     let chatData = db.getChat(msg.chat);
     const botId = sock.user.id.split(':')[0] + "@s.whatsapp.net";
+    db.setCreate('settings', botId, 'globalLocks', '{}');
     const botSettings = db.getSettings(botId) || {};
     const botname = botSettings.botname || 'Bot';
     const stateArg = args[0]?.toLowerCase();
@@ -70,17 +96,20 @@ export default {
       db.setCreate('chats', msg.chat, 'expulsar', 1);
       chatData = db.getChat(msg.chat);
     }
-    const current = chatData[normalizedKey] === true || chatData[normalizedKey] === 1;
-    const estado = current ? '✓ Activado' : '✗ Desactivado';
-    const nombreBonito = featureNames[normalizedKey] || `la función *${normalizedKey}*`;
+
+    const globalLocks = getGlobalLocks(botSettings);
+    const isLocked = globalLocks[normalizedKey] === true;
+    const isOwnerUser = esOwner(msg.sender);
     const titulo = featureTitles[normalizedKey] || normalizedKey;
-    const types = messages[normalizedKey] || "";
+
+    const current = chatData[normalizedKey] === true || chatData[normalizedKey] === 1;
+
     if (!stateArg) {
       return msg.reply(
         `⿻ ㅤ ✿ ㅤ *F𝗎𝗇𝖼ı𝗈𝗇* ㅤ 性
 > ₊·✿ F𝗎𝗇𝖼ı𝗈𝗇 » *${normalizedKey}*
 > ₊·❀ E𝗌ƚ⍺𝖽𝗈 » *${current ? 'Actívado ✓' : 'Desactivado ✗'}*
-> ₊·✽ E𝗇 » *Chat Local*
+> ₊·✽ E𝗇 » *${isLocked ? 'Chat Global 🔒' : 'Chat Local'}*
 
 > Hasumi`
       );
@@ -89,8 +118,43 @@ export default {
     if (!validStates.includes(stateArg)) {
       return msg.reply(`✎ Estado no válido. Usa *on*, *off*, *enable* o *disable*\n\nEjemplo:\n${usedPrefix}${normalizedKey} enable`);
     }
+
     const enabled = ['on', 'enable'].includes(stateArg);
     const newValue = enabled ? 1 : 0;
+
+    // Admin (no owner) intentando tocar una función bloqueada globalmente
+    if (!isOwnerUser && isLocked) {
+      return sock.sendMessage(
+        msg.chat,
+        { text: `ꕥ Lo siento, el owner ha desactivado \`${titulo}\`.`, contextInfo: NEWSLETTER_CONTEXT },
+        { quoted: msg }
+      );
+    }
+
+    if (isOwnerUser) {
+      const yaEstaba = enabled ? !isLocked : isLocked;
+      if (yaEstaba) {
+        return msg.reply(`✎ *${titulo}* ya estaba *${enabled ? 'en la normalidad' : 'desactivado globalmente'}*.`);
+      }
+
+      const rawDb = database.db;
+      rawDb.prepare(`UPDATE chats SET ${normalizedKey} = ?`).run(newValue);
+      db.clearCache('chat');
+
+      globalLocks[normalizedKey] = !enabled;
+      db.setSettings(botId, 'globalLocks', JSON.stringify(globalLocks));
+
+      return msg.reply(
+        `⿻ ㅤ ✿ ㅤ *F𝗎𝗇𝖼ı𝗈𝗇* ㅤ 性
+> ₊·✿ F𝗎𝗇𝖼ı𝗈𝗇 » *${normalizedKey}*
+> ₊·❀ E𝗌ƚ⍺𝖽𝗈 » *${enabled ? 'Actívado ✓' : 'Desactivado ✗'}*
+> ₊·✽ E𝗇 » *Chat Global*
+
+> Hasumi`
+      );
+    }
+
+    // Admin normal, función no bloqueada: comportamiento original (solo este chat)
     if ((chatData[normalizedKey] === 1 && enabled) || (chatData[normalizedKey] === 0 && !enabled) || (chatData[normalizedKey] === true && enabled) || (chatData[normalizedKey] === false && !enabled)) {
       return msg.reply(`✎ *${titulo}* ya estaba *${enabled ? 'activado' : 'desactivado'}*.`);
     }

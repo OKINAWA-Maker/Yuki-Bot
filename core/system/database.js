@@ -122,14 +122,14 @@ export const defSets = {
   prefix: '[\"/\",\"!\",\".\",\"#\"]',
   commandsejecut: 0,
   newsletter_id: '',
-  nameid: 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐',
+  nameid: 'hasumı - bot - Channel  ✿',
   type: 'Owner',
   link: '',
-  banner: 'https://cdn.yuki-wabot.my.id/files/tCVD.jpeg',
+  banner: 'https://cdn.hasumi-wabot.my.id/files/2PVh.jpeg',
   icon: 'https://cdn.yuki-wabot.my.id/files/4U5V.jpeg',
   currency: 'Coins',
-  namebot: 'ZeroTwo',
-  botname: 'ᥫ᭡ 𝒁𝒆𝒓𝒐 𝑻𝒘𝒐 ᥫ᭡',
+  namebot: 'Hasumi',
+  botname: 'Hasumi Bot',
   owner: ''
 };
 
@@ -199,7 +199,7 @@ export function initDB() {
       nameid TEXT DEFAULT 'ﾟ𝒁𝒆𝒓𝒐 𝑻𝒘𝒐',
       type TEXT DEFAULT 'Owner',
       link TEXT DEFAULT '',
-      banner TEXT DEFAULT 'https://cdn.yuki-wabot.my.id/files/tCVD.jpeg',
+      banner TEXT DEFAULT 'https://cdn.hasumi-wabot.my.id/files/2PVh.jpeg',
       icon TEXT DEFAULT 'https://cdn.yuki-wabot.my.id/files/4U5V.jpeg',
       currency TEXT DEFAULT 'Yenes',
       namebot TEXT DEFAULT 'ZeroTwo',

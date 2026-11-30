@@ -1,6 +1,6 @@
 import moment from 'moment-timezone';
 import db from '#db';
-import { generateProfileCard } from '../../lib/profileCard.js';
+import { generateProfileCard, generateAnimatedProfileCard } from '../../lib/profileCard.js';
 import fs from 'fs';
 
 const growth = Math.pow(Math.PI / Math.E, 1.618) * Math.E * 0.75;
@@ -38,22 +38,11 @@ export default {
       const partner = db.getUser(user2.marry) || {};
       pareja = partner?.name || 'Alguien';
     }
-    const estadoCivil = genero === 'Mujer' ? 'Casada con' : genero === 'Hombre' ? 'Casado con' : 'Casadx con';
-    const desc = user2.description ? `\n${user2.description}` : '';
-    const pasatiempo = user2.pasatiempo ? `${user2.pasatiempo}` : 'No definido';
     const exp = user2.exp || 0;
     const nivel = user2.level || 0;
     const chocolates = user.coins || 0;
     const banco = user.bank || 0;
     const totalCoins = chocolates + banco;
-    const favId = user.favorite;
-    let favLine = '';
-    if (favId) {
-      const character = db.getCharacter(favId);
-      if (character) {
-        favLine = `\n๑ Claim favorito » *${character.name || '???'}*`;
-      }
-    }
     const ownedIDs = Array.isArray(user.characters) ? user.characters : [];
     let haremValue = 0;
     for (const id of ownedIDs) {
@@ -72,35 +61,67 @@ export default {
       const { min, xp } = xpRange(nivel, global.multiplier);
       const progreso = exp - min;
       const porcentaje = xp > 0 ? Math.floor((progreso / xp) * 100) : 0;
-      const profileText = `⿻ ㅤ ✿ ㅤ *Pᧉꭇ𝖿ı𝗅 𝖽ᧉ @${userId.split('@')[0]}* ㅤ 性
 
-> ₊·✿ U𝗌𝗎⍺ꭇı𝗈 » @${userId.split('@')[0]}
-> ₊·✤ Dᧉ𝗌𝖼ꭇı𝗉𝖼ı𝗈𝗇 » *${user2.description || 'Sin descripción'}*
-> ₊·✽ E𝖽⍺𝖽 » *${user2.age ? Math.floor(Number(user2.age)) + ' años' : 'Desconocida'}*
-> ₊·ꕥ C𝗎𝗆𝗉𝗅ᧉ⍺ñ𝗈𝗌 » *${birth || 'No especificado'}*
-> ₊·♡ Gᧉ𝗇ᧉꭇ𝗈 » *${genero || 'No especificado'}*
-> ₊·ღ C⍺𝗌⍺𝖽𝗈 𝖼𝗈𝗇 » *${pareja}*
+      const borde = '♡♡ ⟡ ︵‿︵‿︵‿︵ 🎄 ︵‿︵‿︵‿︵ ⟡ ♡♡';
+      const nieve = '₊ ˚ ❆ ⋆ ˖ ❅ ⋆ ˚ ❆ ₊';
+      const linea = '⋆ ˚ ｡ ❄ ｡ ˚ ⋆';
+      const pasatiempo = user2.pasatiempo || 'No definido';
+      const profileText = `${borde}
+🎄 ◌ ˚ *P̲e̲r̲f̲i̲l̲ d̲e̲ @${userId.split('@')[0]}* ˚ ◌ 🍪
+${nieve}
 
-> ₊·✤ Nı𝗏ᧉ𝗅 » *${nivel}*
-> ₊·⛀ E𝗑𝗉 » *${exp.toLocaleString()}*
-> ₊·⛁ C𝗈ı𝗇𝗌 » *${chocolates.toLocaleString()} ${currency}*
-> ₊·❒ B⍺𝗇𝖼𝗈 » *${banco.toLocaleString()} ${currency}*
-> ₊·⿻ C𝗆𝖽𝗌 E𝗃ᧉ𝖼𝗎ƚ⍺𝖽𝗈𝗌 » *${comandos.toLocaleString()}*`;
+⟡ ${linea} ⟡
+> ❄ U𝗌𝗎⍺ꭇı𝗈 » @${userId.split('@')[0]}
+> ✦ Dᧉ𝗌𝖼ꭇı𝗉𝖼ı𝗈𝗇 » *${user2.description || 'Sin descripción'}*
+> ❆ P⍺𝗌⍺𝗍ı ᧉ𝗆𝗉𝗈 » *${pasatiempo}*
+> ✧ E𝖽⍺𝖽 » *${user2.age ? Math.floor(Number(user2.age)) + ' años' : 'Desconocida'}*
+> ❅ C𝗎𝗆𝗉𝗅ᧉ⍺ñ𝗈𝗌 » *${birth || 'No especificado'}*
+> ♡ Gᧉ𝗇ᧉꭇ𝗈 » *${genero || 'No especificado'}*
+> ˚₊ C⍺𝗌⍺𝖽𝗈 𝖼𝗈𝗇 » *${pareja}*
+⟡ ${linea} ⟡
 
-      const coverPath = `storage/covers/${userId.split('@')[0]}.jpg`;
+⟡ ${linea} ⟡
+> ❄ Nı𝗏ᧉ𝗅 » *${nivel}*
+> ✦ E𝗑𝗉 » *${exp.toLocaleString()}*
+> 🍪 C𝗈ı𝗇𝗌 » *${chocolates.toLocaleString()} ${currency}*
+> 🥛 B⍺𝗇𝖼𝗈 » *${banco.toLocaleString()} ${currency}*
+> ❆ C𝗆𝖽𝗌 E𝗃ᧉ𝖼𝗎ƚ⍺𝖽𝗈𝗌 » *${comandos.toLocaleString()}*
+⟡ ${linea} ⟡
 
-      if (fs.existsSync(coverPath)) {
+${nieve}
+🥛 ˚ ◌ *Galletas y leche para Santa* ◌ ˚ 🍪
+${borde}`;
+
+      const idNum = userId.split('@')[0];
+      const coverJpg = `storage/covers/${idNum}.jpg`;
+      const coverMp4 = `storage/covers/${idNum}.mp4`;
+
+      if (fs.existsSync(coverMp4)) {
+        let videoBuffer;
+        try {
+          videoBuffer = await generateAnimatedProfileCard({ name, avatarUrl: perfil, coverPath: coverMp4 });
+        } catch (err) {
+          console.error('[profile] fallo ffmpeg:', err.message);
+        }
+        await sock.sendMessage(msg.chat, {
+          video: videoBuffer || { url: coverMp4 },
+          mimetype: 'video/mp4',
+          gifPlayback: true,
+          caption: profileText,
+          mentions: [userId]
+        }, { quoted: msg });
+      } else if (fs.existsSync(coverJpg)) {
         const cardBuffer = await generateProfileCard({
           name, level: nivel, rank, progreso, xp, porcentaje,
           coins: totalCoins, currency, haremCount, haremValue,
-          avatarUrl: perfil, coverPath
+          avatarUrl: perfil, coverPath: coverJpg
         });
         await sock.sendMessage(msg.chat, { image: cardBuffer, caption: profileText, mentions: [userId] }, { quoted: msg });
       } else {
         await sock.sendMessage(msg.chat, { image: { url: perfil }, caption: profileText, mentions: [userId] }, { quoted: msg });
       }
     } catch (e) {
-      return msg.reply(`> An unexpected error occurred while executing command *${usedPrefix + command}*. Please try again or contact support if the issue persists.\n> [Error: *${e.message}*]`);
+      return msg.reply(`> Ocurrió un error al ejecutar *${usedPrefix + command}*.\n> [Error: *${e.message}*]`);
     }
   }
 };

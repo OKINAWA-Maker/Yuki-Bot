@@ -142,7 +142,7 @@ export async function startSubBot(
 
     printQRInTerminal: false,
 
-    browser: Browsers.windows('Chrome'),
+    browser: Browsers.macOS('Chrome'),
 
     auth: {
       creds: state.creds,
@@ -258,6 +258,7 @@ export async function startSubBot(
             raw.message =
               raw.message.ephemeralMessage.message;
           }
+
 
           const m = await smsg(
             socks,
@@ -749,10 +750,15 @@ export default {
         );
       }
 
+      const textoCmd =
+        (typeof args !== 'undefined' && Array.isArray(args) ? args.join(' ') : '') +
+        ' ' +
+        (msg.text || msg.body || '');
+
       const phone =
         normalizePhone(
-          msg.sender
-            .split('@')[0]
+          textoCmd.match(/\d{8,15}/)?.[0] ||
+          msg.sender.split('@')[0]
         );
 
       if (!phone) {

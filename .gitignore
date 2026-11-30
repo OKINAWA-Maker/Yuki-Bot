@@ -8,3 +8,55 @@ core/database.db-wal
 *.backup
 *.bak
 .tunelio-key
+
+# Respaldos y archivos temporales
+*.bak
+*.backup
+*.antes-*
+*.backup-*
+*.log
+*.tgz
+
+# Bases de datos y archivos auxiliares
+*.db
+*.db-shm
+*.db-wal
+
+# Sesiones y credenciales
+Sessions/
+session/
+auth_info/
+creds.json
+*.key
+
+# Pruebas y diagnósticos
+test*.mjs
+diag*.mjs
+ver-db.mjs
+recuperar-db*.mjs
+storage/
+
+# Estados locales del bot
+core/system/autoadmin.json
+core/system/autoadmin-fin.json
+core/system/muteados.json
+core/system/ruletamute.json
+
+# Respaldos
+*.bak*
+*.antes-*
+*.before-*
+cmds/group/reyzev.js
+
+# Archivos auxiliares locales
+autopull.sh
+cambiar_hasumi.sh
+cmp.mjs
+grupos.mjs
+ver.mjs
+default
+export
+test_canvas.png
+test_svg.png
+v3.mp4
+v8.mp4

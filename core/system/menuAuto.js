@@ -1,5 +1,6 @@
 // Menú automático: se arma solo desde los comandos cargados (global.comandos).
 const CAT_KEY = {
+  navidad: 'navidad', christmas: 'navidad',
   group: 'grupo', grupo: 'grupo',
   downloads: 'descargas', descargas: 'descargas', download: 'descargas',
   profile: 'perfiles', perfil: 'perfiles', perfiles: 'perfiles',
@@ -16,7 +17,7 @@ const CAT_KEY = {
   ai: 'ai', ia: 'ai'
 }
 
-const TITLES = { descargas: 'DOWNLOAD', perfiles: 'PROFILE', utilidades: 'UTILS', sistema: 'SOCKETS', economia: 'ECONOMIA', ai: 'AI', pokemon: 'POKEMON' }
+const TITLES = { navidad: 'NAVIDAD', descargas: 'DOWNLOAD', perfiles: 'PROFILE', utilidades: 'UTILS', sistema: 'SOCKETS', economia: 'ECONOMIA', ai: 'AI', pokemon: 'POKEMON' }
 
 // Categorías que NO salen en el menú
 const HIDDEN = new Set(['owner', 'test', 'tests', 'hidden', 'oculto'])
@@ -39,11 +40,13 @@ const USAGE = {
   }
 }
 
-const TOP = '╭╼ׅࣶ፝֟╾╌ֵ╾͜─ํ͜┈ְ ࣭࣪⢏࣭ࣧ⢢࣭ׄ᎐፝֟͟͝᎐࣭ׄ⡔࣭ࣧ⡹࣭࣭ׄ࣪ ְ┈ํ͜─͜╼ꨪᰰ╾࣮╌╼ࣶׅ፝֟╾╮'
-const BOT = '╰╼ׅࣶ፝֟╾╌ֵ╾͜─ํ͜┈ְ ࣭࣪⢏࣭ࣧ⢢࣭ׄ᎐፝֟͟͝᎐࣭ׄ⡔࣭ࣧ⡹࣭ׄ ְ┈ํ͜─͜╼ꨪᰰ╾࣮╌╼ࣶׅ፝֟╾╯'
+const TOP = '♡♡ ⟡ ︵‿︵‿︵‿︵ 🎄 ︵‿︵‿︵‿︵ ⟡ ♡♡'
+const BOT = '◌ ˚ ｡ ❄️ ｡ ˚ ◌ ︶‿︶‿︶ 🎁 ‼'
 
 const SC = { a: 'ᴀ', b: 'ʙ', c: 'ᴄ', d: 'ᴅ', e: 'ᴇ', f: 'ғ', g: 'ɢ', h: 'ʜ', i: 'ɪ', j: 'ᴊ', k: 'ᴋ', l: 'ʟ', m: 'ᴍ', n: 'ɴ', o: 'ᴏ', p: 'ᴘ', q: 'ǫ', r: 'ʀ', s: 's', t: 'ᴛ', u: 'ᴜ', v: 'ᴠ', w: 'ᴡ', x: 'x', y: 'ʏ', z: 'ᴢ' }
 const smallCaps = (t) => String(t).toLowerCase().replace(/[a-z]/g, (c) => SC[c])
+const DECOR = ['🎄', '🎅', '⛄', '🎁', '❄️', '🔔', '⭐', '🦌']
+const ul = (t) => String(t).split('').map((c) => (c === ' ' ? c : c + '\u0332')).join('')
 
 const titleOf = (key) => TITLES[key] || key.toUpperCase()
 
@@ -60,19 +63,19 @@ function formatEntry(e) {
   const u = usageText(e.usage)
   let desc = String(e.description || 'Sin descripción').trim()
   if (!/[.!?]$/.test(desc)) desc += '.'
-  return '₍ᐢ..ᐢ₎ ᜒ ' + names + (u ? ' ' + u : '') + '\n> 〄 ' + smallCaps(desc)
+  return '🎄 ♡ ' + names + (u ? ' ' + u : '') + '\n> ❄️ ' + smallCaps(desc)
 }
 
 function collect() {
   const byPlugin = new Map()
   for (const [name, data] of global.comandos || []) {
     const key = data.pluginKey
-    if (!byPlugin.has(key)) byPlugin.set(key, { key, names: [], category: data.category, isOwner: data.isOwner })
+    if (!byPlugin.has(key)) byPlugin.set(key, { key, names: [], category: normCat(data.category), isOwner: data.isOwner })
     byPlugin.get(key).names.push(name)
   }
   const sections = {}
   for (const p of byPlugin.values()) {
-    const cat = String(p.category || '').toLowerCase()
+    const cat = String(normCat(p.category) || '').toLowerCase()
     if (p.isOwner || HIDDEN.has(cat) || !p.names.length) continue
     const key = CAT_KEY[cat] || cat
     if (!key) continue
@@ -99,14 +102,37 @@ export function menuKeyFor(cat) {
 export function buildMenuSections() {
   const raw = collect()
   const out = {}
-  const keys = Object.keys(raw).sort((a, b) => titleOf(a).localeCompare(titleOf(b)))
-  for (const key of keys) {
+  const keys = Object.keys(raw).sort((a, b) =>
+    a === 'navidad' ? -1 : b === 'navidad' ? 1 :
+    titleOf(a).localeCompare(titleOf(b))
+  )
+  for (const [i, key] of keys.entries()) {
     const list = raw[key].sort((a, b) => a.command[0].localeCompare(b.command[0]))
-    out[key] = TOP + '\n✐ *CATEGORÍA ' + titleOf(key) + '*\n\n' + list.map(formatEntry).join('\n\n') + '\n' + BOT + '\n'
+    out[key] = TOP + '\n' + DECOR[i % DECOR.length] + ' ◌ ˚ ' + ul('categoría ' + titleOf(key).toLowerCase()) + ' ˚ ◌ ' + DECOR[(i + 3) % DECOR.length] + '\n\n' + list.map(formatEntry).join('\n\n') + '\n' + BOT + '\n'
   }
   return out
 }
 
 export function autoCategories() {
   return Object.keys(collect()).filter((k) => !FIXED.has(k))
+}
+
+// Categorías unificadas del menú (agregado automáticamente)
+function normCat(c) {
+  const MAPA = {
+    navidad: 'navidad', christmas: 'navidad',
+    anime: 'anime',
+    download: 'descargas', downloader: 'descargas', downloads: 'descargas', descarga: 'descargas', descargas: 'descargas',
+    search: 'busquedas', internet: 'busquedas', busqueda: 'busquedas', busquedas: 'busquedas', buscador: 'busquedas',
+    diversion: 'diversion', 'diversión': 'diversion', fun: 'diversion', juegos: 'diversion', games: 'diversion', game: 'diversion',
+    reacciones: 'diversion', reaction: 'diversion', reactions: 'diversion',
+    economy: 'economia', economia: 'economia', 'economía': 'economia', rpg: 'economia',
+    group: 'grupo', grupo: 'grupo', grupos: 'grupo',
+    profile: 'perfil', perfil: 'perfil',
+    utils: 'utilidades', util: 'utilidades', utilidades: 'utilidades', tools: 'utilidades', tool: 'utilidades', herramientas: 'utilidades',
+    info: 'info', gacha: 'gacha', nsfw: 'nsfw', pokemon: 'pokemon', 'pokémon': 'pokemon', premium: 'premium',
+    sockets: 'sockets', socket: 'sockets', stickers: 'stickers', sticker: 'stickers'
+  }
+  const k = String(c ?? '').trim().toLowerCase()
+  return MAPA[k] || k || 'otros'
 }
