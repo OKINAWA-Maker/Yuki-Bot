@@ -5,15 +5,13 @@ import db from '#db';
 async function uploadImage(buffer, mime) {
   const form = new FormData();
 
+  const extension = mime.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
+
   form.append('reqtype', 'fileupload');
-  form.append(
-    'fileToUpload',
-    buffer,
-    {
-      filename: `hasumibot-${Date.now()}.${mime.split('/')[1] || 'jpg'}`,
-      contentType: mime
-    }
-  );
+  form.append('fileToUpload', buffer, {
+    filename: `menu-banner-${Date.now()}.${extension}`,
+    contentType: mime
+  });
 
   const res = await fetch('https://catbox.moe/user/api.php', {
     method: 'POST',
@@ -21,17 +19,13 @@ async function uploadImage(buffer, mime) {
     headers: form.getHeaders()
   });
 
-  const text = await res.text();
+  const link = (await res.text()).trim();
 
-  if (!res.ok) {
-    throw new Error(`Error del servidor de subida: HTTP ${res.status} ${text}`);
+  if (!res.ok || !/^https:\/\/files\.catbox\.moe\//i.test(link)) {
+    throw new Error(`Error al subir la imagen: ${link}`);
   }
 
-  if (!text.startsWith('https://')) {
-    throw new Error(`Catbox no devolvió un enlace válido: ${text}`);
-  }
-
-  return text.trim();
+  return link;
 }
 
 export default {
@@ -42,87 +36,63 @@ export default {
   run: async ({ msg, sock, args }) => {
     try {
       const idBot = sock.user.id.split(':')[0] + '@s.whatsapp.net';
-
       const config = db.getSettings(idBot) || {};
 
-      const isOwner2 = [
+      const owners = [
         idBot,
-        ...(config.owner ? [config.owner] : []),
-        ...global.owner.map(num => num + '@s.whatsapp.net')
-      ].includes(msg.sender);
+        config.owner,
+        ...(global.owner || []).map(num =>
+          String(num).replace(/\D/g, '') + '@s.whatsapp.net'
+        )
+      ].filter(Boolean);
 
-      if (!isOwner2) {
-        return sock.reply(msg.chat, global.mess.socket, msg);
+      if (!owners.includes(msg.sender)) {
+        return msg.reply(global.mess.socket);
       }
-
-      /*
-       * Uso:
-       *
-       * Responde a una foto con:
-       * .setbotbanner
-       *
-       * También permite:
-       * .setbotbanner https://ejemplo.com/banner.jpg
-       */
 
       const value = args.join(' ').trim();
 
-      // Si se proporciona directamente una URL
       if (value) {
-        if (!/^https?:\/\//i.test(value)) {
-          return msg.reply(
-            '《✧》 Debes proporcionar una URL válida o enviar una foto junto al comando.'
-          );
+        if (!/^https?:\/\/\S+$/i.test(value)) {
+          return msg.reply('✿ Proporciona un enlace válido o responde a una imagen.');
         }
 
         db.setSettings(idBot, 'banner', value);
 
-        return msg.reply(
-          `✿ Se ha actualizado el banner de *${config.namebot || 'ZeroTwo'}*.`
-        );
+        return msg.reply('✿ El banner del menú se actualizó correctamente.');
       }
 
-      // El usuario debe enviar o responder a una imagen
       const q = msg.quoted || msg;
-
       const mime =
-        (q.msg || q).mimetype ||
-        q.mediaType ||
+        q.mimetype ||
+        q.msg?.mimetype ||
+        q.message?.imageMessage?.mimetype ||
         msg.message?.imageMessage?.mimetype ||
         '';
 
-      if (!/^image\/(png|jpe?g|gif|webp)$/i.test(mime)) {
+      if (!/^image\/(png|jpe?g|webp)$/i.test(mime)) {
         return msg.reply(
-          '《✧》 Debes enviar una *foto* y escribir el comando `.setbotbanner`.'
+          '✿ Envía una imagen junto al comando o responde a ella con *.setbanner*.'
         );
       }
 
       const media = await q.download();
 
       if (!media) {
-        return msg.reply(
-          '《✧》 No se pudo descargar la imagen enviada.'
-        );
+        return msg.reply('✿ No se pudo descargar la imagen.');
       }
 
       const link = await uploadImage(media, mime);
-
       db.setSettings(idBot, 'banner', link);
 
       return msg.reply(
-        `❀ *BANNER ACTUALIZADO*\n\n` +
-        `✿ *Bot ›* ${config.namebot || 'ZeroTwo'}\n` +
-        `✿ *Enlace ›* ${link}\n\n` +
-        `➤ El nuevo banner se utilizará en el menú.`
+        `✿ *BANNER DEL MENÚ ACTUALIZADO*\n\n` +
+        `❀ Bot: *${config.namebot || 'ZeroTwo'}*\n` +
+        `❀ Enlace: ${link}`
       );
-
     } catch (e) {
       console.error('[SETBANNER ERROR]', e);
-
-      return msg.reply(
-        `《✧》 No se pudo actualizar el banner.\n\n` +
-        `> Error: ${e.message}`
-      );
+      return msg.reply(`✿ No se pudo actualizar el banner.\n> ${e.message}`);
     }
   }
 };
