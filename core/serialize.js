@@ -259,7 +259,11 @@ export async function smsg(sock, msg, store) {
       const resolved = await resolveJidAsync(msg.chat, sock, null);
       if (resolved && !resolved.endsWith('@lid')) msg.chat = resolved;
     }
-    const rawSender = (msg.fromMe && sock.user.id) || msg.key?.participant || msg.key?.remoteJid || '';
+    const rawSender = (msg.fromMe && sock.user.id) ||
+      (msg.key?.participant?.endsWith('@lid') && msg.key?.participantAlt
+        ? msg.key.participantAlt
+        : msg.key?.participant) ||
+      msg.key?.remoteJid || '';
     msg.sender = await resolveJidAsync(String(rawSender), sock, msg.key?.remoteJid);
   }
 
