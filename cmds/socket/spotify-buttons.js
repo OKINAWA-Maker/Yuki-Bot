@@ -122,7 +122,7 @@ export default {
             )
 
           await execAsync(
-            `yt-dlp --no-playlist --extractor-args "youtube:player_client=android" -f "bestaudio/best" -x --audio-format mp3 -o "${output}" "${data.youtubeUrl}"`,
+            `yt-dlp --no-playlist --extractor-args "youtube:player_client=android" -f "bestaudio/best" -x --audio-format mp3 --audio-quality 128K --postprocessor-args "ffmpeg:-ar 44100 -ac 2" -o "${output}" "${data.youtubeUrl}"`,
             {
               maxBuffer:
                 1024 * 1024 * 10
