@@ -1,7 +1,5 @@
 import moment from 'moment-timezone';
 import db from '#db';
-import { generateProfileCard, generateAnimatedProfileCard } from '../../lib/profileCard.js';
-import fs from 'fs';
 
 const growth = Math.pow(Math.PI / Math.E, 1.618) * Math.E * 0.75;
 
@@ -92,34 +90,11 @@ ${nieve}
 🥛 ˚ ◌ *Galletas y leche para Santa* ◌ ˚ 🍪
 ${borde}`;
 
-      const idNum = userId.split('@')[0];
-      const coverJpg = `storage/covers/${idNum}.jpg`;
-      const coverMp4 = `storage/covers/${idNum}.mp4`;
-
-      if (fs.existsSync(coverMp4)) {
-        let videoBuffer;
-        try {
-          videoBuffer = await generateAnimatedProfileCard({ name, avatarUrl: perfil, coverPath: coverMp4 });
-        } catch (err) {
-          console.error('[profile] fallo ffmpeg:', err.message);
-        }
-        await sock.sendMessage(msg.chat, {
-          video: videoBuffer || { url: coverMp4 },
-          mimetype: 'video/mp4',
-          gifPlayback: true,
-          caption: profileText,
-          mentions: [userId]
-        }, { quoted: msg });
-      } else if (fs.existsSync(coverJpg)) {
-        const cardBuffer = await generateProfileCard({
-          name, level: nivel, rank, progreso, xp, porcentaje,
-          coins: totalCoins, currency, haremCount, haremValue,
-          avatarUrl: perfil, coverPath: coverJpg
-        });
-        await sock.sendMessage(msg.chat, { image: cardBuffer, caption: profileText, mentions: [userId] }, { quoted: msg });
-      } else {
-        await sock.sendMessage(msg.chat, { image: { url: perfil }, caption: profileText, mentions: [userId] }, { quoted: msg });
-      }
+      await sock.sendMessage(msg.chat, {
+        image: { url: perfil },
+        caption: profileText,
+        mentions: [userId]
+      }, { quoted: msg });
     } catch (e) {
       return msg.reply(`> Ocurrió un error al ejecutar *${usedPrefix + command}*.\n> [Error: *${e.message}*]`);
     }

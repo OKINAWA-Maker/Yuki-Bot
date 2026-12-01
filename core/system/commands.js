@@ -116,8 +116,6 @@ export const menuObject = {
     '$prefixsetfavourite + [personaje]',
     '$prefixdeletefav + [personaje]',
     '$prefixdelpasatiempo',
-    '$prefixsetcover + [imagen]',
-    '$prefixdelcover',
   ]),
 
   stickers: buildCategory('Słickᧉrs', [
