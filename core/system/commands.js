@@ -154,11 +154,6 @@ export const menuObject = {
     '$prefixgitclone + [link/texto]',
     '$prefixinspect + [link]',
     '$prefixreadviewonce + [imagen/video]',
-    '$prefixvozrobotica',
-    '$prefixaudiofunny + [voz]',
-    '$prefixremix + [beat]',
-    '$prefixcolor',
-    '$prefixresumeaudio + [audio/video]',
     '$prefixshorten + [link]',
   ]),
 
