@@ -350,7 +350,7 @@ export async function smsg(sock, msg, store) {
         if (/webp/i.test(msg.quoted.mime)) msg.quoted.isAnimated = msg.quoted?.msg?.isAnimated || false;
       }
       msg.quoted.key = { remoteJid: msg.msg?.contextInfo?.remoteJid || msg.chat, participant: msg.quoted.sender, fromMe: areJidsSameUser(sock.decodeJid(msg.msg?.contextInfo?.participant), sock.decodeJid(sock?.user?.id)), id: msg.msg?.contextInfo?.stanzaId };
-      msg.quoted.fakeObj = proto.WebMessageInfo.fromObject({ key: { remoteJid: msg.quoted.chat, fromMe: msg.quoted.fromMe, id: msg.quoted.id }, message: msg.quoted.message, ...(msg.isGroup ? { participant: msg.quoted.sender } : {}) });
+      msg.quoted.fakeObj = proto.WebMessageInfo.create({ key: { remoteJid: msg.quoted.chat, fromMe: msg.quoted.fromMe, id: msg.quoted.id }, message: msg.quoted.message, ...(msg.isGroup ? { participant: msg.quoted.sender } : {}) });
       msg.getQuotedObj = async () => {
         if (!msg.quoted.id) return false;
         const q = store ? await store.loadMessage(msg.chat, msg.quoted.id).catch(() => null) : null;
@@ -363,7 +363,7 @@ export async function smsg(sock, msg, store) {
     }
   }
   msg.download = () => sock.downloadMediaMessage(msg);
-  msg.copy = () => exports.smsg(sock, proto.WebMessageInfo.fromObject(proto.WebMessageInfo.toObject(msg)));
+  msg.copy = () => exports.smsg(sock, proto.WebMessageInfo.create(proto.WebMessageInfo.toObject(msg)));
   msg.react = (u) => sock.sendMessage(msg.chat, { react: { text: u, key: msg.key } });
   msg.copyNForward = (jid = msg.chat, forceForward = false, options = {}) => sock.copyNForward(jid, msg, forceForward, options);
 

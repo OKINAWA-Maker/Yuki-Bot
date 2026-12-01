@@ -31,9 +31,9 @@
     "@img/sharp-wasm32": "^0.35.4",
     "@napi-rs/canvas": "^1.0.8",
     "@vitalets/google-translate-api": "latest",
-    "@whiskeysockets/baileys": "^6.7.24",
+    "@whiskeysockets/baileys": "7.0.0-rc14",
     "axios": "^0.24.0",
-    "baileys": "npm:@whiskeysockets/baileys@6.7.24",
+    "baileys": "npm:@whiskeysockets/baileys@7.0.0-rc14",
     "brat-canvas": "^1.0.30",
     "canvas": "^3.2.3",
     "cfonts": "^3.3.0",
@@ -67,6 +67,7 @@
   "allowScripts": {
     "github:this-xys/bails#422f3b578923127db3a814e61f6160dcfeddf09b": true,
     "protobufjs@7.6.5": true,
-    "canvas@3.2.3": true
+    "canvas@3.2.3": true,
+    "@whiskeysockets/baileys@7.0.0-rc14": true
   }
 }

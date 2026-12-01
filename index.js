@@ -2,7 +2,7 @@ import './lib/hasumiApi.js'
 import "./settings.js";
 import main from '#main';
 import events from '#events';
-import makeWASocket, { Browsers, makeCacheableSignalKeyStore, useMultiFileAuthState, fetchLatestBaileysVersion, jidDecode, DisconnectReason } from 'baileys';
+import makeWASocket, { Browsers, makeCacheableSignalKeyStore, useMultiFileAuthState, fetchLatestWaWebVersion, jidDecode, DisconnectReason } from 'baileys';
 import { handleCall } from './core/system/anticall.js';
 import pino from "pino";
 import qrcode from "qrcode-terminal";
@@ -176,7 +176,7 @@ export async function startBot() {
   const saveCreds = () => { clearTimeout(saveCredsTimer); saveCredsTimer = setTimeout(saveCredsDB, 2000); };
   console.info = () => {};
   console.debug = () => {};
-  const { version } = await fetchLatestBaileysVersion();
+  const { version } = await fetchLatestWaWebVersion();
   const sock = makeWASocket({
     version,
     logger: pino({ level: 'silent' }),
@@ -282,6 +282,7 @@ export async function startBot() {
       sock.ev.flush();
     }
     if (connection === "close") {
+      console.error("[DETALLE DE DESCONEXIÓN]", lastDisconnect?.error);
       const reason = lastDisconnect?.error?.output?.statusCode || 0;
       if ([DisconnectReason.loggedOut, DisconnectReason.forbidden, DisconnectReason.multideviceMismatch].includes(reason)) {
         log.warn(`Principal desvinculado (${reason}) — limpiando sesión y reiniciando...`);
